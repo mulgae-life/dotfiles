@@ -1,5 +1,5 @@
 {
-  "_doc": "Antigravity CLI(agy) 관리 키. install.sh가 ~/.gemini/antigravity-cli/settings.json에 병합한다 — 여기 있는 키는 레포 우선, permissions 3배열은 통째로 교체, 나머지(model·trustedWorkspaces 등 런타임 키)는 보존. deny는 토큰 단위 정확 일치·접두 매칭이며 글롭과 regex는 동작하지 않는다(1.1.27 실측).",
+  "_doc": "Antigravity CLI(agy) 관리 키. install.sh가 ~/.gemini/antigravity-cli/settings.json에 병합한다 — 여기 있는 키는 레포 우선, permissions 3배열은 통째로 교체, 나머지(model·trustedWorkspaces 등 런타임 키)는 보존. deny는 토큰 단위 정확 일치·접두 매칭이며 글롭은 동작하지 않는다. regex: 규칙은 쓰지 않는다(실측 기록은 .antigravity/README.md).",
   "toolPermission": "always-proceed",
   "artifactReviewPolicy": "always-proceed",
   "notifications": true,

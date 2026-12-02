@@ -134,13 +134,22 @@ codex_idle() {
     END {
       if (!last || line[last] !~ /^› /) exit 1
       if (trust) exit 0
-      # 턴 종료 뒤에 찍혀 입력창 위에 끼어드는 줄은 건너뜀: 빈 줄, 백그라운드 터미널 안내, ⚠ 경고, 변경 안내
+      # 턴 종료 뒤에 찍혀 입력창 위에 끼어드는 줄은 건너뜀: 빈 줄, 백그라운드 터미널 안내, ⚠ 경고, Recap 요약, 변경 안내
       for (i = last - 1; i > 0; i = h - 1) {
         h = i
         if (line[i] !~ /[^ ]/ || line[i] ~ /^ +[0-9]+ background terminals? running/) continue
-        if (line[i] ~ /^ *Worked for [0-9]|^■ /) exit 0
+        # 종료 줄은 들여쓰기 2칸 이하에 걸린 시간만 적고, 뒤에는 줄 끝이나 시각 구분자가 옴 → 답변 본문에 나온 같은 낱말과 구분
+        if (line[i] ~ /^ ? ?Worked for (<1s|[0-9]+[hms]( [0-9]+[hms])*)( • |$)|^■ /) exit 0
         while (h > 0 && line[h] ~ /^ +[^ ]/) h--
         if (line[h] ~ /^⚠/) continue
+        # Recap 요약은 블록 전체가 들여쓰기라 h가 블록 윗줄에 멈춤 → 그 줄부터 다시 판정
+        # 본문은 머리말의 글 시작 열에 맞춰 들여쓰므로, 깊이가 다른 줄이 섞인 블록은 요약으로 보지 않음
+        if (h < i && line[h + 1] ~ /^ +↳ Recap: /) {
+          pad = sprintf("%" (match(line[h + 1], /[^ ]/) + 8) "s", "")
+          for (k = h + 2; k <= i; k++) if (line[k] !~ ("^" pad "[^ ]")) break
+          if (k <= i) break
+          h++; continue
+        }
         s = line[h]
         for (k = h + 1; k <= i; k++) { t = line[k]; sub(/^ +/, "", t); s = s " " t }
         sub(/ +$/, "", s)

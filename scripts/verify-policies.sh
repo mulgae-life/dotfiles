@@ -61,7 +61,7 @@ run_agy() {
   chk "런타임 키(model·trustedWorkspaces) 미포함" "jq -e '(has(\"model\") or has(\"trustedWorkspaces\")) | not' '$AGY_SETTINGS' >/dev/null"
   # 항목 외형: action(target), 액션 7종 (의미 검증이 아니라 문법 외형 검사)
   chk "규칙 외형 action(target)" "jq -e '[.permissions[][]] | all(test(\"^(command|read_file|write_file|read_url|execute_url|unsandboxed|mcp)\\\\(.+\\\\)$\"))' '$AGY_SETTINGS' >/dev/null"
-  # regex: 접두는 1.1.27 실측에서 deny 에 무효 → 금지. * 는 토큰 글롭이 아니므로 허용 범위를 둘로 한정:
+  # regex: 규칙은 개별 실측 없이 넣지 않도록 금지. * 는 토큰 글롭이 아니므로 허용 범위를 둘로 한정:
   #   전체 와일드카드 action(*) (공식 문법) 또는 리터럴 토큰 `/*` 로 끝나는 경로 (rm -rf /* 등)
   chk "regex: 미사용" "jq -e '[.permissions[][]] | any(test(\"regex:\")) | not' '$AGY_SETTINGS' >/dev/null"
   chk "* 는 action(*) 또는 리터럴 /* 토큰만" "jq -e '[.permissions[][] | select(test(\"\\\\*\")) | select((test(\"^[a-z_]+\\\\(\\\\*\\\\)$\") or test(\"/\\\\*\\\\)$\")) | not)] | length == 0' '$AGY_SETTINGS' >/dev/null"

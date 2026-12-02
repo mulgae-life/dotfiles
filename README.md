@@ -4,7 +4,7 @@
 
 **원칙**
 
-- 확인 프롬프트 없이 자율 실행하고, 파국형 명령만 기계로 막는다.
+- 확인 프롬프트 없이 자율 실행하고, 기본적으로 파국형 명령만 기계로 막는다.
 - `rm`·`git push` 같은 위험 명령은 지침으로 통제한다. 사용자가 요청할 때만 쓴다.
 - Claude 층이 정본이고, 다른 도구는 그것을 공유한다.
 
@@ -60,8 +60,8 @@ Linux와 다르게 설치하는 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)
 | 기능 | 설명 |
 |------|------|
 | 규칙 자동 적용 | 코딩 스타일·보안·한국어 응답 등 8개 규칙이 매 세션 적용 |
-| 무프롬프트 실행 | 확인 없이 실행. 파국형 명령(루트·홈 삭제, 디스크 파괴, 전원 조작 등)만 차단 |
-| 에이전트 자동 위임 | 빌드 실패 → `build-resolver`, 보안 민감 코드 → `security-reviewer` |
+| 무프롬프트 실행 | 확인 없이 실행. 기본은 파국형 명령(루트·홈 삭제, 디스크 파괴, 전원 조작 등)만 차단하고, Claude는 절대경로나 `./`·`../`로 시작하는 경로의 재귀 삭제(`rm -rf`)도 차단 |
+| 에이전트 자동 위임(Claude Code) | 보안 민감 코드 작성·수정 → `security-reviewer`, 아키텍처 결정이 필요하거나 요구가 불명확한 복잡 요청 → `planner` |
 | 데스크톱 알림 | 입력 대기·턴 완료 시 `notify-send` |
 | 상태줄 | 입력창 아래에 프로젝트 · 모델 · effort · 컨텍스트 사용률 · 5시간/주간 한도를 세 도구 모두 표시 |
 | compact 리마인더 | 컨텍스트 압축 뒤 "요약을 믿지 말고 파일을 다시 읽으라, 새 요청이 있으면 그것부터"를 주입 |
@@ -82,12 +82,12 @@ Linux와 다르게 설치하는 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)
 |------|------|-----------|
 | Claude Code | `.claude/rules/communication.md` | `## 페르소나` 절 |
 | Codex | `.codex/config.toml` | `developer_instructions`의 `<identity>` 블록 |
-| Antigravity CLI | `.antigravity/GEMINI.md` | `<identity>` 블록 |
+| Antigravity CLI | `.antigravity/GEMINI.md` | `### 페르소나` 절 |
 
 - 반영 방식은 [설치](#-설치) 그림을 따른다. `config.toml`은 복사본이라 `~/.codex/`에서 직접 고치면 재설치할 때 덮어써진다.
 - 응답 언어를 바꾸려면 다음도 함께 고친다.
   - `.claude/settings.json`의 `"language"`
-  - 세 파일의 언어 절: `communication.md`의 `## 언어`, `config.toml`의 한국어 표현 항목, `GEMINI.md`의 `<language>`
+  - 세 파일의 언어 절: `communication.md`의 `## 언어`, `config.toml`의 한국어 표현 항목, `GEMINI.md`의 `### 언어`
 - 호칭을 바꿨다면 `.claude/skills/cowork-set/`도 고친다. 스킬 본문과 tmux 메시지 머리말(`[대표님 지시]`)이 "대표님"을 전제로 쓰여 있다.
 
 ## ⚙️ 스킬 (26개, 세 도구 공용)
@@ -134,16 +134,15 @@ Linux와 다르게 설치하는 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)
 | `architecture.md` | 파일 구조, 단일 역할, 의존성 방향 |
 | `communication.md` | 페르소나, 한국어 응답, 변경 이유 설명, 용어 병기 |
 | `writing.md` | 파일에 남기는 글의 형식(개조식·개괄식), 군더더기 금지 |
-| `context-management.md` | 계획 영속화, 부에이전트 공유 |
+| `context-management.md` | 계획 영속화, 서브에이전트 공유 |
 | `work-principles.md` | 정확성 우선, 위험 명령 통제, 산출물 정리 |
-| `agents.md` | 에이전트 자동 위임 조건 |
+| `agents.md` | 에이전트 위임 조건 |
 
-**에이전트 4개** (`.claude/agents/`, 조건 충족 시 자동 위임)
+**에이전트 3개** (`.claude/agents/`)
 
-| 에이전트 | 트리거 |
-|----------|--------|
-| `build-resolver` | 빌드·타입 에러 |
-| `security-reviewer` | 인증·세션·토큰, 암호화, 시크릿 처리 코드 |
+| 에이전트 | 위임 |
+|----------|------|
+| `security-reviewer` | 인증·세션·토큰, 암호화, 시크릿 처리 코드를 작성·수정할 때 자동 |
 | `planner` | 아키텍처 결정이 필요하거나 요구가 불명확할 때, 계획 요청 시 |
 | `verifier` | 사용자가 점검을 요청할 때만 |
 
@@ -169,7 +168,7 @@ Linux와 다르게 설치하는 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)
 | 스킬 | `.claude/skills/` | `~/.agents/skills` 링크 | `~/.gemini/config/skills` 링크 |
 | 모델·effort | 기본값 추종(서브에이전트만 Opus·`high` 강제) | 기본값 추종 | 기본값 추종 |
 | 상태줄 | `statusline-command.sh` | `[tui].status_line` 내장 항목 | `cli/statusline-command.sh` |
-| 검증 버전 | 2.1.334 | 0.172.0 | `agy` 1.5.21 (IDE 층 미검증) |
+| 검증 버전 | 2.1.334 | 0.172.0 | `agy` 1.5.22 (IDE 층 미검증) |
 
 ## 📁 디렉토리 구조
 

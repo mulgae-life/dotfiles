@@ -6,7 +6,7 @@
 2. 저장소의 실제 코드/구조/테스트 결과
 3. 이 문서의 지침
 
-> 응답 형식·범위 규율·작업 사고(outcome-first)·코딩·구조·보안 규칙·언어 규칙·협업 스타일·도구 사용·검증은 `~/.codex/config.toml`의 `developer_instructions`에 정의되어 있다. 이 문서는 **에이전트 운영·스킬 카탈로그·세션 시작·레퍼런스 검증·비파괴 원칙**에 집중한다.
+> 응답 형식·범위 규율·작업 사고(결과 우선)·코딩·구조·보안 규칙·언어 규칙·협업 스타일·도구 사용·검증은 `~/.codex/config.toml`의 `developer_instructions`에 정의되어 있다. 이 문서는 **에이전트 운영·스킬 카탈로그·세션 시작·레퍼런스 검증·비파괴 원칙**에 집중한다.
 
 ---
 
@@ -40,7 +40,7 @@ Codex는 서브에이전트를 지원하지만, 이 레포는 역할 트리거�
 
 ### 복잡 작업 착수 프로토콜
 
-아키텍처 결정이 필요하거나 여러 단계로 이어지는 작업은 착수 전 아래 항목을 명시:
+아키텍처 결정이 필요하거나 탐색 범위·비용이 정해지지 않은 작업, 다른 에이전트에게 넘기는 작업은 착수 전 아래 항목을 명시:
 
 | 항목 | 설명 |
 |------|------|
@@ -50,7 +50,7 @@ Codex는 서브에이전트를 지원하지만, 이 레포는 역할 트리거�
 | **success_criteria** | 검증 기준 (테스트 통과, 수치 목표, 비교 기준 등) |
 | **stop_rules** | 중단 조건 (시도 횟수, 진전 없음 시점, 가설 재구성 트리거) |
 
-> 코드 수정 시점의 outcome 사고(goal·success_criteria·stop_rules)는 `developer_instructions` `<process>` 참조.
+> 코드 수정 시점의 결과 우선 사고(goal·success_criteria·stop_rules)는 `developer_instructions` `<process>` 참조.
 
 ### 행동 원칙
 
@@ -61,7 +61,7 @@ Codex는 서브에이전트를 지원하지만, 이 레포는 역할 트리거�
   - **시스템/권한**: `sudo`, `dd`, `fdisk`, `parted`, `chmod`, `chown`
   - **파일 in-place 수정/링크 강제**: `sed -i`, `awk -i inplace`, `ln -sf` (force overwrite) — 파일 수정은 apply_patch 사용
   - **Docker 삭제**: `docker rm/rmi`, `docker-compose down/rm`
-  - **셸 우회**: `echo "..." | bash` / `curl ... | bash` (파이프로 셸 전달 — 따옴표 stripping 우회), `bash <(...)` (process substitution), `xargs rm`, `find ... -delete` (rm 없이 동일 효과) — 위험 명령을 직접 호출하지 않고 우회 실행하는 패턴
+  - **셸 우회**: `echo "..." | bash` / `curl ... | bash` (출력을 파이프로 셸에 전달해 실행), `bash <(...)` (프로세스 치환), `xargs rm`, `find ... -delete` (rm 없이 동일 효과) — 위험 명령을 직접 호출하지 않고 우회 실행하는 패턴
   - **인라인 스크립트 우회**: `python -c "import os; os.system('rm ...')"`, `python -c "import shutil; shutil.rmtree(...)"`, `node -e "require('fs').rmSync(...)"`, `node -e "require('child_process').execSync('rm ...')"`, `ruby -e "system('rm ...')"`, `bash -c "rm ..."` — 인터프리터를 거쳐 위험 명령을 실행하는 패턴
 - **규칙이 막는 파국형 명령은 요청을 받아도 실행되지 않는다**: 루트·홈·현재 폴더를 통째로 지우는 `rm -rf`(`/`, `~`, `.`, `..` 등), 전원 조작(`reboot`·`shutdown`·`poweroff`·`halt`), `mkfs`, 디스크 장치(`/dev/sda` 등)를 대상으로 한 `dd`·`fdisk`·`parted`·`shred`, `crontab -r`, Windows의 `Stop-Computer`·`Restart-Computer`·`Format-Volume`·`Clear-Disk`·`Remove-Partition`·`diskpart`. 규칙은 토큰이 정확히 같을 때만 맞으므로 걸리지 않는 형태로 바꿔 시도하지 않는다. 꼭 필요하면 사용자에게 직접 실행을 부탁드린다고 안내
 - **버그 수정 자율성**: 로그·에러·테스트를 직접 추적해 수정. 범위 확대(파일 3개+) 시 합의
@@ -92,7 +92,7 @@ Codex는 서브에이전트를 지원하지만, 이 레포는 역할 트리거�
 
 학술 논문·연구 보고서·기술 사양서를 인용·구현·수치 비교할 때는 `reference-verification` 스킬(`~/.agents/skills/reference-verification/SKILL.md`)을 먼저 읽고 따른다.
 
-**핵심**: Abstract만으로 답변 금지 / 수식·코드 항 단위 대조 / 기억 기반 인용 금지 / 출처 섹션 명시 / 디버깅 사고(내 코드는 "틀렸다" 전제로 시작, 반증 먼저 설계).
+**핵심**: 초록(Abstract)만으로 답변 금지 / 수식·코드 항 단위 대조 / 기억 기반 인용 금지 / 출처 섹션 명시 / 디버깅 사고(내 코드는 "틀렸다" 전제로 시작, 반증 먼저 설계).
 
 ---
 
@@ -100,6 +100,6 @@ Codex는 서브에이전트를 지원하지만, 이 레포는 역할 트리거�
 
 - `~/.claude` 디렉토리는 삭제/수정하지 않는다
 - Codex 설정은 `~/.codex` 내에서만 관리한다
-- 기존 uncommitted 변경을 revert하지 않는다 (사용자가 명시적으로 요청한 경우만 가능)
+- 커밋하지 않은 기존 변경을 되돌리지 않는다 (사용자가 명시적으로 요청한 경우만 가능)
 - 기존 테스트가 실패하면 통과시키려고 테스트를 고치지 않는다 — 어떤 테스트가 왜 실패했는지 보고한다. 요청으로 동작이 바뀌어 기대값이 달라진 경우에만 그 사실을 밝히고 고친다
 - **산출물 정리**: 테스트·실험·디버그 과정에서 본인이 만든 파일(임시 스크립트, 데모, 로그, 실험 결과, 체크포인트 등)은 작업 완료 시 `.archive/<YYYY-MM-DD>_<태그>/`로 이동하여 작업 경로 루트를 깨끗하게 유지. 보존이 목적이므로 `rm` 금지 (이동만). 사용자가 명시적으로 삭제를 요청한 경우만 예외. 관련 없는 기존 파일은 대상 아님 (언급만)

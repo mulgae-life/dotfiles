@@ -190,7 +190,9 @@ timeout 240s claude -p \
 
 > recursive-discussion의 기본 호출에서는 MCP를 비활성화합니다. 토론 루프의 핵심은
 > packet 입력과 텍스트 reply이며, MCP 초기화는 지연·timeout 원인이 될 수 있습니다.
-> 외부 레퍼런스가 필요하면 호스트가 웹 검색·파일 발췌를 수행해 packet에 동봉합니다.
+> 외부 레퍼런스가 필요하면 호스트가 웹 검색 결과나 발췌 내용을 세션 폴더에 파일로 저장하고,
+> packet에는 경로만 적어 상대가 읽게 합니다. 외부 글을 packet 본문에 넣으면
+> 그 글이 요청자의 지시와 같은 사용자 메시지에 들어가 지시로 읽힐 수 있습니다.
 > 상대 Claude가 MCP 도구를 직접 써야 하는 특수 세션에서만 위 `--mcp-config ...`
 > `--strict-mcp-config`를 제거하고, 그 사유를 `decision_log.md` §7 메타에 기록합니다.
 
@@ -199,6 +201,7 @@ timeout 240s claude -p \
 기본은 packet에 파일 경로를 명시하고 상대 모델이 직접 읽게 합니다.
 상대 모델이 경로 기반 읽기를 안정적으로 수행하지 못할 때,
 보조 수단으로 stdin concatenate로 문서를 함께 전달합니다.
+이 방식은 사용자가 맡긴 토론 대상 문서에만 쓰고, 함께 붙인 문서가 검토 대상이라고 packet에 적습니다. 외부 자료는 넣지 않습니다.
 
 아래 예시는 **Claude 호스트 → Codex 호출 매핑(위 첫 번째 표)을 그대로 사용하면서 stdin에 `cat`으로 packet+document를 결합**한 형태입니다. 호스트 방향이 반대이거나 어댑터가 갱신되었으면 위 매핑 표의 현재 시점 플래그로 치환하세요.
 
@@ -318,7 +321,7 @@ cat "$PACKET" "$DOCUMENT" | codex exec -s read-only --ignore-rules -o "$OUT" -
 | contract violation | 필수 섹션 누락 또는 요청 type과 다른 형식 | 형식 보강 mini-packet 1회 | 사유 기록 후 보류(Deferred) |
 | timeout | 호출 시간 상한 초과, 응답 미도달, 또는 reply 파일 0바이트 상태 장기 지속 | 동일 packet 1회 재호출 (Codex 호스트→Claude 호출은 MCP 비활성화 매핑 사용) | 누적 3회 시 fallback |
 | non-zero exit | CLI exit code ≠ 0 | §Peer Adapter 매핑 재확인 | 매핑 정상이면 fallback |
-| tool/reference unavailable | 상대가 검색·파일 접근 불가를 명시 | 호스트가 필요한 검색 결과·파일 발췌를 다음 packet에 동봉 | 그래도 차단 시 보류(Deferred) |
+| tool/reference unavailable | 상대가 검색·파일 접근 불가를 명시 | 호스트가 필요한 검색 결과·발췌 내용을 세션 폴더에 저장하고 다음 packet에 경로를 적음 | 그래도 읽지 못하면 원문 확인이 필요한 쟁점만 보류(Deferred) |
 
 ## Fallback (호환성 문제 처리)
 

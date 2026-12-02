@@ -2,6 +2,11 @@
 
 버전마다 무엇이 바뀌었는지 적는다. 결정의 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)에 있고, 공개 레포의 [릴리즈 노트](https://github.com/mulgae-life/dotfiles/releases)는 같은 버전 절의 내용이다.
 
+## v2.81 — 세 도구의 지침을 문장 단위로 점검해 보안 대응을 통일하고 `build-resolver`를 은퇴시킴
+- 보안 문제 발견 시 대응을 세 도구가 같은 문장으로 통일. 하던 작업을 멈추는 것은 해결을 맡지 않은 P0뿐이고, P1·P2는 완료 보고에 기재. 수정은 맡은 변경 범위 안에서만 함. Claude가 발견 뒤 `security-reviewer`에 위임하던 단계는 삭제
+- 빌드 실패 자동 위임을 없애고 `build-resolver` 에이전트 은퇴(에이전트 3개). agy `GEMINI.md`에서 대문자 강조어를 빼고 XML 태그를 소제목으로 바꿨으며, 작업 프로세스 절을 없애고 컨텍스트 관리 절을 압축 뒤 규칙 중심으로 축소. Codex는 이미 요청·승인받은 외부 쓰기와 파괴적 작업에 같은 승인을 다시 묻지 않고, 그 범위를 벗어나면 먼저 확인함. 조사는 가장 직접적인 자료부터 확인하고, 탐색 상한은 범위나 비용이 정해지지 않았을 때만 정함
+- 세 도구 지침의 영어 표현을 표준 한국어 용어로 정리하고, 압축 리마인더에 진행 중이던 작업의 정정·추가 조건과 상태 질문 분기를 추가. `langchain-guide` 예시를 GPT-6.2 Sol 기준으로 바꾸고 Claude 이력 자르기 절 추가. `recursive-discussion`은 외부 자료를 packet 본문에 넣지 않고 파일 경로로 전달하게 변경. `cowork-set`의 `peer.sh`가 Codex의 Recap 블록 때문에 유휴인 창을 작업 중으로 판정하던 것과 답변 본문의 `Worked for` 문장을 종료 줄로 읽던 것 수정. 검증 버전을 agy 1.5.22로 갱신
+
 ## v2.80 — 스킬이 자기 폴더의 자료만 쓰게 하고 공식 가이드 재조사 결과를 반영함
 - 스킬 문서가 스킬 폴더 밖(`reference/`, 규칙 파일, 다른 스킬의 파일)을 가리키지 않게 정리. 모델별 영문 스니펫 원문은 `writing-prompts`에, 문체 판정 기준은 `work-verify`의 대조표에 수록. `reference/`(모델 가이드·조사 원문)는 공개 릴리즈에서 제외하고 설치 안내를 `git clone --depth 1`로 변경
 - OpenAI·Anthropic·Google 공식 가이드 재조사 결과를 `writing-prompts`와 `llm-api-guide`에 반영. GPT-6.2는 Flex를 지원하지 않고, 최상위 `instructions`가 `input` 뒤에 붙어 캐시되지 않음. OpenAI 대시보드의 Prompt Optimizer 종료에 맞춰 그 안내를 같은 사례로 변경 전후를 비교하는 절차로 교체. Claude는 이력을 고친 뒤 사고 블록을 다시 보낼 때의 결과를 모델과 계정 생성일로 나눠 정리하고 Haiku 5.5의 `reasoning_extraction` 거절을 반영. Gemini 4 문서에 요청 직렬화 순서와 `previous_interaction_id`의 저장 범위 추가

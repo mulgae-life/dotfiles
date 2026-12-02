@@ -45,12 +45,14 @@ pip install langchain langchain-openai langgraph
 # 방법 1: init_chat_model (권장 - 프로바이더 독립적)
 # GPT-6.2는 temperature·top_p를 받지 않고(effort `none`이 없어 이 값을 보낼 수 있는 경우가 없다),
 # 도구 호출은 Responses API에서만 된다 → use_responses_api=True
+# 새 연동은 gpt-6.2-sol(effort medium)에서 시작하고, 어려운 엔지니어링·분석에는 gpt-6.2-astra를 쓴다
 from langchain.chat_models import init_chat_model
-model = init_chat_model("openai:gpt-6.2-astra", use_responses_api=True)
+model = init_chat_model("openai:gpt-6.2-sol", use_responses_api=True)
 
 # 방법 2: 프로바이더 패키지 직접 (상세 설정)
+# max_tokens는 추론과 답을 합친 출력 한도다. 추론 중 한도에 닿으면 답을 내기 전에 끝날 수 있어 필요할 때만 넉넉히 지정한다
 from langchain_openai import ChatOpenAI
-model = ChatOpenAI(model="gpt-6.2-astra", use_responses_api=True, max_tokens=1000)
+model = ChatOpenAI(model="gpt-6.2-sol", use_responses_api=True, reasoning={"effort": "medium"})
 
 # 방법 3: create_agent에 모델 인스턴스 전달 (Responses API 사용을 명시. 문자열 지정은 use_responses_api를 못 넘기고,
 # langchain-openai 1.6.3부터는 gpt-6 계열에 일반 함수 도구만 전달해도 Responses API를 자동 선택)
@@ -76,7 +78,7 @@ def search(query: str) -> str:
 with PostgresSaver.from_conn_string("postgresql://...") as checkpointer:
     checkpointer.setup()  # 최초 1회: 체크포인트 테이블 생성
     agent = create_agent(
-        model,  # 2.1의 ChatOpenAI(model="gpt-6.2-astra", use_responses_api=True)
+        model,  # 2.1의 ChatOpenAI(model="gpt-6.2-sol", use_responses_api=True)
         tools=[search],
         system_prompt="You are a research assistant.",
         middleware=[ModelRetryMiddleware(max_retries=3)],
@@ -176,7 +178,7 @@ from langchain.agents.middleware import (
 # 모델 호출 미들웨어
 @wrap_model_call
 def log_calls(request, handler):
-    logger.info(f"Model call: {request}")
+    logger.info(f"Model call: {len(request.messages)} messages")
     return handler(request)
 
 # 도구 호출 미들웨어

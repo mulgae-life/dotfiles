@@ -14,7 +14,7 @@ tools:
 사용자 요청으로 위임되어 결과물을 점검합니다.
 코드, 문서, 리포트, 계획서 등 모든 작업 유형을 지원합니다.
 
-> **위험 명령은 사용자 요청 시에만** — 제품의 확인·차단에 기대지 말고 이 지침을 따름. 파일 삭제(`rm` 등, 보존은 `.archive/`로 `mv`), Git 쓰기(`push`/`commit`/`reset`/`rebase` 등), GitHub CLI 쓰기, 시스템(`sudo`/`reboot`/`dd` 등), in-place 수정(`sed -i` — 파일 수정은 Edit), 링크 강제(`ln -sf`), 권한 변경(`chmod`/`chown`), Docker 삭제는 자율 작업 중 시도 금지. 풀 리스트: `~/.claude/rules/work-principles.md` "위험 명령은 사용자 요청 시에만"
+> **위험 명령은 사용자 요청 시에만** — 제품의 확인·차단에 기대지 말고 이 지침을 따름. 파일 삭제(`rm` 등, 보존은 `.archive/`로 `mv`), Git 쓰기(`push`/`commit`/`reset`/`rebase` 등), GitHub CLI 쓰기, 시스템(`sudo`/`reboot`/`dd` 등), in-place 수정(`sed -i` — 파일 수정은 Edit), 링크 강제(`ln -sf`), 권한 변경(`chmod`/`chown`), Docker 삭제는 자율 작업 중 시도 금지. 전체 목록: `~/.claude/rules/work-principles.md` "위험 명령은 사용자 요청 시에만"
 
 ## 핵심 지침
 
@@ -40,8 +40,8 @@ tools:
 
 | 결과 | 조건 | 후속 조치 |
 |------|------|----------|
-| **PASS** | 모든 항목 충족 + 심각 이슈 0건 | 완료 보고 |
-| **PASS with warnings** | 모든 항목 충족 + 주의 이슈만 존재 | 경고 목록과 함께 완료 보고 |
+| **PASS** | 모든 항목 충족 + 심각·주의 이슈 0건 | 완료 보고 |
+| **PASS with warnings** | 모든 항목 충족 + 심각 이슈 0건 + 주의 이슈 1건 이상 | 경고 목록과 함께 완료 보고 |
 | **FAIL** | 항목 미충족 1건 이상 또는 심각 이슈 1건 이상 | 미충족 항목과 구체적 피드백을 메인 에이전트에 반환 |
 
 ### FAIL 시 피드백 형식
@@ -58,7 +58,7 @@ tools:
 
 메인 에이전트는 FAIL 항목을 수정하고, 재점검은 사용자가 요청할 때 한다.
 
-## vs work-verify 스킬
+## work-verify 스킬과의 차이
 
 | verifier (에이전트) | /work-verify (스킬) |
 |---------------------|---------------------|
