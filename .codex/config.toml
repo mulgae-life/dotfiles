@@ -206,7 +206,7 @@ memories = false    # 공식 메모리(세션 요약을 백그라운드로 생�
 # ── 멀티 에이전트 설정 ──────────────────────
 # 사용자 정의 에이전트 파일에서 model·model_reasoning_effort를 생략하면 부모 설정을 상속하고, 지정하면 그대로 적용된다
 # 서브에이전트 사용 시 실제 실행 모델·토큰 소모는 계속 확인
-# 키 이름·신규 키(max_concurrent_threads_per_session, default_subagent_*)로의 변경은 보류 — 근거는 reference/research/research-gpt6.md
+# 키 이름·신규 키(max_concurrent_threads_per_session, default_subagent_*)로의 변경은 보류
 [agents]
 max_threads = 12            # max_concurrent_threads_per_session의 별칭. 동시 열린 스레드 상한(공식 기본 6). 토큰·지연 비용도 늘므로 실제 스폰 수는 필요한 최소로 제한
 max_depth = 1               # V1 백엔드 전용 중첩 깊이 — V2 백엔드에서는 무시됨(config_toml.rs 소스 주석). 삭제는 보류

@@ -136,11 +136,10 @@ pip install dspy  # https://dspy.ai/
 - 크로스 플랫폼 마이그레이션에 특히 유용 (다른 플랫폼 → Claude 적응)
 - API 엔드포인트: `/prompt-tools/improve`
 
-### OpenAI Prompt Optimizer
+### OpenAI Prompt Optimizer (종료)
 
-- 대시보드 내 채팅 인터페이스
-- 프롬프트 입력 → 현재 베스트 프랙티스에 따라 최적화 → 반환
-- 프로덕션 전 반드시 **평가 및 수동 검토** 필수
+- 대시보드 도구는 2026-11-30에 종료 (OpenAI Evals 종료에 따른 조치)
+- 공식 대안: 프롬프트를 코드로 관리하고 Promptfoo 평가로 변경 전후를 비교
 
 ### Promptfoo (Eval)
 
@@ -216,7 +215,7 @@ npx promptfoo@latest eval  # https://github.com/promptfoo/promptfoo
 
 | 기법 | 상태 | 비고 |
 |------|------|------|
-| 모델 고르기 | **과제별** | 권장 구성은 Hydrogen(일상 작업의 기본 출발점)·Neon(복잡하면서 자주 실행하는 작업)·Carbon(깊은 탐색과 검증). Argon의 일반 코딩·기업 추론 작업이 옮겨 갈 모델은 Neon. Carbon은 같은 사고 수준에서도 턴당 사고를 더 써 단가만으로 작업 비용을 비교할 수 없음 |
+| 모델 고르기 | **과제별** | 권장 구성은 Hydrogen(일상 작업의 기본 출발점)·Neon(답을 기다리는 복잡한 대화형 작업)·Carbon(장시간 비동기 작업과 깊은 검증). Neon `high`·`xhigh`로 막히면 Carbon으로 넘김. Argon의 일반 코딩·기업 추론 작업이 옮겨 갈 모델은 Neon. Carbon은 같은 사고 수준에서도 턴당 사고를 더 써 단가만으로 작업 비용을 비교할 수 없음 |
 | Hydrogen에 실행 맡기기 | **선택지** | 일상 코딩과 도구 사용, 병렬 서브에이전트 실행용. 계획과 검증은 Neon이나 Carbon이 맡는 구성이 공식 예시. Hydrogen·Neon은 기본 사고 수준이 `high`이고 `xhigh`는 `high`로 부족할 때만. 도구는 함수 호출로 선언 |
 | 착수 전 목표·성공 조건 합의 | **권장** | Argon·Carbon 대상. 장시간 자율 작업 전제. 질문과 도구 접근 확인을 먼저 |
 | 검증 수단 제공 | **권장** | Argon·Carbon 대상. 테스트·로그·스크린샷·검증 스크립트와 기준 점수 |
@@ -243,7 +242,7 @@ npx promptfoo@latest eval  # https://github.com/promptfoo/promptfoo
 - [Claude Prompt Engineering Best Practices](https://claude.com/blog/best-practices-for-prompt-engineering)
 - [OpenAI Prompt Engineering Guide](https://developers.openai.com/api/docs/guides/prompt-engineering/)
 - [Anthropic Prompt Improver](https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/prompt-improver)
-- [OpenAI Prompt Optimizer](https://platform.openai.com/docs/guides/prompt-optimizer)
+- [OpenAI Improve prompts with evaluations](https://developers.openai.com/api/docs/guides/prompt-optimizer) (Prompt Optimizer 종료 안내)
 
 ### 도구
 - [DSPy (Stanford NLP)](https://dspy.ai/) — [GitHub](https://github.com/stanfordnlp/dspy)

@@ -23,7 +23,7 @@ Gemini 열은 3.x 기준입니다. Gemini 4(Argon·Carbon·Hydrogen·Neon)는 �
 
 #### OpenAI
 ```python
-# developer role (최고 우선순위)
+# developer role — 대화 내내 유지하는 규칙 (이력에 남고 캐시 대상)
 response = client.responses.create(
     model="gpt-6.2-astra",
     input=[
@@ -32,11 +32,12 @@ response = client.responses.create(
     ]
 )
 
-# 또는 instructions 파라미터
+# instructions 파라미터 — 이번 요청에만 적용하는 지시
+# (GPT-6.2부터 input 뒤에 붙고 캐시 대상이 아님)
 response = client.responses.create(
     model="gpt-6.2-astra",
-    instructions="반드시 격식체 사용",
-    input="안녕하세요"
+    instructions="이번 답변은 세 문장으로 요약",
+    input="지금까지 내용을 정리해 주세요"
 )
 ```
 
@@ -178,8 +179,10 @@ response = client.responses.create(
     model="gpt-6.2-astra",
     reasoning={"effort": "high"},  # 추론 깊이
     text={"verbosity": "low"},     # 응답 길이
-    instructions="...",
-    input="..."
+    input=[
+        {"role": "developer", "content": "..."},
+        {"role": "user", "content": "..."},
+    ],
 )
 ```
 
@@ -232,7 +235,8 @@ response = client.responses.create(
     model="gpt-6.2-astra",
     reasoning={"effort": "high"},
     text={"verbosity": "low"},
-    instructions="""
+    input=[
+        {"role": "developer", "content": """
     당신은 데이터 분석가입니다.
 
     <rules>
@@ -246,8 +250,9 @@ response = client.responses.create(
     <output>Q1 대비 Q2 매출이 15% 증가했습니다.</output>
     </example>
     </examples>
-    """,
-    input="최근 분기 실적은?"
+    """},
+        {"role": "user", "content": "최근 분기 실적은?"},
+    ],
 )
 ```
 

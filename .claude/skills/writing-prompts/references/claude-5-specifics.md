@@ -18,7 +18,7 @@
 
 
 Claude 5 세대(Fable 5.2 `claude-fable-5-2`, Mythos 5.2 `claude-mythos-5-2`, Fable 5.1 `claude-fable-5-1`, Mythos 5.1 `claude-mythos-5-1`, Fable 5 `claude-fable-5`, Mythos 5 `claude-mythos-5`, Opus 5.5 `claude-opus-5-5`, Opus 5 `claude-opus-5`, Sonnet 5.5 `claude-sonnet-5-5`, Sonnet 5 `claude-sonnet-5`, Haiku 5.5 `claude-haiku-5-5`) 특화 베스트 프랙티스입니다. 본문은 Fable 5.1 기준이고, Fable 5에도 그대로 적용됩니다(5.1 전용 항목은 그때마다 표기). Fable 5.2는 본문에서 출발해 [Fable 5.1 → 5.2 델타](#fable-51--52-델타-체크리스트)를 덧씌웁니다. 본문의 5.1 전용 처방은 5.2 공식 가이드에 다시 나오지 않으므로 증상이 보일 때만 시험합니다. Opus 5만 다른 지점은 [Opus 5 차이점](#opus-5-차이점)에, Opus 5에서 5.5로 옮길 때 확인할 지점은 [Opus 5 → 5.5 델타 체크리스트](#opus-5--55-델타-체크리스트)에, Sonnet 두 모델은 [Sonnet 5.5 · Sonnet 5 차이점](#sonnet-55--sonnet-5-차이점)에, Haiku 5.5는 [Haiku 5.5 차이점](#haiku-55-차이점)에 정리했습니다. Opus 5.5는 Fable 기준 본문 대신 Opus 5 차이점에서 출발해 델타를 덧씌웁니다. Mythos 5.1·5는 SKILL.md 라우팅 표 밖이므로 [목록 밖 모델 규칙](../SKILL.md#대상-모델-확정)을 따릅니다. Opus 4.8·Sonnet 4.6·Haiku 4.5는 [claude-4-specifics.md](claude-4-specifics.md)를 씁니다.
-전체 가이드: [Opus 5.5](../../../../reference/claude-prompt-guide/claude-opus-5-5-prompt-guide.md) · [Fable 5.2](../../../../reference/claude-prompt-guide/claude-fable-5-2-prompt-guide.md) · [Fable 5.1](../../../../reference/claude-prompt-guide/claude-fable-5-1-prompt-guide.md) · [Sonnet 5.5](../../../../reference/claude-prompt-guide/claude-sonnet-5-5-prompt-guide.md) · [Haiku 5.5](../../../../reference/claude-prompt-guide/claude-haiku-5-5-prompt-guide.md) · [Fable 5](../../../../reference/claude-prompt-guide/claude-5-fable-prompt-guide.md) · [Opus 5](../../../../reference/claude-prompt-guide/claude-opus-5-prompt-guide.md) · [Sonnet 5](../../../../reference/claude-prompt-guide/claude-sonnet-5-prompt-guide.md)
+모델별 영문 스니펫 원문: [claude-5-snippets.md](claude-5-snippets.md) — [Opus 5.5](claude-5-snippets.md#opus-55) · [Fable 5.2](claude-5-snippets.md#fable-52) · [Fable 5.1](claude-5-snippets.md#fable-51) · [Sonnet 5.5](claude-5-snippets.md#sonnet-55) · [Haiku 5.5](claude-5-snippets.md#haiku-55) · [Fable 5](claude-5-snippets.md#fable-5) · [Opus 5](claude-5-snippets.md#opus-5) · [Sonnet 5](claude-5-snippets.md#sonnet-5)
 
 ## 작성 체크리스트
 
@@ -26,7 +26,7 @@ Claude 5 세대(Fable 5.2 `claude-fable-5-2`, Mythos 5.2 `claude-mythos-5-2`, Fa
 - [ ] **De-prescribe**: 절차 열거 대신 목표·제약·이유 서술 (과잉 지시는 품질 저하)
 - [ ] **Prefill 금지**: 400 에러 → Structured Outputs(`output_config.format`)로 대체
 - [ ] **`budget_tokens`·sampling 제거**: `thinking: {type: "enabled"}`와 기본값이 아닌 `temperature`·`top_p`·`top_k`는 400(API `2026-10-21`은 기본값도 400)
-- [ ] **"사고 과정 서술" 지시 제거**: `reasoning_extraction` refusal 유발(출력 전 거절도 과금, Haiku 5.5에는 이 거절 범주가 없음) → 추론은 `display: "summarized"` thinking 블록에서 읽기
+- [ ] **"사고 과정 서술" 지시 제거**: `reasoning_extraction` refusal 유발(출력 전 거절도 과금, 권장 폴백 모델이 없어 프롬프트를 고쳐야 함) → 추론은 `display: "summarized"` thinking 블록에서 읽기. 흔한 원인: 답 앞에 적게 하는 `<thinking>`·`<reasoning>`·스크래치패드 절, JSON 출력·도구 입력의 `reasoning`·`thinking`·`trace` 필드, 추론 로그·비공개 메모, 추론을 원문 그대로 달라는 요청. 시스템 프롬프트·스킬·도구 설명과, 태그 안에 추론을 보여 주는 예시·이전 assistant 턴까지 점검. 짧은 설명·근거·한 일의 요약 요청은 무방
 - [ ] `output_config.effort`: 모델별 API 기본값(Opus 5.5·Haiku 5.5는 `medium`, 나머지는 `high`. Claude Code에서는 Fable 5.2·Opus 5.5·Sonnet 5.5·Haiku 5.5가 `medium`)에서 시작해 전 레벨 재측정 (레벨 이름이 모델 간 같은 사고량이 아님). `xhigh`·`max`는 측정된 품질 이득이 있을 때만. 모델별 단서는 [Effort 상호작용](#effort-상호작용)
 - [ ] 장기 자율 런: 진행 보고 근거화 + 메모리 파일 → [권장 스니펫](#권장-스니펫)
 - [ ] Long context 문서 배치 (맨 위)
@@ -36,7 +36,7 @@ Claude 5 세대(Fable 5.2 `claude-fable-5-2`, Mythos 5.2 `claude-mythos-5-2`, Fa
 - [ ] **강제 `tool_choice` 금지** (Opus 5.5·Fable 5.2·Fable 5.1·Sonnet 5.5): `any`/`tool`은 400 → `auto` + 지시문 + `strict: true` (`strict`는 호출 자체를 보장하지 않음)
 - [ ] **대화 이력 append-only** (Opus 5.5·Fable 5.2·Fable 5.1·Sonnet 5.5·Haiku 5.5): 턴별 리마인더는 턴 한정 시스템 메시지로, 이력·system·tools 사후 편집 금지 (Fable 5.2는 계정 생성일과 관계없이 400)
 - [ ] **코드 소유권·위임·쌓인 경고·문체 규칙** (Fable 5.2): 증상별 처방과 구모델용 지시 재검토 → [Fable 5.1 → 5.2 델타](#fable-51--52-델타-체크리스트)
-- [ ] **산문 밀도·범위·서식** (Fable 5.1): 문장이 길고 단락이 적으면 "mannered prose" 정의문, 요청 밖 수정·과다 테스트 커밋을 막는 지시문, 구모델용 반서식 규칙은 언제 서식이 적절한지로 교체
+- [ ] **산문 밀도·범위·서식** (Fable 5.1): 문장이 길고 단락이 적으면 "mannered prose" 정의문, 요청 밖 수정·과다 테스트 커밋을 막는 지시문, 구모델용 서식 금지 규칙은 언제 서식이 적절한지로 교체
 - [ ] **작업 범위** (Sonnet 5.5): 낮은 effort의 중간 확인, 높은 effort의 요청 밖 추가물·과잉 점검은 공식 스니펫으로 → [Sonnet 차이점](#sonnet-55--sonnet-5-차이점)
 - [ ] **범위 명시** (Sonnet 5): 지시를 문자 그대로 적용하므로 넓게 적용할 지시는 범위를 명시
 - [ ] **검색·완주·검증** (Haiku 5.5): 검색 도구에는 오늘 날짜, 긴 프롬프트의 `low`에서 생기는 조기 종료·검증 생략은 공식 스니펫으로 → [Haiku 5.5 차이점](#haiku-55-차이점)
@@ -90,7 +90,7 @@ blocking the release. Verify the fix with a test before reporting done.
 
 ## 권장 스니펫
 
-공식 가이드 원문 스니펫(영문 verbatim). 상황별로 골라 시스템 프롬프트에 추가합니다. 전문은 [풀 가이드](../../../../reference/claude-prompt-guide/claude-5-fable-prompt-guide.md) 참조.
+공식 가이드의 영문 스니펫입니다. 상황별로 골라 시스템 프롬프트에 추가합니다. 일부는 발췌이고, 전문과 나머지 스니펫은 [claude-5-snippets.md](claude-5-snippets.md#fable-5)에 있습니다.
 
 ### 과잉계획 방지 (모호한 작업)
 ```text
@@ -102,7 +102,7 @@ When you have enough information to act, act. Do not re-derive facts already est
 Don't add features, refactor, or introduce abstractions beyond what the task requires. A bug fix doesn't need surrounding cleanup and a one-shot operation usually doesn't need a helper. Don't design for hypothetical future requirements: do the simplest thing that works well.
 ```
 
-### 브레비티 (결론 우선)
+### 간결한 응답 (결론 우선)
 ```text
 Lead with the outcome. Your first sentence after finishing should answer "what happened" or "what did you find". Supporting detail and reasoning come after. The way to keep output short is to be selective about what you include, not to compress the writing into fragments, abbreviations, arrow chains like A → B → fails, or jargon.
 ```
@@ -127,10 +127,23 @@ You are operating autonomously. For reversible actions that follow from the orig
 Delegate independent subtasks to subagents and keep working while they run. Intervene if a subagent goes off track or is missing relevant context.
 ```
 
+서브에이전트는 아래 조건에 해당할 때만 둡니다(Anthropic Applied AI 권고).
+- 컨텍스트가 커져 성능 저하가 측정될 때
+- 끝나면 버릴 새 컨텍스트로 여러 작업을 병렬 처리할 때
+- 한 에이전트가 도구를 잘 고르지 못하거나 시스템 프롬프트 지시가 충돌할 때
+
+그 밖에는 스킬을 갖춘 단일 에이전트가 품질·비용·지연에서 나은 경우가 많습니다. 팀이나 문제 유형마다 서브에이전트를 두지 않습니다.
+
+도구는 API 단위가 아니라 사용자 의도 단위로 묶습니다. 시스템 프롬프트의 도구 정의가 30~50개를 넘으면 도구 선택 정확도가 떨어지는 경향이 있으므로 지연 로딩 도구 검색을 씁니다.
+
 ### 메모리 파일
 ```text
 Store one lesson per file with a one-line summary at the top. Record corrections and confirmed approaches alike, including why they mattered. Don't save what the repo or chat history already records; update an existing note rather than creating a duplicate; delete notes that turn out to be wrong.
 ```
+
+메모리는 무엇을 위한 것인지 알려 주되, 무엇을 적을지는 규칙으로 고정하지 않습니다(Anthropic 엔지니어링 글).
+- "실패만 기록" 같은 고정 규칙은 Opus 5·4.7에서 메모리로 얻던 이득을 크게 줄임. 강한 모델은 중요도를 스스로 판단하게 두는 편이 나음
+- "답하기 전에 메모리를 읽어라" 같은 세부 지시는 구형 모델(Sonnet 4.6)에서 효과가 큼
 
 ## Effort 상호작용
 
@@ -153,7 +166,7 @@ Store one lesson per file with a one-line summary at the top. Record corrections
 
 **Haiku 5.5 단서**: effort가 있는 첫 Haiku이고 기본값은 `medium`입니다(Claude API·Claude Code). 대부분의 작업은 `medium`, 채팅·짧은 도구 작업·단순한 대량 요청은 `low`, 지식 작업·긴 에이전트 작업·엄격한 지시 이행은 `high`에서 시작하고, `xhigh`·`max`는 Sonnet 5.5와 성능·비용·속도를 비교한 뒤에만 씁니다. 사고가 `max_tokens`에 포함되므로 Haiku 4.5에서 짧게 잡은 상한을 다시 보고, 덜 생각하게 하려면 지시 대신 effort를 낮춥니다(공식 테스트에서 "바로 답하라" 지시는 사고를 막지 못함). `xhigh`의 여러 턴 채팅에서는 답 전체를 사고에 쓰고 빈 텍스트로 끝나는 응답이 있는지 확인합니다.
 
-**Opus 5.5 단서**: 기본값이 `medium`입니다(Opus 5는 `high`). `medium`에서 시작해 값을 명시하고 여러 레벨을 자체 eval로 측정하세요. 공식 테스트에서 5.5의 `medium`은 코딩·지식 작업 평가에서 Opus 5의 `high`와 같거나 앞섰고, 여러 코딩 평가에서는 `low`도 그에 근접했습니다. 같은 레벨에서도 턴당 사고가 Opus 5보다 많으므로(`xhigh`·`max`에서 특히) `max_tokens`를 사고 몫까지 잡고(`xhigh`·`max`는 64K부터, 에이전틱 코딩의 긴 턴은 최대치 128K), 사고를 줄이려면 프롬프트 지시보다 effort를 먼저 낮추세요. 요청마다 최상위 `effort`를 바꾸면 프롬프트 캐시가 깨지므로, 턴별로 다른 레벨이 필요하면 메시지별 effort(beta)를 씁니다.
+**Opus 5.5 단서**: 기본값이 `medium`입니다(Opus 5는 `high`). `medium`에서 시작해 값을 명시하고 여러 레벨을 자체 eval로 측정하세요. 공식 테스트에서 5.5의 `medium`은 코딩·지식 작업 평가에서 Opus 5의 `high`와 같거나 앞섰고, 여러 코딩 평가에서는 `low`도 그에 근접했습니다. 같은 레벨에서도 턴당 사고가 Opus 5보다 많으므로(`xhigh`·`max`에서 특히) `max_tokens`를 사고 몫까지 잡고(`xhigh`·`max`는 64K부터, 에이전틱 코딩의 긴 턴은 최대치 128K), 사고를 줄이려면 프롬프트 지시보다 effort를 먼저 낮추세요. 요청마다 요청 단위 effort(`output_config.effort`)를 바꾸면 대화 메시지의 프롬프트 캐시가 깨지므로, 턴별로 다른 레벨이 필요하면 메시지별 effort(beta)를 씁니다.
 
 ## Opus 5 차이점
 
@@ -168,7 +181,7 @@ Opus 5(2026-07 GA, $5/$25 — Fable 5 절반 가격)는 Claude 5 세대 공통 �
 | **거부율** | 생물학·사이버 오탐 잦음 | 낮음 (사이버 분류기만) — Fable 오탐 주제의 우회 경로로 활용됨 |
 | **분업 기준** | 열린 작업 (아키텍처·불분명한 조사·수일 자율 런) | 제약 있는 작업 (스펙·버그 수정·범위 정해진 리팩토링) |
 
-**Opus 5 추가 주의**: 장황함은 effort로 안 줄어듦(사고량만 조절) — 응답·산출물 길이는 프롬프트로 별도 지시. 요청 범위 확장 경향 — 범위 규율 스니펫 권장. 기존 프롬프트는 기본 동작에 **누적**되므로 레거시 워크어라운드는 삭제가 기본. 스니펫 원문은 [Opus 5 풀 가이드](../../../../reference/claude-prompt-guide/claude-opus-5-prompt-guide.md) 참조.
+**Opus 5 추가 주의**: 장황함은 effort로 안 줄어듦(사고량만 조절) — 응답·산출물 길이는 프롬프트로 별도 지시. 요청 범위 확장 경향 — 범위 규율 스니펫 권장. 기존 프롬프트는 기본 동작에 **누적**되므로 레거시 워크어라운드는 삭제가 기본. 스니펫 원문은 [claude-5-snippets.md](claude-5-snippets.md#opus-5)에 있습니다.
 
 ## Sonnet 5.5 · Sonnet 5 차이점
 
@@ -184,7 +197,8 @@ Sonnet은 Claude 5 세대에서 속도와 지능의 균형을 맡는 라인입�
 | **거절 범주** | `cyber`·`bio`·`frontier_llm`·`reasoning_extraction`·`general_harms` | Sonnet 5.5보다 적음 |
 | **캐시 최소** | 512 토큰 | 1,024 토큰 |
 
-**Sonnet 5.5 처방** (증상이 있을 때만, 영문 원문은 [Sonnet 5.5 풀 가이드](../../../../reference/claude-prompt-guide/claude-sonnet-5-5-prompt-guide.md)):
+**Sonnet 5.5 처방** (증상이 있을 때만, 영문 원문은 [claude-5-snippets.md](claude-5-snippets.md#sonnet-55)):
+- Sonnet 5용 우회 문구(거절 동작을 조정하는 문구, 도구 호출 재시도 보정, "do not be lazy")는 먼저 지우고 eval을 다시 돌린 뒤 조정
 - 중간 확인이 잦으면 effort를 먼저 올리고, 유지하려면 "Keep working until everything the user asked for is done..." 두 문단. 요청 밖 추가물만 막으려면 그 둘째 문단만
 - `xhigh`·`max`의 과잉 점검에는 리뷰 서브에이전트를 요청 없이 띄우지 말라는 한 문단(공식 테스트에서 `max` 코딩 세션 비용 약 3분의 1 감소)
 - 아이디어·계획만 원하는 열린 요청에는 "give them that and stop" 문단
@@ -192,7 +206,7 @@ Sonnet은 Claude 5 세대에서 속도와 지능의 균형을 맡는 라인입�
 - 작업 중 사용자 메시지는 `tool_result` 안에 넣지 말고 마지막 `tool_result` 뒤 텍스트 블록으로. 대화형 세션에서는 자체 토큰 카운트다운을 붙이지 않음
 - 바뀌었을 수 있는 사실은 검색하게 하는 지시("even when you feel confident"), `low` 코딩의 실제 검증 지시, 조밀한 차트에는 자르기·확대 도구
 
-**Sonnet 5 처방** (영문 원문은 [Sonnet 5 풀 가이드](../../../../reference/claude-prompt-guide/claude-sonnet-5-prompt-guide.md)):
+**Sonnet 5 처방** (영문 원문은 [claude-5-snippets.md](claude-5-snippets.md#sonnet-5)):
 - 넓게 적용할 지시는 "Apply this formatting to every section, not just the first one"처럼 범위를 명시
 - 낮은 effort의 얕은 추론은 effort 상향이 먼저, `low` 유지가 필요하면 "This task involves multistep reasoning..." 한 줄
 - 열린 디자인 요청은 4가지 방향 제안 후 선택(`temperature` 대신), 리뷰 하네스는 발견 단계에서 걸러내지 말라는 망라 문구
@@ -207,13 +221,13 @@ Haiku는 분류·추출·라우팅·서브에이전트처럼 대량이고 지연
 | **effort** | 첫 Haiku effort, 기본 `medium` → [Effort 상호작용](#effort-상호작용) |
 | **강제 `tool_choice`** | 받지만 응답이 도구 호출로 시작하고 `thinking` 블록이 없음. 생각한 뒤 부르게 하려면 `auto` + 프롬프트로 사용 시점 명시 |
 | **대화 이력** | append-only (사고 블록이 대화와 만든 계정에 묶임) |
-| **거절 범주** | `cyber`·`bio`·`frontier_llm`·`general_harms`. 서버 측 폴백 없음 |
+| **거절 범주** | `cyber`·`bio`·`frontier_llm`·`reasoning_extraction`·`general_harms`. 서버 측 폴백 없음 |
 | **캐시 최소** | 512 토큰 (Haiku 4.5는 4,096) |
 
-**Haiku 5.5 처방** (증상이 있을 때만, 영문 원문은 [Haiku 5.5 풀 가이드](../../../../reference/claude-prompt-guide/claude-haiku-5-5-prompt-guide.md)):
+**Haiku 5.5 처방** (증상이 있을 때만, 영문 원문은 [claude-5-snippets.md](claude-5-snippets.md#haiku-55)):
 - 검색 도구에는 오늘 날짜를 줍니다. 긴 프롬프트나 `low`에서 검색을 건너뛰면 바뀔 수 있는 사실 목록 문단("Your training data ends well before today's date...")을 날짜 뒤에 붙입니다. "모든 현재 사실을 검색하라" 같은 일괄 지시는 불필요한 검색만 늘립니다
-- 사고를 끄고 구조화 출력과 자체 도구를 함께 쓰면 도구 호출을 건너뜁니다. 적응형 사고를 유지하거나 "The JSON output format applies to your final answer only..." 한 줄을 넣습니다
-- 긴 에이전트 프롬프트의 `low`에서 일찍 멈추면 "Keep working until everything the user asked for is done..." 두 줄을 넣습니다. Sonnet 5.5 스니펫과 둘째 줄의 열거가 달라 모델별 원문을 씁니다
+- 사고를 끄고 구조화 출력과 직접 정의한 도구를 함께 쓰면 도구 호출을 건너뜁니다. 적응형 사고를 유지하거나 "The JSON output format applies to your final answer only..." 한 줄을 넣습니다
+- 긴 에이전트 프롬프트의 `low`에서 일찍 멈추면 "Keep working until everything the user asked for is done..." 두 줄을 넣습니다. Sonnet 5.5 스니펫과 둘째 줄에 나열한 항목이 달라 모델별 원문을 씁니다
 - `low`·`medium` 코딩에서 확인 없이 완료를 보고하면 Sonnet 5.5와 같은 실제 검증 문단을 넣습니다
 - 챗봇이 사용자의 반론이나 반복 요청에 시스템 프롬프트를 놓치면 "The rules in this system prompt hold for the whole conversation..." 한 문단을 넣고 effort를 `high`로 올립니다
 - 답에 추론 같은 텍스트가 섞이면 적응형 사고와 `medium`으로 바꿉니다. 공식 문서에 프롬프트 처방은 없습니다
@@ -239,14 +253,14 @@ Fable 5 프롬프트는 그대로 동작하지만, 아래 4건은 5.1에서 새�
 - [ ] **effort 재측정**: `high` 시작 + 전 레벨 재스윕 → [Effort 상호작용](#effort-상호작용)
 - [ ] **진행 업데이트 수신 설정**: 5.1은 도구 호출 사이 사용자 대상 텍스트를 덜 씁니다. 짧은 메모는 진행 업데이트 `thinking` 블록으로 오므로 `thinking.display`를 `"updates"`(또는 `"summarized"`)로 두고, "결과는 최종 응답에 모아라" 같은 억제 지시를 먼저 제거하세요
 
-5.1 전용 대응 스니펫(산문 밀도, 채팅 서식, 인용 표시, 작업 완주, 범위·테스트 제한, 파일 전체 재작성 억제)의 영문 원문은 [Fable 5.1 풀 가이드](../../../../reference/claude-prompt-guide/claude-fable-5-1-prompt-guide.md)를 참조하세요.
+5.1 전용 대응 스니펫의 영문 원문은 [claude-5-snippets.md](claude-5-snippets.md#fable-51)에 증상별 제목으로 있습니다.
 
 ## Fable 5.1 → 5.2 델타 체크리스트
 
 공식 전제는 "옮기기는 대부분 그대로 된다"입니다. API 계약 네 가지는 해당하는 통합이면 반드시 확인하고, 행동 처방은 관찰된 증상에만 하나씩 넣어 효과와 토큰 비용을 측정합니다.
 
 **API 계약 (해당하면 필수)**
-- [ ] **대화 이력 append-only가 모든 계정에 적용**: 5.1은 2026-08-31 이후 생성 계정만 기본 400이 확정이고 이전 계정은 계정마다 달랐지만, 5.2는 계정 나이와 무관하게 400입니다. 5.1에서 오류가 없었어도 `messages`를 직접 만드는 코드는 시험합니다
+- [ ] **대화 이력 append-only가 모든 계정에 적용**: 5.1은 2026-08-31 00:00 UTC 전에 만든 계정에서 오류 없이 지나가지만, 5.2는 계정 생성일과 무관하게 400입니다. 5.1에서 오류가 없었어도 `messages`를 직접 만드는 코드는 시험합니다
 - [ ] **사고 블록 단방향**: 5.2 블록은 5.2·Mythos 5.2만 읽습니다. 라우터·폴백이 Opus 5.5·Fable 5.1·Opus 4.8·Opus 5로 옮기면 블록이 버려집니다(요청은 성공, 미과금). 만든 계정이나 연결된 계정이 아닌 계정이 보낸 블록도 버려집니다
 - [ ] **`computer_20251124` → `computer_toolset_20260801`** (Bedrock 제외 400)
 - [ ] **advisor 조언자**: 5.2 실행자는 5.2·Mythos 5.2 조언자만 받습니다. 조언은 `advisor_redacted_result`로 암호화되어 옵니다
@@ -263,7 +277,7 @@ Fable 5 프롬프트는 그대로 동작하지만, 아래 4건은 5.1에서 새�
 - [ ] **Opus 5.5용 "이전 답을 끝난 것으로 취급" 두 문장**: 5.2에서는 이전 답의 실수를 지적하는 일이 크게 줄어드니 옮기지 않습니다
 - [ ] **모델에게 보이는 토큰 예산**: 큰 예산이 지출을 늘리므로 예산 없이 시험합니다
 
-영문 원문 스니펫은 [Fable 5.2 풀 가이드](../../../../reference/claude-prompt-guide/claude-fable-5-2-prompt-guide.md)를 참조하세요.
+영문 원문 스니펫은 [claude-5-snippets.md](claude-5-snippets.md#fable-52)에 있습니다.
 
 ## Opus 5 → 5.5 델타 체크리스트
 
@@ -281,7 +295,7 @@ Fable 5 프롬프트는 그대로 동작하지만, 아래 4건은 5.1에서 새�
 - [ ] **시각 입력·프런트엔드**: 구모델용 시각 입력 보조 장치는 다시 시험하고, 가장 조밀한 입력에는 자르기·확대 도구가 여전히 효과가 있습니다. 프런트엔드는 "AI 느낌을 피하라" 대신 피할 패턴을 이름으로 나열합니다
 - [ ] **refusal 범주 추가** (API 통합): `bio`와 `reasoning_extraction`이 새로 생겼습니다. 두 범주는 `frontier_llm`과 함께 출력 전 거절이라도 과금되고, 레이트 리밋에는 범주와 관계없이 포함됩니다. `reasoning_extraction` 거절은 서버 폴백이 재시도하지 않고 그대로 돌려줍니다
 
-영문 원문 스니펫은 [Opus 5.5 풀 가이드](../../../../reference/claude-prompt-guide/claude-opus-5-5-prompt-guide.md)를 참조하세요.
+영문 원문 스니펫은 [claude-5-snippets.md](claude-5-snippets.md#opus-55)에 있습니다.
 
 ## 요약
 

@@ -211,8 +211,8 @@ system_prompt: |
 
 [대상 모델 확정](#대상-모델-확정) 표에서 고른 문서의 "작성 체크리스트"를 적용한다(Gemma 4는 §8). 다른 모델의 체크리스트는 섞지 않는다.
 
-### 추가 도구 (사용자 직접)
-- OpenAI Prompt Optimizer: https://platform.openai.com/chat/edit?optimize=true
+### 변경 전후 비교 (사용자 직접)
+- 프롬프트를 코드에 두고, 한 번에 한 부분만 바꿔 같은 사례와 판정 기준으로 전후를 비교 → [optimization.md](references/optimization.md) §7
 
 ## 상세 가이드
 
@@ -247,7 +247,8 @@ system_prompt: |
 ### Anthropic (Claude) 특화
 
 - **[claude-5-specifics.md](references/claude-5-specifics.md)** ⭐ Claude 5 세대 (Opus 5.5·Fable 5.2·Fable 5.1·Sonnet 5.5·Haiku 5.5·Opus 5·Fable 5·Sonnet 5) 베스트 프랙티스 — De-prescribe, 하드 제약, 권장 스니펫, Opus 5 차이점, Sonnet 5.5·5 차이점, Haiku 5.5 차이점, Fable 5 → 5.1 델타, Fable 5.1 → 5.2 델타, Opus 5 → 5.5 델타
-- **[claude-4-specifics.md](references/claude-4-specifics.md)** Claude 4.x (Opus 4.8·Sonnet 4.6·Haiku 4.5) — 모델별 사고 방식·effort·sampling·prefill 계약, 4.x 공통 원칙
+- **[claude-5-snippets.md](references/claude-5-snippets.md)** Claude 5 세대 모델별 영문 스니펫 원문 — 대상 모델 절만 읽고, 넣을지는 claude-5-specifics.md의 증상별 처방으로 정함
+- **[claude-4-specifics.md](references/claude-4-specifics.md)** Claude 4.x (Opus 4.8·Sonnet 4.6·Haiku 4.5) — 모델별 사고 방식·effort·sampling·prefill 계약, 4.x 공통 원칙, Opus 4.8 스니펫 원문
 - **[long-context.md](references/long-context.md)** ⭐ Long Context 최적화 (30%↑)
 
 ### Google Gemini 특화
@@ -265,4 +266,4 @@ system_prompt: |
 
 ## 참고 자료
 
-- **[sources.md](references/sources.md)** - 모델 계열별 한국어 풀 가이드와 공식 문서 링크
+- **[sources.md](references/sources.md)** - 모델 계열별 공식 문서와 참고 링크

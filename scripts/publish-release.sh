@@ -2,6 +2,7 @@
 # 비공개 작업 레포(origin)의 현재 파일을 공개 레포(public 원격)에 릴리즈 커밋 하나로 올린다.
 # 새 커밋의 부모는 공개 레포의 직전 릴리즈 커밋이라, 비공개 커밋 기록은 전송되지 않는다.
 # 릴리즈 제목과 노트는 CHANGELOG.md의 같은 버전 절, 작성자는 GitHub 대리 주소(noreply)를 쓴다.
+# 작업 레포 전용 폴더(PUBLIC_EXCLUDE)는 올리지 않고, 올라가는 마크다운이 그 폴더를 링크하면 멈춘다.
 #
 # 사용: bash scripts/publish-release.sh <버전>     예) bash scripts/publish-release.sh v2.69
 # 전제: 작업 트리가 깨끗하고 HEAD가 origin에 푸시된 상태, gh 로그인
@@ -10,6 +11,8 @@ set -euo pipefail
 
 VERSION="${1:-}"
 PUBLIC_REMOTE="${PUBLIC_REMOTE:-public}"
+# 공개 레포에 올리지 않는 최상위 폴더
+PUBLIC_EXCLUDE=reference
 
 die() { printf '❌ %s\n' "$*" >&2; exit 1; }
 
@@ -31,6 +34,44 @@ fi
 git fetch -q origin
 [[ "$(git rev-parse HEAD)" == "$(git rev-parse '@{upstream}')" ]] || die "HEAD가 origin에 푸시된 상태와 다릅니다"
 
+# 올라가는 마크다운의 링크가 제외 폴더를 가리키면 공개 레포에서 끊긴다.
+# 경로에 제외 폴더 이름이 그대로 들어간 링크만 추려 실제 경로로 푼다(스킬이 자체 reference/ 폴더를 둘 수 있음).
+# 코드 블록과 주석 속 예시도 검사한다. 걸리면 예시의 경로를 바꾼다.
+# 링크 형식(인라인, 참조 정의, HTML 속성)마다 파일 처음부터 따로 찾는다. 한 형식의 일치가 다른 형식의 시작을 삼키지 않게 한다.
+link_candidates=$(git ls-files -z -- '*.md' ":!${PUBLIC_EXCLUDE}" | PUBLIC_EXCLUDE="$PUBLIC_EXCLUDE" xargs -0 perl -0777 -e '
+  my @forms = (
+    qr{\]\(\s*(?:<([^>\n]*)>|([^)\s]+))},
+    qr{^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)*\[[^\]\n]+\]:\s*(?:<([^>\n]*)>|(\S+))}m,
+    qr{(?<![\w-])(?:href|src)\s*=\s*(?:"\s*([^"\n]*)\s*"|\x27\s*([^\x27\n]*)\s*\x27|([^\s"\x27>]+))}i,
+  );
+  for my $f (@ARGV) {
+    open(my $h, "<", $f) or die "$f: $!\n";
+    my $s = <$h>; close $h;
+    for my $re (@forms) {
+      while ($s =~ /$re/g) {
+        my $pos = $-[0];
+        my $t = $1 // $2 // $3;
+        $t =~ s/^[ \t]+|[ \t]+$//g;
+        next if index($t, $ENV{PUBLIC_EXCLUDE}) < 0;
+        print "$f\t", 1 + (substr($s, 0, $pos) =~ tr/\n//), "\t$t\n";
+      }
+    }
+  }
+') || die "링크 검사를 실행하지 못했습니다"
+dangling=""
+while IFS=$'\t' read -r file line target; do
+  [[ -n "$file" ]] || continue
+  target=${target%%[#?]*}
+  if [[ -z "$target" || "$target" == //* || "$target" =~ ^[a-zA-Z][a-zA-Z0-9+.-]*: ]]; then continue; fi
+  # "/"로 시작하는 링크는 GitHub에서 레포 루트 기준
+  if [[ "$target" == /* ]]; then base=.; else base=$(dirname "$file"); fi
+  resolved=$(realpath -m --relative-to=. "${base}/${target}")
+  if [[ "$resolved" == "$PUBLIC_EXCLUDE" || "$resolved" == "${PUBLIC_EXCLUDE}/"* ]]; then
+    dangling+="  ${file}:${line} → ${resolved}"$'\n'
+  fi
+done <<<"$link_candidates"
+[[ -z "$dangling" ]] || die "${PUBLIC_EXCLUDE}/ 밖의 마크다운이 ${PUBLIC_EXCLUDE}/를 링크합니다. 필요한 내용을 그 마크다운으로 옮기거나 링크를 지우세요:"$'\n'"${dangling}"
+
 # CHANGELOG 절 형식: "## v2.69 — 제목" 다음 줄부터 다음 "## " 전까지가 본문
 heading="## ${VERSION}"
 heading_count=$(awk -v h="$heading" 'index($0, h " — ") == 1 || $0 == h { c++ } END { print c + 0 }' CHANGELOG.md)
@@ -50,7 +91,8 @@ existing_tag=$(git ls-remote --tags "$PUBLIC_REMOTE" "refs/tags/${VERSION}")
 
 # 공개 쪽 태그를 로컬로 받아 오지 않는다(비공개 태그 체계와 섞이지 않게)
 git fetch -q --no-tags "$PUBLIC_REMOTE"
-tree=$(git rev-parse 'HEAD^{tree}')
+# HEAD의 최상위 항목에서 제외 폴더만 걷어 낸 트리
+tree=$(git ls-tree -z HEAD | grep -zv $'\t'"${PUBLIC_EXCLUDE}"'$' | git mktree -z)
 parent_args=()
 if parent=$(git rev-parse -q --verify "refs/remotes/${PUBLIC_REMOTE}/main"); then
   [[ "$(git rev-parse "${parent}^{tree}")" != "$tree" ]] || die "공개 레포의 최신 릴리즈와 파일이 같아 올릴 것이 없습니다"

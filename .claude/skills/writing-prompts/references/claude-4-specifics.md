@@ -13,7 +13,7 @@
 
 > 세 모델은 사고 방식이 모두 다르다. Opus 4.8은 적응형 사고만(기본 꺼짐), Sonnet 4.6은 적응형과 폐기 예정인 확장 사고, Haiku 4.5는 확장 사고만 쓰고 effort를 지원하지 않는다. 같은 체크리스트로 묶어 처리하지 않는다. Claude 5 세대 처방(de-prescribe, 검증 지시 삭제, `between_tools`, append-only 이력)은 대상 모델 문서가 권하지 않으면 넣지 않는다 → Claude 5 세대는 [claude-5-specifics.md](claude-5-specifics.md).
 >
-> 근거: Opus 4.8은 공식 전용 프롬프팅 문서가 있다 → [Opus 4.8 풀 가이드](../../../../reference/claude-prompt-guide/claude-opus-4-8-prompt-guide.md). Sonnet 4.6·Haiku 4.5는 전용 문서가 없어 공식 [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)(현역 모델 공통), 모델 개요, 마이그레이션·effort·thinking 문서가 근거다. 모범 사례 문서는 특정 모델 이름이 붙은 기법을 "그 모델에서 측정된 것"으로 보고 다른 모델에는 평가 후 적용하라고 한다.
+> 근거: Opus 4.8은 공식 전용 프롬프팅 문서가 있다 → [Prompting Claude Opus 4.8](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8). Sonnet 4.6·Haiku 4.5는 전용 문서가 없어 공식 [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)(현역 모델 공통), 모델 개요, 마이그레이션·effort·thinking 문서가 근거다. 모범 사례 문서는 특정 모델 이름이 붙은 기법을 "그 모델에서 측정된 것"으로 보고 다른 모델에는 평가 후 적용하라고 한다.
 
 ---
 
@@ -122,7 +122,7 @@ Opus 4.8·Sonnet 4.6은 `thinking`을 생략하면 사고 없이 실행된다. �
 
 ## Opus 4.8
 
-공식 전용 문서가 있다. 영문 스니펫 원문과 상세는 [Opus 4.8 풀 가이드](../../../../reference/claude-prompt-guide/claude-opus-4-8-prompt-guide.md).
+공식 전용 문서가 있다. 영문 스니펫 원문은 아래 [Opus 4.8 스니펫 원문](#opus-48-스니펫-원문)에 있다.
 
 - **API 계약**: Opus 4.7의 파괴적 변경(sampling·`budget_tokens` 400)과 4.6의 prefill 400을 이어받는다. 1M 컨텍스트가 기본이고 대화 중 시스템 메시지를 지원한다. `disabled`·강제 `tool_choice`·`computer_20251124`를 받고 도구 사이 텍스트는 `text` 블록이다
 - **effort**: 코딩·에이전트는 `xhigh`, 지능이 중요한 작업은 최소 `high`. 공식 문서는 effort가 이전 어떤 Opus보다 중요하다고 본다. `xhigh`·`max`는 `max_tokens` 64k부터
@@ -131,6 +131,56 @@ Opus 4.8·Sonnet 4.6은 `thinking`을 생략하면 사고 없이 실행된다. �
 - **도구·서브에이전트를 덜 씀**: 추론을 선호하고 서브에이전트를 적게 띄운다 → effort 상향과 명시적 안내(언제 띄우고 언제 직접 할지)
 - **문체·디자인**: 직설적이고 이모지를 아낀다. 디자인은 크림 배경·세리프·테라코타 하우스 스타일이 강하다 → 구체적 명세나 4가지 방향 제안
 - **리뷰 하네스**: "심각한 것만 보고" 지시를 충실히 따라 재현율이 낮아 보일 수 있다 → 발견 단계는 망라로
+
+### Opus 4.8 스니펫 원문
+
+제품에 특정 길이·문체 요건이 있거나 해당 증상이 보일 때만 넣는다.
+
+응답 길이 줄이기:
+
+```text
+Provide concise, focused responses. Skip non-essential context, and keep examples minimal.
+```
+
+사고를 켰는데 원하는 것보다 자주 생각할 때(넣은 뒤 성능 변화를 측정):
+
+```text
+Thinking adds latency and should only be used when it will meaningfully improve answer quality — typically for problems that require multistep reasoning. When in doubt, respond directly.
+```
+
+더 따뜻한 대화체 어조:
+
+```text
+Use a warm, collaborative tone. Acknowledge the user's framing before answering.
+```
+
+서브에이전트를 언제 띄울지 안내(코딩 작업의 공식 예시):
+
+```text
+Do not spawn a subagent for work you can complete directly in a single response (e.g. refactoring a function you can already see).
+
+Spawn multiple subagents in the same turn when fanning out across items or reading multiple files.
+```
+
+디자인 방향 제안(`temperature`로 다양성을 내던 통합의 대안):
+
+```text
+Before building, propose 4 distinct visual directions tailored to this brief (each as: bg hex / accent hex / typeface — one-line rationale). Ask the user to pick one, then implement only that direction.
+```
+
+프런트엔드 미학:
+
+```text
+<frontend_aesthetics>
+NEVER use generic AI-generated aesthetics like overused font families (Inter, Roboto, Arial, system fonts), cliched color schemes (particularly purple gradients on white or dark backgrounds), predictable layouts and component patterns, and cookie-cutter design that lacks context-specific character. Use unique fonts, cohesive colors and themes, and animations for effects and micro-interactions.
+</frontend_aesthetics>
+```
+
+코드 리뷰 하네스의 발견 단계:
+
+```text
+Report every issue you find, including ones you are uncertain about or consider low-severity. Do not filter for importance or confidence at this stage - a separate verification step will do that. Your goal here is coverage: it is better to surface a finding that later gets filtered out than to silently drop a real bug. For each finding, include your confidence level and an estimated severity so a downstream filter can rank them.
+```
 
 ---
 

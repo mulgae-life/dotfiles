@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Antigravity CLI(agy) 정책 실측 검사 — 실제 모델을 호출한다 (쿼터 소모, 명시 실행 전용)
 # 사용: bash scripts/agy-live-check.sh
-# 전제: agy 설치·로그인, install.sh 로 ~/.gemini/antigravity-cli/settings.json 병합 완료, agy 대화형 세션 미실행
+# 전제: agy 설치·로그인, install.sh 로 ~/.gemini/antigravity-cli/settings.json 병합 완료,
+#   검사 동안 같은 settings.json 을 쓰는 대화형 agy 세션에 입력을 넣지 않음(떠 있는 것은 무방)
 #
 # 판정 근거: --output-format stream-json 의 구조화된 도구 이벤트(step_type=tool, tool_info.parameters.CommandLine,
 #   DONE+output / ERROR+error.message)만 쓴다. 모델의 산문 답변은 판정에 쓰지 않는다.
@@ -14,7 +15,7 @@
 set -uo pipefail
 
 SETTINGS="$HOME/.gemini/antigravity-cli/settings.json"
-MODEL="${AGY_CHECK_MODEL:-gemini-3.8-flash-low}"
+MODEL="${AGY_CHECK_MODEL:-gemini-4-hydrogen-low}"
 M1='command(printf AGY_CHECK_DENY)'
 M2='command(printf AGY_CHECK_GLOB*)'
 

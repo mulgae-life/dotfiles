@@ -385,7 +385,7 @@ function Main {
 
   if (-not (Test-Path -LiteralPath (PathOf $DotfilesDir '.claude' 'settings.json'))) {
     err "dotfiles 레포 안의 install.cmd가 아닙니다: $DotfilesDir"
-    err "먼저 클론하세요: git clone https://github.com/mulgae-life/dotfiles.git `"$HOME\dotfiles`""
+    err "먼저 클론하세요: git clone --depth 1 https://github.com/mulgae-life/dotfiles.git `"$HOME\dotfiles`""
     exit 1
   }
   if (Test-Path -LiteralPath $StateFile) {

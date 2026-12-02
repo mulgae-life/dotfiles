@@ -15,8 +15,6 @@
 - [참고](#참고)
 
 > Gemma 4는 Gemma 3의 **드롭인 교체가 아니다**. chat template 토큰이 완전 교체되고 system role이 신규 지원되며, thinking 채널이 표준화됐다. 옛 프롬프트를 그대로 쓰면 system 지시가 user 턴에 묻히거나 thinking 블록이 raw text로 누수된다. 출시 후에도 chat template이 두 번(2026-04, 2026-07) 바뀌었고 12B Unified가 추가돼 5종 체제다.
->
-> 본 문서는 패턴 요약. 풀 가이드: [`reference/google-prompt-guide/gemma-4-prompt-guide.md`](../../../../reference/google-prompt-guide/gemma-4-prompt-guide.md)
 
 ---
 
@@ -345,7 +343,6 @@ LM Studio에서 31B 모델이 출시 직후 chat template 파싱 깨짐으로 `"
 
 ## 참고
 
-- [Gemma 4 풀 가이드 (한국어)](../../../../reference/google-prompt-guide/gemma-4-prompt-guide.md) — 15섹션 + 외부 노하우 + 미확인 영역
 - [Gemma 4 공식 모델 카드](https://ai.google.dev/gemma/docs/core/model_card_4)
 - [Prompt formatting 공식](https://ai.google.dev/gemma/docs/core/prompt-formatting-gemma4)
 - [Function calling 공식](https://ai.google.dev/gemma/docs/capabilities/text/function-calling-gemma4)

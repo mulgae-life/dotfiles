@@ -199,19 +199,19 @@ Context를 마지막에 배치하여 캐싱 효율 향상.
 "핵심을 1-2문장으로 간결하게 답변하세요. 3문장 이상 사용하지 마세요."
 ```
 
-## 7. OpenAI Prompt Optimizer (사용자 도구)
+## 7. 평가로 변경 전후 비교 (사용자 직접)
 
-공식 웹 도구로 프롬프트 자동 최적화. 사용자가 직접 실행해야 합니다.
+OpenAI 대시보드의 Prompt Optimizer는 종료됐습니다. 공식 대안은 프롬프트를 코드로 관리하고 평가로 변경 전후를 비교하는 것입니다.
 
 ### 사용 방법
 
-1. https://platform.openai.com/chat/edit?optimize=true 접속
-2. Developer Message에 프롬프트 붙여넣기
-3. "Optimize" 버튼 클릭
-4. 변경 사항 검토 및 적용
-5. 개선된 프롬프트를 프로젝트에 반영
+1. 프롬프트를 애플리케이션 코드에 둠
+2. 대표 사례와 판정 기준(assertion)을 정해 기준선을 잡음 (예: [Promptfoo](https://developers.openai.com/api/docs/guides/promptfoo-codex))
+3. 프롬프트의 한 부분만 바꿈
+4. 같은 사례와 판정 기준으로 다시 재서 전후를 비교
+5. 나아진 변경만 반영
 
-### 최적화 항목
+### 점검 항목
 
 - 모순 제거
 - 명확성 향상
@@ -259,10 +259,10 @@ response = client.responses.create(
 - [ ] 실전 테스트 (A/B)
 
 ### 사용자 직접 실행
-- OpenAI Prompt Optimizer: https://platform.openai.com/chat/edit?optimize=true
+- 같은 사례와 판정 기준으로 변경 전후 평가 (§7)
 
 ## 출처
 
 - GPT-5 Prompting Guide
 - OpenAI Prompt Engineering Guide
-- Prompt Optimizer
+- [Improve prompts with evaluations](https://developers.openai.com/api/docs/guides/prompt-optimizer)

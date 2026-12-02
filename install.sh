@@ -256,10 +256,10 @@ bootstrap() {
   if [ ! -d "$DOTFILES_DIR/.git" ]; then
     info "dotfiles를 $DOTFILES_DIR 에 클론합니다..."
     if $DRY_RUN; then
-      info "git clone $REPO_URL $DOTFILES_DIR (dry-run)"
+      info "git clone --depth 1 $REPO_URL $DOTFILES_DIR (dry-run)"
       return
     fi
-    git clone "$REPO_URL" "$DOTFILES_DIR"
+    git clone --depth 1 "$REPO_URL" "$DOTFILES_DIR"
     info "클론 완료. 스크립트를 다시 실행합니다."
     exec "$DOTFILES_DIR/install.sh" "$@"
   fi

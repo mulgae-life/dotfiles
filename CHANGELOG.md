@@ -2,6 +2,11 @@
 
 버전마다 무엇이 바뀌었는지 적는다. 결정의 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)에 있고, 공개 레포의 [릴리즈 노트](https://github.com/mulgae-life/dotfiles/releases)는 같은 버전 절의 내용이다.
 
+## v2.80 — 스킬이 자기 폴더의 자료만 쓰게 하고 공식 가이드 재조사 결과를 반영함
+- 스킬 문서가 스킬 폴더 밖(`reference/`, 규칙 파일, 다른 스킬의 파일)을 가리키지 않게 정리. 모델별 영문 스니펫 원문은 `writing-prompts`에, 문체 판정 기준은 `work-verify`의 대조표에 수록. `reference/`(모델 가이드·조사 원문)는 공개 릴리즈에서 제외하고 설치 안내를 `git clone --depth 1`로 변경
+- OpenAI·Anthropic·Google 공식 가이드 재조사 결과를 `writing-prompts`와 `llm-api-guide`에 반영. GPT-6.2는 Flex를 지원하지 않고, 최상위 `instructions`가 `input` 뒤에 붙어 캐시되지 않음. OpenAI 대시보드의 Prompt Optimizer 종료에 맞춰 그 안내를 같은 사례로 변경 전후를 비교하는 절차로 교체. Claude는 이력을 고친 뒤 사고 블록을 다시 보낼 때의 결과를 모델과 계정 생성일로 나눠 정리하고 Haiku 5.5의 `reasoning_extraction` 거절을 반영. Gemini 4 문서에 요청 직렬화 순서와 `previous_interaction_id`의 저장 범위 추가
+- agy 1.5.21 구성에 맞춰 상태줄, 실측 스크립트(`agy-live-check.sh`)의 기본 모델, Gemini 4 문서의 Antigravity 제공 조건 수정. 검증 버전을 Claude Code 2.1.334, Codex 0.172.0, agy 1.5.21로 갱신
+
 ## v2.79 — Gemini 4 Neon을 더하고 모델 문서의 용어와 사고 서명 안내를 고침
 - `writing-prompts`의 Gemini 4 문서에 Neon 추가. API 계약은 Hydrogen과 같고 요율(`$3 / $15`)과 제공 조건(유료 등급 전용)이 다름. Argon·Carbon과 한 세대로 세어 보관소로 옮긴 문서 없음
 - Gemini 4 가이드의 사고 서명 안내 교체. Cloud 문서에서 `prefix_mismatch_behavior`가 없어져, 이력을 고치면 요청은 처리되고 맞지 않는 사고가 컨텍스트에서 빠진다는 현행 규칙으로 적음. Hydrogen의 Antigravity 요금제 갱신, 네 모델의 지식 마감일을 표에 정리, 낮게 고정한 출력 한도 권고를 모델별로 구분

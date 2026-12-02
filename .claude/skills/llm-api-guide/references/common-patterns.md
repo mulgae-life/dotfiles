@@ -336,8 +336,10 @@ class ExtractedData(BaseModel):
 def extract_structured_data(client: OpenAI, text: str) -> ExtractedData:
     response = client.responses.create(
         model="gpt-6.2-astra",
-        instructions="Extract structured data as JSON. Return only valid JSON.",
-        input=f"Extract name, age, email from: {text}"
+        input=[
+            {"role": "developer", "content": "Extract structured data as JSON. Return only valid JSON."},
+            {"role": "user", "content": f"Extract name, age, email from: {text}"},
+        ],
     )
 
     try:
@@ -537,7 +539,8 @@ response = client.messages.create(
 
 - 캐시 히트 시 비용 90% 절감, 레이턴시 85% 절감
 - 캐시 읽기 토큰: 기본 입력의 **0.1배** 가격 (대부분 모델). **Fable 5.2·5.1은 0.025배(5.2 $0.20/MTok, 5.1 $0.25/MTok)**로 절감률이 97.5%, **Opus 5.5는 0.05배 = $0.20/MTok**, Sonnet 5.5도 0.05배($0.10/MTok)로 95%. 이 비율은 캐시 읽기 단가의 인하율이고, 작업 총비용 절감률은 캐시 쓰기·비캐시 입력·출력까지 합쳐 따로 계산합니다
-- 최소 1024 토큰 이상의 prefix에서 효과적 (Opus 5.5·Opus 5·Fable 5.1·5.2는 512 토큰)
+- 최소 캐시 길이는 모델마다 다르다: Fable 5.2·5.1·5, Opus 5.5·5, Sonnet 5.5, Haiku 5.5는 512 토큰, Opus 4.8·Sonnet 5·Sonnet 4.6은 1,024 토큰, Haiku 4.5는 4,096 토큰. 더 짧으면 오류 없이 캐시되지 않는다. 이 값은 Claude API, Claude Platform on AWS, Google Cloud(Google managed), Microsoft Foundry 기준이고 Amazon Bedrock은 Bedrock 문서의 모델별 최소 길이를 확인한다
+- 캐시 미리 채우기(pre-warming): `max_tokens: 0`으로 보내면 출력 없이 캐시만 쓴다(`content` 빈 배열, `stop_reason: "max_tokens"`). 출력 토큰은 과금되지 않고 입력과 캐시 쓰기는 평소처럼 과금된다. 캐시 경계(`cache_control`)는 이후 요청과 공유하는 마지막 블록(시스템 프롬프트·도구 정의)에 두고, thinking 설정과 `output_config.effort`를 실제 요청과 같게 맞춘다
 
 ### OpenAI (자동 캐싱)
 
@@ -546,8 +549,11 @@ response = client.messages.create(
 # 동일한 prefix를 반복 사용하면 자동으로 캐시 적용
 response = client.responses.create(
     model="gpt-6.2-sol",
-    instructions="...(긴 시스템 프롬프트, 자동 캐시)",
-    input="질문"
+    input=[
+        # GPT-6.2 이상: 긴 시스템 프롬프트는 첫 developer 메시지에 둬야 캐시 대상 (최상위 instructions는 캐시되지 않음)
+        {"role": "developer", "content": "...(긴 시스템 프롬프트, 자동 캐시)"},
+        {"role": "user", "content": "질문"},
+    ],
 )
 
 # 캐시 히트 확인
@@ -556,7 +562,8 @@ print(response.usage.input_tokens_details.cached_tokens)
 
 - Cached input: 기본 입력의 **0.1배** 가격 (5.6·GPT-6 대부분 모델 — 캐시/기본 입력 단가는 6 Astra $1/$10, 6 Sol $0.20/$2, Luna $0.01/$0.10 per MTok). **GPT-6.2 Astra·6.2 Sol·6.1 Sol·6.1 Terra는 0.05배 = $0.40/$8, $0.10/$2, $0.10/$2, $0.05/$1**
 - Batch와 캐시 할인은 겹쳐 적용된다 (가격표의 Batch 캐시 입력 단가가 Standard 캐시 입력의 절반). 절감률은 캐시 읽기·쓰기·출력 비중에 따라 달라지므로 가격표로 계산
-- GPT-6.2부터 대화 중간에 앞선 입력이나 `instructions`·`tools`를 고치면 바뀐 자리 뒤로는 캐시를 다시 쓰지 못하고, 그 뒤의 추론 항목도 입력에서 빠진다 → 바꿀 내용은 고치지 말고 덧붙인다 ([openai-responses-api.md](openai-responses-api.md#추론-항목-제외와-접두사-유지))
+- GPT-6.2부터 대화 중간에 앞선 입력이나 `tools`를 고치면 바뀐 자리 뒤로는 캐시를 다시 쓰지 못하고, 그 뒤의 추론 항목도 입력에서 빠진다 → 바꿀 내용은 고치지 말고 덧붙인다 ([openai-responses-api.md](openai-responses-api.md#추론-항목-제외와-접두사-유지))
+- GPT-6.2부터 최상위 `instructions`는 `input` 뒤에 붙어 캐시되지 않고, 같은 문장을 되풀이해도 매 요청 일반 입력 요율이다 → 되풀이하는 지시는 첫 `developer` 메시지에, `instructions`는 한 턴짜리 지시에만. 6.1 이하에서는 `instructions`가 접두사의 일부라서 대화 중간에 바꾸면 접두사가 바뀐다
 - GPT-5.6 신규: `prompt_cache_options={"mode": "explicit", "ttl": ...}`로 명시 캐싱 가능 (기존 `prompt_cache_retention` 대체) — 단 **캐시 쓰기 총단가는 비캐시 입력의 1.25배(기본 `"30m"`) 또는 2.5배(`"12h"`)**이므로, 반복 읽기로 쓰기 비용을 회수하는지 확인
 
 ### 비용 비교

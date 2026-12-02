@@ -25,16 +25,17 @@ GPT-6.2는 2026-11-17에 Astra와 Sol 두 모델로 나왔다. 6.2 Astra는 6 As
 
 ## 작성 체크리스트
 
-- [ ] **모델 선택**: `gpt-6.2-astra`(가장 어려운 작업, 1M당 $8 / $40)/`gpt-6.2-sol`(일상 작업과 대규모 에이전트, 비용 우선, $2 / $10). 시각 이해·화면 조작 위주면 `gpt-6.1-terra`, 반복 대량 작업이면 `gpt-6-luna`
+- [ ] **모델 선택**: 대부분의 API 작업은 `gpt-6.2-sol`·`medium`에서 시작(1M당 $2 / $10). 어려운 엔지니어링·분석은 `gpt-6.2-astra`($8 / $40). 시각 이해·화면 조작 위주면 `gpt-6.1-terra`, 반복 대량 작업이면 `gpt-6-luna`
 - [ ] 아래 행동 항목은 6.2 Astra와 Sol에서 관찰된 성향이 출처. 공식 사용법은 "If you recognize one in your own application, try the prompt in that section."이므로 증상이 보일 때 넣는다
-- [ ] **간결화 지시 재검토**: 기본 문체가 간결하고 직접적 → "be concise"·분량 상한 지시를 지우거나 "반드시 남길 것" 목록으로 바꿈
+- [ ] **간결화 지시 재검토**: 기본 문체가 간결하고 직접적 → "be concise"·분량 상한 지시를 지우거나 "반드시 남길 것" 목록으로 바꿈. 기본 분량은 `text.verbosity`로 정함
 - [ ] **누락 방지**: 막힌 일, 하지 못한 일, 세운 가정을 최종 답변에 적게 함. API 직접 호출에는 Codex의 개발자 프롬프트가 적용되지 않으므로 넣기를 권한다(이 문서의 권고, §5)
 - [ ] **완주**: 다음 단계 제안이나 계획으로 턴을 끝내지 않게 하고, 멈춰도 되는 경우(범위가 크게 바뀜, 실제로 막힘, 사용자가 정할 결정, 되돌릴 수 없는 행동 직전)만 남김
 - [ ] **코딩**: 저장소 관례(기존 로직 재사용, 변경 범위, 테스트를 더하는 조건)를 적음. 새 테스트는 요청·저장소 규칙·특정 회귀가 있을 때만
 - [ ] **프런트엔드**: 쓸 이미지 종류와 서체를 지정하고 장식용 번호·배지·중복 제목을 빼게 함
 - [ ] `reasoning.effort`: 새 통합은 `medium`에서 시작, `none`·`minimal`을 쓰던 자리는 `low`. `none`은 거부된다. `ultra`는 Codex·ChatGPT 전용(API 값 아님)
 - [ ] **API**: 도구 호출은 Responses API, `temperature`·`top_p`·`top_logprobs` 제거, 캐시는 `prompt_cache_options.ttl`. 입력 272K 초과 시 요청 전체에 입력·캐시 2배, 출력 1.5배 요율
-- [ ] **접두사 유지**: 응답 사이에 `tools`·`instructions`·`text.format`·`reasoning.effort`와 지난 이력을 바꾸지 않고 덧붙임. `safety_identifier`는 한 대화 내내 같게
+- [ ] **프롬프트 위치**: 대화 내내 유지하는 시스템 프롬프트는 `input` 첫 `developer` 메시지에. 최상위 `instructions`는 `input` 뒤에 붙고 캐시되지 않으므로 한 턴짜리 지시에만 씀(§6)
+- [ ] **접두사 유지**: 응답 사이에 `tools`·`text.format`·`reasoning.effort`와 지난 이력(앞선 `developer` 메시지 포함)을 바꾸지 않고 덧붙임. `safety_identifier`는 한 대화 내내 같게
 - [ ] 6 가이드의 지시 파일 감사·위임 스니펫은 6.2 가이드에 없음 → 증상이 있을 때만 [gpt6-patterns.md](gpt6-patterns.md)에서 가져옴
 
 ---
@@ -55,8 +56,6 @@ GPT-6.2는 2026-11-17에 Astra와 Sol 두 모델로 나왔다. 6.2 Astra는 6 As
 | 가이드에서 빠진 축 | — | 지시 준수, 서브에이전트 위임 |
 | 시스템 카드 시험에서 늘어난 것 | — | **막힌 일을 보고에서 빠뜨림**, 확인되지 않은 세부를 사실처럼 다룸 |
 
-> 상세 가이드: [`reference/openai-prompt-guide/gpt-6.2-prompt-guide.md`](../../../../reference/openai-prompt-guide/gpt-6.2-prompt-guide.md)
-
 ---
 
 ## 0. 두 모델과 API 계약
@@ -74,7 +73,7 @@ GPT-6.2는 2026-11-17에 Astra와 Sol 두 모델로 나왔다. 6.2 Astra는 6 As
 
 - 두 모델의 계약은 서로 같고 6 Astra·6.1 Sol과도 거의 같다. 6 Astra·6.1 Sol에서 옮길 때 요청 형식에서 고칠 것은 모델 ID뿐이다. 단, 이력을 고치지 않는 단발 요청이고 두 세대가 함께 지원하는 옵션만 쓸 때 그렇다. Ultrafast의 EU 레지던시처럼 옵션이 갈리는 곳은 따로 확인한다. 6.1 Terra·6 Sol·Luna에서 옮기면 `none` 요청이 거절되고, 6 Sol·Luna에서는 `none`일 때만 되던 Chat Completions 함수 호출도 사라진다(6.1 Terra는 이미 불가였다)
 - Astra는 6 Astra보다 입력·출력이 20%, 캐시 입력이 60% 싸다. Sol은 6.1 Sol 요율 그대로다. 긴 입력 할증(입력 272K 초과 시 요청 전체가 입력·캐시 2배, 출력 1.5배)도 그대로다
-- 공식 모델 선택 가이드는 작업 유형 여섯 가지 모두에서 적합도 순서를 6.2 Astra, 6.2 Sol, 6.1 Terra, Luna로 둔다. 기존 코드베이스의 버그 수정과 기능 추가, 검토받을 초안은 Sol·Medium이 예시다
+- 공식 모델 선택 가이드의 출발점은 "For most API workflows, start with GPT-6.2 Sol at medium reasoning effort. Choose GPT-6.2 Astra for demanding engineering or analysis."다. 적합도 순서는 작업 유형 여섯 가지 모두에서 6.2 Astra, 6.2 Sol, 6.1 Terra, Luna다. 기존 코드베이스의 버그 수정과 기능 추가, 검토받을 초안은 Sol·Medium이 예시다
 - Sol 전용 프롬프팅 가이드는 없다. "Using GPT-6.2"는 두 모델을 함께 다루고 스니펫을 "a starting point across the GPT-6.2 model family"로 제시한다
 - 가이드의 스니펫은 Codex가 6.2에 주입하는 기본 지시문과 문장을 공유한다. 코딩 절은 API 가이드가 네 항목, Codex 지시문이 일곱 항목이다. API로 Codex와 비슷한 행동을 내려면 아래 스니펫이 출발점이다
 
@@ -84,7 +83,7 @@ GPT-6.2는 2026-11-17에 Astra와 Sol 두 모델로 나왔다. 6.2 Astra는 6 As
 
 > "The model's writing tends to be more concise and direct by default. When migrating, revisit instructions like "be concise" in your system prompt."
 
-6 Astra에서는 장황함과 서식을 눌렀고, 6.2에서는 정밀함과 독자 맥락을 채운다. 6 가이드의 산문 유도 스니펫과 피할 표현 목록은 6.2 가이드에 없다. 이전 세대용 프롬프트에 남은 "짧게" 계열 지시는 근거와 단서까지 깎을 수 있으므로 지우거나, 분량 대신 반드시 남길 내용을 적는 문장으로 바꾼다.
+6 Astra에서는 장황함과 서식을 눌렀고, 6.2에서는 정밀함과 독자 맥락을 채운다. 6 가이드의 산문 유도 스니펫과 피할 표현 목록은 6.2 가이드에 없다. 이전 세대용 프롬프트에 남은 "짧게" 계열 지시는 근거와 단서까지 깎을 수 있으므로 지우거나, 분량 대신 반드시 남길 내용을 적는 문장으로 바꾼다. 기본 분량은 프롬프트 문장보다 파라미터로 정한다(공식 배포 체크리스트: "Prefer `text.verbosity` to control the default level of detail, then use the prompt to specify required content, structure, and length.").
 
 협업 상대로 쓸 때(원문 그대로 인용):
 
@@ -126,7 +125,16 @@ Only stop to clarify with the user if there is significant change in task scope,
 Make reasonable, reversible assumptions to carry work forward and state them if it progresses the task within scope. Do not second guess yourself, stop after describing what you could do, offer to do the work, or provide a partial answer unless there is no way you can proceed.
 ```
 
-끝내기 전 자기 점검은 "Before ending a turn or calling your work complete, check that your work fully satisfies what the user asked for. If any steps remain or any part of the result still needs verification, follow through on this work before finishing."로 건다. 높은 effort가 긴 작업의 마지막 점검까지 끌고 가는 데 도움이 된다는 것이 공식 설명이다. 앱에 비동기 질문 도구(`request_user_input_async`처럼 `async: true`로 정의한 함수)를 두면 모델이 질문을 던져 놓고 답과 무관한 일을 계속한다.
+요청한 일을 다 했는지 스스로 확인하게 할 때:
+
+```text
+Bias towards action, and persist until you've completed the task the user asked for. Avoid stopping to end the turn while the task is incomplete or if there is an authorized next step you can take, and instead take the next steps within task scope to progress the user's request. Make sure that you have accounted for every part of the user's request, and persist until you've delivered a result that fully satisfies the user's goal. If a task requires sustained work, do all the necessary work until the intended outcome is completely fulfilled.
+
+Progress autonomously towards the user's goal (e.g. creating isolated worktrees / checkouts if needed, resolving merge conflicts, creating draft PRs etc) unless they are clearly destructive or irreversible. Before ending a turn or calling your work complete, check that your work fully satisfies what the user asked for. If any steps remain or any part of the result still needs verification, follow through on this work before finishing.
+```
+
+- 높은 effort는 긴 작업을 마지막 점검까지 마치는 데 도움이 된다 [공식]
+- 앱에 비동기 질문 도구(`request_user_input_async`처럼 `async: true`로 정의한 함수)를 두면 모델이 질문을 던져 놓고 답과 무관한 일을 계속한다
 
 가정을 세우고 계속하게 할 때는 스니펫의 "state them", "flag any assumptions"를 빼지 않는다. 6.2는 확인되지 않은 세부를 사실처럼 다루는 일이 늘었다(§5).
 
@@ -195,15 +203,22 @@ End early only if the user asks you to stop or no authorized step can advance th
 
 ## 6. 접두사 유지 (신규)
 
-> "Starting with GPT-6.2, the API will drop reasoning items when it detects mid-conversation changes to the conversation history (prefix edits), model downgrade, end user, or organization. When the model loses access to reasoning items, answer quality can decline and the model may use more tokens to repeat earlier work."
+> "Starting with GPT-6.2, the Responses API drops reasoning items after mid-conversation edits to the conversation history (prefix edits), certain model changes (including downgrades), or changes to the end user or organization. When the model loses access to reasoning items, answer quality can decline and the model may use more tokens to repeat earlier work."
 
-프롬프트 문장이 아니라 프롬프트를 싣는 방식의 문제다. 추론 항목보다 앞에 있는 이력이나 요청 파라미터를 바꾸면 API가 그 추론 항목을 입력에서 빼고, 모델은 앞선 추론을 다시 해야 할 수 있다. 시스템 프롬프트를 턴마다 고쳐 쓰거나 도구 목록을 요청마다 바꾸는 설계가 여기에 걸린다.
+프롬프트 문장이 아니라 프롬프트를 싣는 방식의 문제다. 추론 항목보다 앞에 있는 이력이나 요청 파라미터를 바꾸면 API가 그 추론 항목을 입력에서 빼고, 모델은 앞선 추론을 다시 해야 할 수 있다. 앞선 `developer` 메시지를 턴마다 고쳐 쓰거나 도구 목록을 요청마다 바꾸는 설계가 여기에 걸린다.
+
+시스템 프롬프트를 두는 자리도 6.2에서 바뀌었다. 최상위 `instructions`는 `input` 뒤에 붙어 캐시 대상에서 빠지고, 같은 문장을 되풀이해도 매 요청 일반 입력 요율이 붙으며, `previous_response_id`로 이어지지 않는다.
+
+> "To make reusable instructions eligible for prompt caching, put them in a `developer` message as the first item in `input`. Use top-level `instructions` for developer guidance that applies only to the current request."
+
+- 대화 내내 유지하는 규칙(역할, 제약, 출력 형식): `input` 첫 `developer` 메시지
+- 이번 요청에만 적용하는 지시(마지막 턴의 요약 요청 등): 최상위 `instructions`. 바꿔도 접두사는 그대로다
 
 | 하려는 일 | 접두사를 지키는 방법 |
 |-----------|----------------------|
 | effort·출력 스키마 변경 | 요청의 `reasoning.effort`·`text.format`은 그대로 두고 `configuration_update` 항목을 덧붙임 |
 | 도구 추가·제한 | `tools`는 그대로 두고 `additional_tools` 항목으로 추가, 제한은 `tool_choice`의 `allowed_tools` |
-| 지시 갱신 | 원래 개발자 메시지를 고치지 않고 새 `developer` 메시지를 덧붙임 |
+| 지시 갱신 | 원래 개발자 메시지를 고치지 않고 새 `developer` 메시지를 덧붙임. 한 턴짜리 지시는 최상위 `instructions`로 |
 | 압축 | OpenAI 압축을 쓰거나, 자체 압축이면 압축 항목을 문맥 끝에 둠 |
 | 도구 출력 줄이기 | 나중에 줄이지 않고 처음 보낼 때 줄임 |
 
@@ -226,9 +241,10 @@ End early only if the user asks you to stop or no authorized step can advance th
 | `xhigh` | 지원 | 시험과 수정이 반복되는 작업, 열린 문제 |
 | `max` | 지원 | 가장 어려운 문제만 |
 
-- 시작 권고 원문은 "Start with `medium` for a new integration. If you currently use `none` or `minimal`, use `low` instead."다. 6 가이드의 "현재 값을 유지하라"는 문장은 없다
-- 6.2 모델 카드와 추론 가이드는 `none` 거부만 적고 허용 값 목록과 기본값을 싣지 않는다. 위 표의 다섯 단계는 ARC Prize가 6.2 두 모델을 단계별로 측정한 결과와 Codex 카탈로그에서 확인한 값이다. 기본값이 문서에 없으므로 값을 생략하지 않고 명시한다
-- 6.2는 같은 effort에서 이전 모델보다 추론 토큰을 덜 쓴다(시스템 카드). 이전 모델에서 맞춘 effort를 그대로 옮기지 말고 다시 잰다
+- 시작 권고 원문은 "Start with `medium` for a new integration. If you currently use `none` or `minimal`, use `low` instead."다. 그 밖의 기존 통합은 공식 배포 체크리스트가 "preserve your current effective effort and test changes against your quality, latency, and cost targets"라고 적는다
+- 위 표의 다섯 단계는 배포 체크리스트가 적은 허용 값이다("GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Terra, and GPT-6 Luna support `low`, `medium`, `high`, `xhigh`, and `max`."). Responses 요청 명세의 기본값은 `medium`이지만 6.2 가이드는 생략했을 때의 동작을 따로 적지 않으므로 값을 명시한다
+- 6.2는 같은 effort에서 이전 모델보다 추론 토큰을 덜 쓴다(시스템 카드). 이전 모델에서 맞춘 effort는 그 값에서 시작하되 옮긴 뒤 다시 잰다
+- `reasoning.mode`(`standard` 기본, `pro`)는 effort와 별개인 Responses 파라미터다. 품질이 최우선인 가장 어려운 작업에서만 같은 effort로 두 모드를 비교한다
 
 **Codex 선택기 effort** (API 값과 별개)
 
@@ -259,14 +275,14 @@ End early only if the user asks you to stop or no authorized step can advance th
 ## 9. 마이그레이션 체크리스트 (6 → 6.2)
 
 1. [ ] `model`을 `gpt-6.2-astra` 또는 `gpt-6.2-sol`로 설정
-2. [ ] effort — 새 통합은 `medium`, `none`·`minimal`은 `low`로
+2. [ ] effort — 새 통합은 `medium`, `none`·`minimal`은 `low`로, 그 밖의 기존 통합은 현재 값을 유지하고 변경은 품질·지연·비용 목표로 시험
 3. [ ] 도구 호출은 Responses API로("GPT-6.2 Astra and GPT-6.2 Sol support Chat Completions, but tool calling requires Responses.")
 4. [ ] `temperature`·`top_p`·`top_logprobs` 제거 (Chat Completions는 `logprobs`도, Responses는 `include`의 `message.output_text.logprobs`도)
-5. [ ] GPT-5.5 이하에서 옮길 때 `prompt_cache_retention` → `prompt_cache_options.ttl = "30m"`
+5. [ ] 되풀이하는 지시를 최상위 `instructions`에서 `input` 첫 `developer` 메시지로 옮김. GPT-5.5 이하에서 옮길 때 `prompt_cache_retention` → `prompt_cache_options.ttl = "30m"`
 6. [ ] 접두사 감사 — 응답 사이에 요청 파라미터와 지난 이력을 바꾸는 곳을 §6 방식으로 고치고 `safety_identifier`를 일관되게 (공식 마이그레이션 항목 밖, 같은 가이드의 접두사 절에서 가져온 항목)
 7. [ ] ZDR을 쓰면 여러 턴 작업에서 이전 출력 항목을 암호화된 추론 항목까지 순서대로 다시 보냄
 8. [ ] EU 데이터 레지던시에서는 Ultrafast 불가 (Standard·Fast·Batch는 가능)
-9. [ ] **프롬프트 재검토** — 간결화 지시, 6 Astra용 테스트 축소·산문 유도 스니펫을 걷어내고 §5의 공개 문장을 넣음 (공식 마이그레이션 항목 밖, 시스템 카드에서 가져온 우리 추가 항목)
+9. [ ] **프롬프트 재검토** — 간결화 지시, 6 Astra용 테스트 축소·산문 유도 스니펫을 걷어내고 §5의 공개 문장을 넣음. 기본 분량은 `text.verbosity`로 (공식 마이그레이션 항목 밖, 배포 체크리스트와 시스템 카드에서 가져온 우리 추가 항목)
 
 ---
 
@@ -284,10 +300,11 @@ End early only if the user asks you to stop or no authorized step can advance th
 
 ## 참고
 
-- [GPT-6.2 Prompting Guide (full)](../../../../reference/openai-prompt-guide/gpt-6.2-prompt-guide.md) — 전체 가이드, API 계약, Codex 기본 지시문 차이표, 시스템 카드 요점
 - [Using GPT-6.2 | OpenAI API (공식, 버전 고정 주소)](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra)
 - [Keep the prefix unchanged | OpenAI API (공식)](https://developers.openai.com/api/docs/guides/keep-prefix-unchanged)
 - 모델 카드 (공식): [gpt-6.2-astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra) · [gpt-6.2-sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol)
 - [GPT-6.2 Astra and Sol 시스템 카드 (공식)](https://deploymentsafety.openai.com/gpt-6-2-astra-sol)
-- [GPT-6.2 Astra·Sol 조사](../../../../reference/research/research-gpt62.md) — 출시 근거, 발표 수치, Codex 카탈로그와 기본 지시문, 제3자 평가와 후기 [2차 포함]
+- [Introducing GPT-6.2 Astra and Sol (공식 발표, LifeVal 차트)](https://openai.com/index/introducing-gpt-6-2-astra-sol/)
+- 3자 평가 [2차]: [Artificial Analysis 기사](https://artificialanalysis.ai/articles/openai-has-the-2-model-in-the-intelligence-index-with-the-release-of-gpt-6-2-astra-and-gpt-6-2-sol) · [AA Coding Agents](https://artificialanalysis.ai/agents/coding-agents) · [ARC Prize](https://arcprize.org/results/openai-gpt-6-2-astra)
+- 사용자 반응 [2차]: [Dan Shipper](https://x.com/danshipper/status/2122754729012777052) · [Theo Browne](https://x.com/theo/status/2122760447103484410) · [Simon Willison (2026-11-17)](https://simonwillison.net/2026/Nov/17/gpt62-astra-and-sol/) · [Hacker News 스레드](https://news.ycombinator.com/item?id=50535230)
 - [GPT-6 패턴 (이전 세대, 6.1 Terra·6 Luna 현행)](./gpt6-patterns.md)

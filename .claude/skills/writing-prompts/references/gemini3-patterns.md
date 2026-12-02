@@ -15,8 +15,6 @@
 
 > 다섯 모델은 공통 프롬프팅 원칙을 공유하지만 사고 수준·기본값·일부 도구 지원이 모델마다 다르고, 같은 모델도 API 방식(Interactions·GenerateContent·OpenAI 호환)에 따라 필드 경로와 이력 처리가 다르다. 공통 절과 대상 모델의 행만 적용한다. Gemma(오픈웨이트)는 별개 제품군이므로 [gemma4-patterns.md](gemma4-patterns.md)를 쓴다.
 >
-> 본 문서는 패턴 요약. 풀 가이드: [`reference/google-prompt-guide/gemini-3-prompt-guide.md`](../../../../reference/google-prompt-guide/gemini-3-prompt-guide.md)
->
 > `gemini-4-argon`·`gemini-4-carbon`·`gemini-4-hydrogen`·`gemini-4-neon`은 [Gemini 4 (Argon·Carbon·Hydrogen·Neon) 패턴](gemini4-argon-patterns.md)을 본다. 아래 3.x 처방을 네 모델에 자동 적용하지 않는다.
 
 ---
@@ -63,6 +61,8 @@
 - 핵심 행동 제약·역할·출력 형식은 시스템 지시나 사용자 프롬프트 맨 앞
 - 큰 자료(책·코드베이스·긴 영상) 뒤에 구체적 지시·질문을 두고 전환 문구로 연결
 - 기본 출력이 간결하다. 대화체가 필요하면 "Explain this as a friendly, talkative assistant"처럼 명시
+- 해석이 갈리는 용어와 파라미터는 뜻을 명시한다. "Explicitly explain any ambiguous terms or parameters."
+- 텍스트·이미지·음성·영상을 동등한 입력으로 다룬다("treat them as equal-class inputs"). 지시가 어느 매체를 가리키는지 명시한다
 - 계획·추론 단계를 응답에 쓰게 할 필요는 대체로 없다. 어려운 추론에는 "Think very hard before answering" 정도가 사고 토큰을 더 쓰는 대신 성능을 올릴 수 있다
 
 **Google 문서끼리 어긋나는 곳**: 일반 프롬프팅 문서는 few-shot 예시를 "always" 넣으라고 하고 Gemini 3 템플릿 끝에 "Remember to think step-by-step before answering."을 둔다. 그러나 이 문서의 예시는 Gemini 2.5 기준이고, 더 최근인 3.5 마이그레이션은 추론 강제 프롬프트를 단순화하라고 권한다. 모델별 가이드(3.5·3.8)를 우선한다.
@@ -90,12 +90,12 @@
 |------|------|------|
 | 시스템 지시 | `system_instruction` | SDK `system_instruction` / REST `systemInstruction` |
 | 사고 수준 | `generation_config.thinking_level` | `thinking_config.thinking_level` / REST `generationConfig.thinkingConfig.thinkingLevel` |
-| 이력 | 상태 저장(`store: true` + `previous_interaction_id`) 권장, 서버가 서명 관리. 무상태면 `thought` 블록을 받은 그대로 재전송 | 사고 서명이 담긴 원래 부분을 수정 없이 재전송 (SDK 자동) |
+| 이력 | 상태 저장(`store: true` + `previous_interaction_id`) 권장, 서버가 서명 관리(`tools`·`system_instruction`·`generation_config`는 저장하지 않아 매 턴 재전송). 무상태면 `thought` 블록을 받은 그대로 재전송 | 사고 서명이 담긴 원래 부분을 수정 없이 재전송 (SDK 자동) |
 | 함수 결과 짝 불일치 | 오류 | 대부분 빈 응답 + `finish_reason: STOP` |
 | 구조화 출력 | `response_format` | `response_mime_type` + `response_json_schema` |
 
 - 3.8 체크리스트는 멀티턴을 서버 측 `previous_interaction_id`로 표준화하고 미리 채운 model 턴을 지우라고 요구한다
-- OpenAI 호환 계층: `reasoning_effort` 대응표는 3.1 Pro·3.1 Flash-Lite·3 Flash 열만 공식 문서에 있다(3.1 Pro는 `minimal`도 `low`로 대응). 3.7·3.8 Flash의 대응은 추측하지 않고, `extra_body`의 `google.thinking_config.thinking_level`로 보낸다. `reasoning_effort`와 함께 쓰지 않는다
+- OpenAI 호환 계층: `reasoning_effort` 대응표의 3.x 열은 3.1 Flash-Lite·3 Flash뿐이다(같은 이름으로 대응, `xhigh` 미지원). 3.1 Pro·3.7·3.8 Flash의 대응은 추측하지 않고, `extra_body`의 `google.thinking_config.thinking_level`로 보낸다. `reasoning_effort`와 함께 쓰지 않는다
 
 ---
 
@@ -130,7 +130,7 @@ Before calling any other tool, in every response you MUST first call `update` wi
 
 ## 7. 주의
 
-[사용자 보고, 2차 — 풀 가이드 §12]
+[사용자 보고, 2차]
 
 - 3.8 Flash에서 파일 검색을 붙이면 첫 텍스트까지 7~8초라는 재현 보고가 있다. 지연 평가에서 사고 수준·도구·API·첫 텍스트·완료 시간을 나눠 측정한다
 - GenerateContent에서 사고+응답 합계가 `maxOutputTokens`의 약 2배였다는 보고가 있다(공식 명세와 미해결 불일치). 비용 상한을 `max_output_tokens`로 보장한다고 가정하지 않는다
@@ -140,7 +140,6 @@ Before calling any other tool, in every response you MUST first call `update` wi
 
 ## 참고
 
-- [Gemini 3.x 풀 가이드 (한국어)](../../../../reference/google-prompt-guide/gemini-3-prompt-guide.md)
 - [What's new in Gemini 3.8 Flash (공식)](https://ai.google.dev/gemini-api/docs/whats-new-gemini-3.8) · [GenerateContent판](https://ai.google.dev/gemini-api/docs/generate-content/whats-new-gemini-3.8)
 - [Deprecations (공식)](https://ai.google.dev/gemini-api/docs/deprecations) · [Cloud 모델 수명주기](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions)
 - [What's new in Gemini 3.5 Flash (공식)](https://ai.google.dev/gemini-api/docs/whats-new-gemini-3.5) — 3.x 공통 파라미터·프롬프팅 절
@@ -151,3 +150,4 @@ Before calling any other tool, in every response you MUST first call `update` wi
 - [Structured outputs (공식)](https://ai.google.dev/gemini-api/docs/structured-output)
 - [Media resolution (공식)](https://ai.google.dev/gemini-api/docs/media-resolution)
 - [OpenAI compatibility (공식)](https://ai.google.dev/gemini-api/docs/openai)
+- 사용자 보고 [2차]: [파일 검색을 붙였을 때 첫 텍스트 지연](https://discuss.ai.google.dev/t/gemini-3-8-flash-file-search-7-8s-ttft-with-low-thinking-timing-breakdown/185764) · [`maxOutputTokens`와 사고 토큰](https://discuss.ai.google.dev/t/gemini-3-8-flash-high-does-maxoutputtokens-include-thinking-tokens/181077/4) · [Gem의 지시 무시](https://www.reddit.com/r/GeminiAI/comments/1wr2elg/gemini_38_flash_feels_a_bit_off/)

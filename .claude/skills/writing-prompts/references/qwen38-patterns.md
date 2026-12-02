@@ -16,8 +16,6 @@
 - [참고](#참고)
 
 > Qwen 3.8은 Qwen 3.5 아키텍처 계보를 유지하면서 **Max급 플래그십(2.4T-A95B)을 오픈웨이트로 공개**하고, **`reasoning_effort`(xhigh/medium/low)로 추론 깊이를 제어**하며, **`preserve_thinking`을 기본 ON**으로 바꾼 세대다. **시스템 프롬프트는 그대로 동작하지만, template이 추론 지시문을 자동 주입하고 허용되지 않는 effort 값에 예외를 던지며, 기본값이 매우 길게 생각하도록 되어 있어 운영 설정을 손보지 않으면 지연·비용이 크게 는다.**
->
-> 본 문서는 패턴 요약. 풀 가이드: [`reference/qwen-prompt-guide/qwen-3.8-prompt-guide.md`](../../../../reference/qwen-prompt-guide/qwen-3.8-prompt-guide.md)
 
 ---
 
@@ -27,6 +25,8 @@
 - [ ] **`reasoning_effort` 선택**: `xhigh`(기본)/`medium`/`low`만 허용, `high`·`none`은 template 예외. 로컬 27B는 `low`~`medium`부터, 호스팅 API는 `xhigh` 후 실측
 - [ ] **추론 지시문 자동 주입 인지**: `xhigh`·`low`는 시스템 턴 맨 앞에 영문 지시문이 붙음(`medium`은 없음). "천천히 생각하라" 류 문장을 프롬프트에 중복해 넣지 않기
 - [ ] **`preserve_thinking` 기본 ON**: 클라이언트가 `reasoning_content`를 같은 필드로 되돌리는지 확인, 단발 작업은 `false`
+- [ ] **예시 대화(few-shot)**: 사고 모드에서도 user 입력과 최종 답변만 넣고 `<think>` 블록은 넣지 않기. 실행 중 받은 `reasoning_content`를 되돌리는 것과는 별개
+- [ ] **응답 언어 명시**: 시스템 프롬프트가 영어여도 `Respond in Korean.`처럼 적기. 사고 언어는 모델이 고르므로 최종 답변 언어만 통제
 - [ ] **thinking OFF는 27B·Flash-Next만**: 2.4T-A95B는 `enable_thinking=false`가 예외
 - [ ] **Tool 포맷·파서**: XML 스타일 `<function=…><parameter=…>`, `--tool-call-parser qwen3_coder` (Flash-Next는 `qwen3_xml`)
 - [ ] **예약 태그 회피**: `<think>`, `<tool_call>`, `<tool_response>`, `<tools>`, `<function=`, `<parameter=`를 커스텀 XML 태그로 쓰지 않기. 절 구분은 Markdown 헤더
@@ -364,7 +364,6 @@ vLLM `--speculative-config '{"method":"mtp","num_speculative_tokens":3}'` — 3.
 
 ## 참고
 
-- [Qwen 3.8 풀 가이드 (한국어)](../../../../reference/qwen-prompt-guide/qwen-3.8-prompt-guide.md) — 17섹션 + 외부 노하우 + 미확인 영역
 - [Qwen3.8 GitHub](https://github.com/QwenLM/Qwen3.8)
 - [Qwen-Agent 공식 프레임워크](https://github.com/QwenLM/Qwen-Agent)
 - [HuggingFace 모델 카드 (27B)](https://huggingface.co/Qwen/Qwen3.8-27B) · [2.4T-A95B](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B) · [Flash-Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next)

@@ -223,8 +223,8 @@ response = client.responses.create(
   - `ultra`: Codex·ChatGPT 제품 전용 자동 위임 모드 — API 값 아님
   - 5.5/5.4 → 5.6 마이그레이션: **기존 값을 baseline으로 두고 한 단계 낮춰 비교** (공식 지침)
   - 5.6 → 6 마이그레이션: 기존 값을 지원하는 모델에서는 유지 후 비교. Astra·6.1 Sol로 옮기면 `none` 사용처는 `low`로(6.1 Terra·6 Sol·Luna는 `none` 유지 가능), `minimal`은 모델과 관계없이 `low`부터 비교
-  - 6 → 6.2 마이그레이션: 새 통합은 `medium`에서 시작하고 `none`·`minimal` 사용처는 `low`로 옮긴다. 6.2는 같은 값에서 추론 토큰을 덜 쓰므로 이전 모델에서 맞춘 값을 그대로 옮기지 말고 다시 잰다(`low`의 결과가 이전 세대와 다를 수 있다)
-- `reasoning.mode`: `"pro"` (5.6 신규) — 오답 비용이 큰 지점만 선별 적용
+  - 6 → 6.2 마이그레이션: 새 통합은 `medium`에서 시작하고 `none`·`minimal` 사용처는 `low`로 옮긴다. 그 밖의 기존 통합은 현재 값을 유지하고, 바꿀 때는 품질·지연·비용 목표로 시험한다(공식 배포 체크리스트). 6.2는 같은 값에서 추론 토큰을 덜 쓰므로 옮긴 뒤 다시 잰다(`low`의 결과가 이전 세대와 다를 수 있다)
+- `reasoning.mode`: `"pro"` (5.6 신규, GPT-6 계열과 6.2 Astra·Sol도 지원, 기본 `standard`) — effort와 독립. 오답 비용이 큰 지점만 선별 적용
 - `text.verbosity`: 응답 길이
   - `low`: 간결
   - `medium`: 기본값
@@ -273,6 +273,7 @@ response = client.messages.create(
 - `thinking: {"type": "disabled"}`·`budget_tokens`·sampling 파라미터는 **400 에러** → [claude-5-specifics.md](claude-5-specifics.md)
 - API 기본값은 Fable 5.2·5.1·Opus 5가 `high`, Opus 5.5가 `medium`. Claude Code에서는 Fable 5.2도 `medium`이 기본이라 같은 모델이라도 출발점이 다릅니다. 최고 난도만 `xhigh`/`max`(측정된 품질 이득이 있을 때만), 루틴은 `medium`/`low`
 - 모델 기본값에서 시작하되 전 레벨을 자체 eval로 다시 측정 — effort 레벨 이름이 모델 간 같은 사고량을 뜻하지 않아 다른 모델의 설정을 그대로 옮기면 안 됩니다. Opus 5.5는 같은 레벨에서 Opus 5보다 턴당 사고가 많아 `max_tokens`에 사고 몫을 남깁니다
+- 품질이 모자랄 때의 순서(Anthropic 모델 선택 글): ① 테스트·빌드·스크립트처럼 모델이 스스로 검증할 수단이 있는지 확인 → ② effort 한 단계 상향 → ③ 한 단계 위 모델을 더 낮은 effort에서 시험. `high` 위에서 effort를 한 단계 더 올리면 더 큰 모델만큼 비용이 들 수 있어 둘을 비교합니다. 결과를 자동 판정할 수 있으면 전부 낮은 레벨로 돌리고 실패한 것만 높은 레벨로 다시 돌립니다
 - thinking이 켜져 있으면 손으로 쓴 단계별 사고 지시보다 일반 지시를 우선합니다. 수동 CoT는 thinking을 끈 경우의 대안이지만, Opus 5는 낮은 effort로 thinking을 켜 두기를 먼저 권합니다. 사고 대신 내부 추론을 응답 본문에 재현하게 하는 지시는 제거합니다. 이 요구는 `reasoning_extraction` 거절 대상이며, 일반적인 결과의 근거 설명과 구분합니다 → [claude-5-specifics.md](claude-5-specifics.md)
 
 ### 공통 팁

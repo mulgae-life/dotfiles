@@ -14,19 +14,7 @@ OpenAI API는 메시지 역할을 통해 권한 수준을 제어합니다.
 
 ## 사용 방법
 
-### 방법 1: instructions 파라미터 (권장)
-
-```python
-response = client.responses.create(
-    model="gpt-6.2-astra",
-    instructions="반드시 격식체(~습니다, ~입니다)를 사용하세요.",
-    input="안녕하세요"
-)
-```
-
-**장점**: 간결함, 명확한 의도
-
-### 방법 2: developer role
+### 방법 1: developer role (유지할 규칙)
 
 ```python
 response = client.responses.create(
@@ -44,14 +32,27 @@ response = client.responses.create(
 )
 ```
 
-**장점**: 대화 이력 관리 용이
+- 대화 이력에 남아 `previous_response_id`로 이어지고 캐시 대상이 됨
+- 시스템 프롬프트처럼 요청마다 되풀이하는 규칙은 `input` 첫 `developer` 메시지에 둠
+
+### 방법 2: instructions 파라미터 (한 턴짜리 지시)
+
+```python
+response = client.responses.create(
+    model="gpt-6.2-astra",
+    previous_response_id=response.id,  # 방법 1의 응답에 이어 감
+    instructions="이번 답변은 지금까지의 논의를 세 문장으로 요약하세요.",
+    input="정리해 주세요"
+)
+```
+
+- 그 요청에만 적용되고 `previous_response_id`로 이어지지 않음
+- GPT-6.2부터 `input` 뒤에 붙어 캐시 대상이 아님. 같은 문장을 되풀이해도 매 요청 일반 입력 요율
+- GPT-6.1 이하에서는 접두사의 일부라 긴 시스템 프롬프트를 여기에 두는 통합이 흔했음. 6.2로 옮길 때 방법 1로 바꿈
 
 ## 우선순위
 
-충돌 시 우선순위:
-1. `developer` 메시지
-2. `instructions` 파라미터
-3. `user` 메시지
+충돌 시 `developer` 메시지와 `instructions` 파라미터가 `user` 메시지보다 우선합니다. 둘 사이의 고정 순위는 공식 문서에 없습니다.
 
 **예시**:
 ```python
@@ -67,23 +68,24 @@ input=[
 ### previous_response_id 사용
 
 ```python
-# 첫 요청
+# 첫 요청 - 유지할 규칙은 첫 developer 메시지에
 response1 = client.responses.create(
     model="gpt-6.2-astra",
-    instructions="격식체 사용",
-    input="안녕하세요"
+    input=[
+        {"role": "developer", "content": "격식체 사용"},
+        {"role": "user", "content": "안녕하세요"},
+    ],
 )
 
-# 후속 요청 (instructions는 자동 유지 안 됨!)
+# 후속 요청 (developer 메시지는 이력에 남아 다시 보내지 않음)
 response2 = client.responses.create(
     model="gpt-6.2-astra",
     previous_response_id=response1.id,
-    instructions="격식체 사용",  # 다시 명시 필요
     input="계속 이야기해주세요"
 )
 ```
 
-**주의**: `instructions`는 각 요청마다 다시 전달해야 함.
+**주의**: `instructions`에 둔 규칙은 이어지지 않아 각 요청마다 다시 전달해야 함.
 
 ## 실전 예시
 
@@ -92,7 +94,8 @@ response2 = client.responses.create(
 ```python
 response = client.responses.create(
     model="gpt-6.2-astra",
-    instructions="""
+    input=[
+        {"role": "developer", "content": """
     당신은 NewTelco 고객 서비스 에이전트입니다.
 
     <rules>
@@ -104,8 +107,9 @@ response = client.responses.create(
     - 정치, 종교 주제 논의 금지
     - 추측 금지 - 확실하지 않으면 상담원에게 에스컬레이션
     </constraints>
-    """,
-    input="가족 요금제에 대해 알려주세요"
+    """},
+        {"role": "user", "content": "가족 요금제에 대해 알려주세요"},
+    ],
 )
 ```
 
@@ -114,7 +118,8 @@ response = client.responses.create(
 ```python
 response = client.responses.create(
     model="gpt-6.2-astra",
-    instructions="""
+    input=[
+        {"role": "developer", "content": """
     당신은 소프트웨어 엔지니어링 에이전트입니다.
 
     <persistence>
@@ -126,9 +131,10 @@ response = client.responses.create(
     - 파일 내용이나 구조에 대해 확실하지 않으면 도구를 사용하세요
     - 추측하지 마세요
     </tool_usage>
-    """,
+    """},
+        {"role": "user", "content": "login.py의 인증 버그를 수정해줘"},
+    ],
     tools=[...],
-    input="login.py의 인증 버그를 수정해줘"
 )
 ```
 

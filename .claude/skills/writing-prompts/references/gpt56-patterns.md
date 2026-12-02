@@ -51,8 +51,6 @@ GPT-5.6은 Sol/Terra/Luna **3티어 패밀리**. 마이그레이션은 모델만
 | Reasoning 지속 | `previous_response_id` | **`reasoning.context`** (auto/current_turn/all_turns) |
 | 고난도 모드 | - | **`reasoning.mode: "pro"`** |
 
-> 상세 가이드: [`reference/openai-prompt-guide/gpt-5.6-prompt-guide.md`](../../../../reference/openai-prompt-guide/gpt-5.6-prompt-guide.md)
-
 ---
 
 ## 1. 모델 티어 선택 (신규)
@@ -131,7 +129,22 @@ any material caveat, and the next action.
 
 ## 5. 5.5 패턴 호환
 
-5.5 패턴의 골자는 5.6 공식 프롬프트 계약(Role / Personality / Goal / Success criteria / Constraints / Tools / Output / Stop rules 8섹션, prompt-guidance-gpt-5p6)으로 흡수됐다. 이 골격에서 시작하고 행동을 바꾸는 내용만 추가:
+5.5 패턴의 골자는 5.6 공식 프롬프트 계약(Role / Personality / Goal / Success criteria / Constraints / Tools / Output / Stop rules 8섹션, prompt-guidance-gpt-5p6)으로 흡수됐다. 이 골격에서 시작하고 행동을 바꾸는 내용만 추가한다.
+
+8섹션 중 네 섹션에 적을 내용 [공식, prompt-guidance-gpt-5p6]:
+
+- Constraints: 요청 유형별 허용 범위를 한 곳에 한 번씩만 적음("Keep the policy in one place and state each rule once.")
+  - 답변·리뷰·진단·계획 요청: 조사와 보고만. 변경은 요청이 함께 요구할 때만
+  - 변경·구현·수정 요청: 범위 안 로컬 변경과 비파괴 검증까지 확인 없이 진행
+  - 외부 쓰기·파괴적 행동·구매·중대한 범위 확대: 확인 후 진행
+- Tools: 독립적인 읽기는 병렬로, 앞 결과에 따라 다음 행동이 달라지면 순차로 실행. 병렬 조회 뒤에는 결과를 종합하고 나서 행동
+  - 결과가 비었거나 일부만 왔거나 지나치게 좁으면 "try one or two meaningful fallbacks before concluding that no result exists"
+- Stop rules: 첫 검색 결과가 핵심 요청에 답하기에 충분하면 그 결과로 답함
+  - 추가 조회는 필수 사실·담당자·날짜·ID·출처가 빠졌을 때, 망라·비교를 요청받았을 때, 특정 자료를 읽어야 할 때, 중요한 주장을 뒷받침할 근거가 없을 때만
+- Success criteria: 코드 변경은 바뀐 동작의 테스트, 타입·린트, 빌드로 검증. 전체 검증의 비용이 크면 최소 스모크 테스트
+  - 검증을 못 돌리면 이유를 밝히고 대신 할 확인을 설명
+
+5.5 패턴과의 대응:
 
 - Outcome-first (goal / success_criteria / stop_rules) → Goal·Success criteria·Stop rules 섹션
 - Personality + Collaboration Style 분리 → Role·Personality 섹션
@@ -170,8 +183,7 @@ any material caveat, and the next action.
 
 ## 참고
 
-- [GPT-5.6 Prompting Guide (full)](../../../../reference/openai-prompt-guide/gpt-5.6-prompt-guide.md) — 전체 가이드 + 외부 노하우
-- [Prompting guidance for GPT-5.6 Sol (공식)](https://developers.openai.com/api/docs/guides/prompt-guidance-gpt-5p6)
+- [Prompting guidance for GPT-5.6 Sol (공식)](https://developers.openai.com/api/docs/guides/prompt-guidance-gpt-5p6.md) — `.md` 주소가 원문이고 HTML 주소는 Using GPT-5.6으로 넘어간다
 - [Upgrading to GPT-5.6 Sol (공식)](https://developers.openai.com/api/docs/guides/upgrading-to-gpt-5p6-sol)
 - [Using GPT-5.6 (공식)](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.6)
 - [Simon Willison — The new GPT-5.6 family (2026-07-09)](https://simonwillison.net/2026/Jul/9/gpt-5-6/)

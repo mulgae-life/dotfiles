@@ -315,7 +315,7 @@ system_prompt: |
 4. 실전 테스트 후 개선
 
 ### 추가 검증 (선택)
-- OpenAI Prompt Optimizer로 자동 최적화: https://platform.openai.com/chat/edit?optimize=true
+- 같은 사례와 판정 기준으로 변경 전후를 평가 → [optimization.md](optimization.md) §7
 
 ## 팁
 

@@ -189,7 +189,7 @@ master.md에는 다음 형식의 Phase 맵이 반드시 포함된다. **Part 기
 | `agent-guide/plans/{파일 또는 디렉토리}` | `agent-guide/.archive/` |
 | `.claude/plans/{파일 또는 디렉토리}` | `.claude/.archive/` |
 
-> `.claude/rules/context-management.md` 규칙: 구현 완료 후 계획서(Split은 디렉토리째)를 위 매핑대로 `.archive/`로 이동.
+> 구현을 마치면 계획서(Split은 디렉토리째)를 위 매핑대로 `.archive/`로 이동.
 
 ## 체크리스트
 

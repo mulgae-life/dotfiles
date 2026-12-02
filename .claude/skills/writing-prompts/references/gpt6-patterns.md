@@ -55,8 +55,6 @@ GPT-6는 2026-09-03에 Astra 한 모델로 시작했고 2026-09-22에 Sol·Luna�
 
 오른쪽 열은 Astra 기준이다. 6.1 Sol도 `reasoning.effort` 범위, 제거 파라미터, 도구 호출 경로는 이 열과 같다. 6.1 Terra는 도구 호출 경로만 이 열과 같고 `none` effort를 받는다. 6 Sol·Luna는 `none` effort를 받고 샘플링 파라미터와 Chat Completions 함수 호출의 조건이 다르므로 §0을 본다.
 
-> 상세 가이드: [`reference/openai-prompt-guide/gpt-6-prompt-guide.md`](../../../../reference/openai-prompt-guide/gpt-6-prompt-guide.md)
-
 ---
 
 ## 0. GPT-6 제품군 (Sol·Terra·Luna 차이)
@@ -78,7 +76,7 @@ GPT-6는 2026-09-03에 Astra 한 모델로 시작했고 2026-09-22에 Sol·Luna�
 - 확인한 공식 문서 범위에서 Sol 전용 프롬프팅 가이드는 6.1 Sol 출시 뒤에도 없다. "Using GPT-6"는 Astra 가이드를 제품군으로 넓혔다. 이 가이드는 6.2 출시 뒤 고정 주소(`guides/latest-model/gpt-6-astra`)로 옮겨졌고, 버전 없는 주소는 "Using GPT-6.2"를 보여준다. 원문은 "Use the following prompts as a starting point across the GPT-6 model family. They address behavior observed with GPT-6 Astra; evaluate them with your chosen model and workload."이다
 - 같은 페이지에는 기존 가이드에 없던 문장이 두 개 있다. 모델이 스킬과 `AGENTS.md` 같은 파일 속 지시에 민감하므로 그 파일들의 감사를 "strongly recommend"한다는 문장(§2), 모델이 기본적으로 작업을 멈추지 않은 채 질문("non-blocking questions")을 던진다는 문장(§1)이다
 - Codex가 6 Sol에 주입하는 기본 지시문은 Astra 템플릿과 다르다. 연결된 산문·PR 설명·기술 소통 지시가 없고 "minimize cognitive load"가 들어갔으며, "can you..." 실행 해석 문단이 없다. 대신 사용자가 실수를 지적하면 설명보다 수정을 원한다고 가정하는 규칙과, 테스트를 "only to resolve a concrete remaining risk or satisfy a required gate"일 때만 넓히는 규칙이 있다
-- 6.1 Sol의 기본 지시문은 Astra 템플릿과 거의 같고 두 곳이 더해졌다. 하나는 하지 않을 일에 더해 무엇이 아닌지("what something is not")도 덧붙이지 말라는 문구이고, 다른 하나는 불필요한 사과와 자책을 피하라는 문단이다("Avoid unnecessary apologies and self-blame. ... Don't apologize or fault yourself merely because the user asks a neutral follow-up, corrects their own message, or provides new information."). 6 Sol의 사용자 지적 대응 문단은 빠졌다. 차이표는 상세 가이드 §0.5에 있다
+- 6.1 Sol의 기본 지시문은 Astra 템플릿과 거의 같고 두 곳이 더해졌다. 하나는 하지 않을 일에 더해 무엇이 아닌지("what something is not")도 덧붙이지 말라는 문구이고, 다른 하나는 불필요한 사과와 자책을 피하라는 문단이다("Avoid unnecessary apologies and self-blame. ... Don't apologize or fault yourself merely because the user asks a neutral follow-up, corrects their own message, or provides new information."). 6 Sol의 사용자 지적 대응 문단은 빠졌다
 - 6.1 Terra에 주입하는 `model_messages`는 2026-11-02에 읽은 서버 카탈로그 캐시에서 Astra와 글자 단위로 같다. 지시문이 같다는 뜻일 뿐 행동이 같다는 뜻은 아니므로, Astra에서 나온 행동 축은 Terra에서도 측정 후 채택한다
 
 ---
@@ -92,11 +90,15 @@ Astra는 이전 세대보다 질문을 더 자주 던지고 그 자리에서 멈
 자율 실행이 필요하면 프롬프트에 아래 계열 문장을 직접 넣으라는 것이 공식 권고다(원문 그대로 인용).
 
 ```text
-Your job is to bias towards action and carry the user's intended task to completion.
+You should infer the user's intent and task scope from the instructions and prior conversation context. Your job is to bias towards action and carry the user's intended task to completion.
 
-When the user expresses intent to perform new work or fix an existing issue, persist until the user's intended goal is complete. Progress autonomously towards the user's goal unless they are clearly destructive or irreversible.
+When the user expresses intent to perform new work or fix an existing issue, persist until the user's intended goal is complete. Progress autonomously towards the user's goal (e.g. creating isolated worktrees / checkouts if needed, resolving merge conflicts, read-only actions, creating draft PRs etc.) unless they are clearly destructive or irreversible.
 
-When the user's prompt indicates a request for action, such as "can you...", "I want to...", "help me..." and similar expressions, treat these as instructions to do the work and take action. Do not stop at acknowledging capability (e.g. "Yes…"), proposing a plan, or offering to continue.
+When the user's prompt indicates a request for action, such as "can you...", "I want to...", "help me..." and similar expressions, treat these as instructions to do the work and take action. Do not stop at acknowledging capability (e.g. "Yes…"), proposing a plan, or offering to continue. Do not settle for a partial or "helpful enough" solution that does not fully satisfy the user's task to save time, effort or tokens. If a task requires sustained work, complete all the necessary work until the intended outcome is fulfilled.
+
+Before asking the user clarifying questions, you should complete the work that is already authorized from context and necessary to make the proposed action concrete and reviewable. The user should be approving a concrete, reviewable result. For example, before deploying a change, writing to an external application, merging a PR or publishing a site, do all the required work first so that user approval is the final step. You don't need user permission for reversible tasks, read-only actions, reviews or fixes, or anything for which authorization is provided earlier in the session or strongly implied from the task instruction.
+
+Do not introduce unsolicited warnings, disclaimers, approval flows, or safety/compliance checklists due to hypothetical risk.
 ```
 
 확인을 아예 없애라는 뜻은 아니다. 확인은 받되 되돌리기 어려운 행동 직전에 **구체적이고 검토 가능한 결과물**을 놓고 받으라는 것이 원칙이다. 원문은 "The user should be approving a concrete, reviewable result."이며, 읽기 전용 작업이나 세션 앞부분에서 이미 승인된 범위에는 다시 묻지 않는다.
@@ -114,7 +116,7 @@ The user's instructions take precedence over guidelines provided in a skill. If 
 ```
 
 ```text
-If a skill causes you to ask for permission or confirmation, pause, leave requested work unfinished, or diverge from the user's intent, name and link to the exact SKILL.md file you read, quote the relevant instruction, and briefly explain how it applies.
+If a skill causes you to ask for permission or confirmation, pause, leave requested work unfinished, or diverge from the user's intent, name and link to the exact SKILL.md file you read, quote the relevant instruction, and briefly explain how it applies. Distinguish explicit skill requirements from your interpretation of guidelines.
 ```
 
 두 번째 스니펫은 진단용이다. 모델이 스킬 때문에 멈췄을 때 어떤 파일의 어떤 문장 때문인지 말하게 만들면 감사 대상을 사람이 찾아낼 수 있다. 새 지시를 쓰기 전에 접근 가능한 지시 파일(AGENTS.md·CLAUDE.md·스킬)을 먼저 감사해 어긋나는 문장과 낡은 손잡아주기 지시를 걷어낸다.
@@ -127,15 +129,26 @@ If a skill causes you to ask for permission or confirmation, pause, leave reques
 
 ```text
 Default to using clear, concise paragraphs, each developing one main idea. Use lists only when the information is genuinely parallel, sequential, or easier to compare, and avoid nested lists unless the hierarchy cannot be expressed clearly in prose. Use plain, simple language: familiar words, concrete examples, and precise verbs. Prefer active voice and direct statements.
+
+Make sure to state the main point clearly and early, then develop it with the explanation and detail the reader needs. Let each sentence build on what came before. Develop the points that matter and provide enough support to be useful.
 ```
 
-**피할 표현** — 아래 블록은 공식 페이지에서 이 세션에 직접 확인한 1차 원문이다.
+전문용어를 줄이고 독자 수준에 맞추게 할 때:
 
 ```text
-Avoid using slop words or phrases like "Bottom Line:" in conclusions, "delve," "foster," "leverage," "it's worth noting," "importantly," "Question? Answer." or "This isn't about X. It's about Y.", "genuinely" or hyphenated compound descriptions and adjectives. Do not use concluding summary statements such as "In short:..", "The simplest mental model is:...". Do not use contrastive framing such as "X, not Y" or "X—not Y". Avoid invented compound labels like "exact-head checks", vague qualifiers, and canned transitions.
+Use plain language over jargon, and reference technical details only to the degree that it helps illustrate an idea or your work to the user. Communicate complex concepts in a clear and cohesive manner, and calibrate your writing to the level of background knowledge assumed from the user's prompt and context.
 ```
 
-2차 출처(the-decoder 요약)에만 있고 위 원문에서 확인되지 않은 항목은 `promote`, `really/truly`, `what's important is`이므로 1차로 표기하지 않는다. 우리 한국어 문체 규칙([`communication.md`](../../../rules/communication.md))의 상투어·번역투 금지 조항과 방향이 같고, 영문 프롬프트에는 번역본 대신 위 원문을 그대로 넣는 편이 정확하다.
+**피할 표현** (공식 페이지 원문):
+
+```text
+Avoid using slop words or phrases like "Bottom Line:" in conclusions, "delve," "foster," "leverage," "it's worth noting," "importantly," "Question? Answer." or "This isn't about X. It's about Y.", "genuinely" or hyphenated compound descriptions and adjectives. Do not use concluding summary statements such as "In short:..", "The simplest mental model is:...".
+
+State the intended action directly. Avoid adding what you won't do, what will remain unchanged, or how you'll separate or categorize results. Do not use contrastive framing such as "X, not Y" that introduces an unprompted alternative that the user didn't ask about. Avoid invented compound labels like "exact-head checks" and "editorial-row layouts", vague qualifiers, and canned transitions; use plain verbs and prepositions to state the actual relationship directly.
+```
+
+- 영문 프롬프트에는 번역본 대신 위 원문을 그대로 넣는다
+- `promote`, `really/truly`, `what's important is`는 2차 출처의 요약에만 있고 위 원문에는 없다 [2차]
 
 ---
 
@@ -147,9 +160,15 @@ Avoid using slop words or phrases like "Bottom Line:" in conclusions, "delve," "
 If at any point you can parallelize work by delegating tasks to another agent (no matter if you are the root or subagent), you should do so using collaboration tools if it could save time or improve quality.
 ```
 
+에이전트끼리 주고받는 메시지와 최종 답을 사람이 읽을 수 있게 할 때:
+
+```text
+Messages that you send to other agents and your final answer may be read by a human, so ensure they are legible. Always put proper spaces between words and/or numbers.
+```
+
 프롬프트에는 네 가지를 명시한다. **갈래**(어떤 작업을 서브에이전트로 돌릴지, 편집 충돌이 없는 독립 갈래), **리더 보유 범위**(무엇을 리더가 직접 쥐고 있을지), **대기 여부**(모든 결과를 기다릴지 먼저 온 것부터 진행할지), **반환 형식**(각 워커가 어떤 요약을 어떤 구조로 돌려줄지)이다.
 
-Codex의 effort `ultra`는 자동 위임 모드다. 5.6 문서에 나오던 "Sol Ultra"(병렬 서브에이전트 모드)와 이름이 같지만, 이제는 별도 모드가 아니라 추론 강도 값 하나로 노출되며 API 문서에는 없는 제품 표면 전용 단계다. Astra·6.1 Sol·6.1 Terra·6 Sol에만 있고 Luna는 `max`까지다. Astra·6.1 Sol·6.1 Terra에서 `ultra`를 고르면 그 세션 요청의 추론 강도는 `xhigh`이고 위임 힌트가 더해질 뿐이라, `max`보다 높은 단계가 아니다. 힌트는 추론 강도 변환과 별개의 코드가 고르며, 다중 에이전트 `v2`에서 힌트 재정의가 없을 때만 붙는다. 6.1 Terra는 렌더링이 아니라 소스 대조로만 확인했다(상세 가이드 §1).
+Codex의 effort `ultra`는 자동 위임 모드다. 5.6 문서에 나오던 "Sol Ultra"(병렬 서브에이전트 모드)와 이름이 같지만, 이제는 별도 모드가 아니라 추론 강도 값 하나로 노출되며 API 문서에는 없는 제품 표면 전용 단계다. Astra·6.1 Sol·6.1 Terra·6 Sol에만 있고 Luna는 `max`까지다. Astra·6.1 Sol·6.1 Terra에서 `ultra`를 고르면 그 세션 요청의 추론 강도는 `xhigh`이고 위임 힌트가 더해질 뿐이라, `max`보다 높은 단계가 아니다. 힌트는 추론 강도 변환과 별개의 코드가 고르며, 다중 에이전트 `v2`에서 힌트 재정의가 없을 때만 붙는다. 6.1 Terra는 렌더링이 아니라 소스 대조로만 확인했다.
 
 ---
 
@@ -233,11 +252,8 @@ Astra 출시 +3일 시점의 관찰이라 표본이 얇다. 설정 기본값의 
 
 ## 참고
 
-- [GPT-6 Prompting Guide (full)](../../../../reference/openai-prompt-guide/gpt-6-prompt-guide.md) — 전체 가이드, 제품군 절(§0), Codex 기본 지시문 차이표, 외부 관찰
 - [Using GPT-6 | OpenAI API (공식, 6·6.1 전용 원문)](https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra) — 버전 없는 `latest-model`·`prompt-guidance` 주소는 이제 GPT-6.2 문서를 보여준다
 - 모델 카드 (공식): [gpt-6-astra](https://developers.openai.com/api/docs/models/gpt-6-astra) · [gpt-6.1-sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol) · [gpt-6.1-terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [gpt-6-sol](https://developers.openai.com/api/docs/models/gpt-6-sol) · [gpt-6-luna](https://developers.openai.com/api/docs/models/gpt-6-luna)
-- [Opus 5.5·GPT-6.1 Sol 재조사](../../../../reference/research/research-opus55-sol61.md) — 6.1 Sol의 제3자 평가와 후기 [2차 포함]
-- [GPT-6.1 Terra 조사](../../../../reference/research/research-gpt61-terra.md) — Terra의 출시 근거·발표 수치·Codex 카탈로그, 같은 기간 GPT-6 제품군 변경
 - [Simon Willison — GPT-6 Astra (2026-09-03)](https://simonwillison.net/2026/Sep/3/gpt6-astra/) [2차]
 - [Artificial Analysis — Benchmarking GPT-6 Astra](https://artificialanalysis.ai/articles/benchmarking-gpt-6-astra) [2차]
 - [GPT-6.2 패턴 (다음 세대)](./gpt62-patterns.md)

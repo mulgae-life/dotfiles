@@ -13,7 +13,7 @@
 ## 📦 설치
 
 ```bash
-git clone https://github.com/mulgae-life/dotfiles.git ~/dotfiles
+git clone --depth 1 https://github.com/mulgae-life/dotfiles.git ~/dotfiles
 ~/dotfiles/install.sh            # --dry-run 으로 미리 확인 가능
 ```
 
@@ -41,7 +41,7 @@ git clone https://github.com/mulgae-life/dotfiles.git ~/dotfiles
 Claude 데스크톱 앱이나 Windows 터미널에서 쓴다. 먼저 [Git for Windows](https://git-scm.com/downloads/win)를 설치한다(`winget install --id Git.Git -e`).
 
 ```powershell
-git clone https://github.com/mulgae-life/dotfiles.git "$HOME\dotfiles"
+git clone --depth 1 https://github.com/mulgae-life/dotfiles.git "$HOME\dotfiles"
 & "$HOME\dotfiles\install.cmd"          # -DryRun 으로 미리 확인 가능
 ```
 
@@ -169,7 +169,7 @@ Linux와 다르게 설치하는 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)
 | 스킬 | `.claude/skills/` | `~/.agents/skills` 링크 | `~/.gemini/config/skills` 링크 |
 | 모델·effort | 기본값 추종(서브에이전트만 Opus·`high` 강제) | 기본값 추종 | 기본값 추종 |
 | 상태줄 | `statusline-command.sh` | `[tui].status_line` 내장 항목 | `cli/statusline-command.sh` |
-| 검증 버전 | 2.1.328 | 0.170.0 | `agy` 1.5.12 (IDE 층 미검증) |
+| 검증 버전 | 2.1.334 | 0.172.0 | `agy` 1.5.21 (IDE 층 미검증) |
 
 ## 📁 디렉토리 구조
 
@@ -180,11 +180,10 @@ dotfiles/
 ├── .antigravity/     GEMINI.md · cli/settings.json · cli/statusline-command.sh · README.md (실측·병합 계약) · IDE용 settings·hooks (미검증)
 ├── scripts/          verify-policies.sh (정책 회귀) · agy-live-check.sh (agy 실측) · windows-live-check.cmd (Windows 차단 실측) · publish-release.sh (공개 릴리즈) · policy-cases.tsv · setup-apparmor.sh
 ├── docs/             DECISIONS.md(설계 원칙·결정 기록) · SKILL-SOURCES.md(스킬 출처·상류 갱신 절차)
-├── reference/        프롬프트 가이드(Claude·OpenAI·Google·Qwen) · 모델 조사 원문(research/) · 디자인 원본
 ├── install.sh        Linux·macOS·WSL 설치기
 └── install.cmd       Windows 네이티브 설치기 (CMD·PowerShell·더블클릭 공용)
 ```
 
 정책을 고쳤으면 `bash scripts/verify-policies.sh`로 회귀를 확인한다(Codex 실제 엔진 69건 + agy 정적 18건). Windows에서는 `scripts\windows-live-check.cmd`로 실제 차단을 확인한다. 모델을 호출하므로 쿼터를 쓴다. 데스크톱 앱만 쓰는 PC에서는 앱에 들어 있는 `claude.exe`로 처음 한 번 `auth login`을 해야 한다.
 
-이 공개 레포에는 릴리즈 시점의 파일만 올라간다. 릴리즈는 비공개 작업 레포에서 `bash scripts/publish-release.sh <버전>`으로 하며, `public` 원격이 이 레포를 가리켜야 한다. CHANGELOG의 같은 버전 절이 릴리즈 제목과 노트가 된다.
+이 공개 레포에는 릴리즈 시점의 파일만 올라간다. 비공개 작업 레포에만 두는 `reference/`(모델 가이드와 조사 원문)는 빠진다. 릴리즈는 작업 레포에서 `bash scripts/publish-release.sh <버전>`으로 하며, `public` 원격이 이 레포를 가리켜야 한다. CHANGELOG의 같은 버전 절이 릴리즈 제목과 노트가 된다.

@@ -14,8 +14,6 @@
 - [참고](#참고)
 
 > **적용 순서**: 모델별 계약 표 → 대상 모델의 차이 체크리스트(Carbon·Hydrogen·Neon) → 공통 본문. 공통 본문은 Argon·Carbon 기준으로 적었고, Hydrogen은 §1.2에서, Neon은 §1.3에서 같다고 확인한 항목만 공유한다. Argon 전용 성향은 따로 표시한다. [gemini3-patterns.md](gemini3-patterns.md)의 3.x 전용 처방은 자동 적용하지 않으며, 나머지는 이 스킬의 범용 원칙을 적용한다.
->
-> 본 문서는 패턴 요약. 풀 가이드: [`reference/google-prompt-guide/gemini-4-argon-prompt-guide.md`](../../../../reference/google-prompt-guide/gemini-4-argon-prompt-guide.md)
 
 ---
 
@@ -28,7 +26,11 @@
 - [ ] **검증 수단 제공**: 테스트·로그·스크린샷처럼 기존 검증 수단을 주고, 부족하면 재현 가능한 검사와 기준 결과를 마련한다. 잴 것이 아예 없으면 기준 측정부터 만들게 한다
 - [ ] **되돌릴 수 없는 단계 앞 확인**: 끝까지 자율 실행하게 하되 되돌릴 수 없는 단계에서는 멈춰 확인받게 한다
 - [ ] **길이 목표에 기대지 않음**: 네 모델 모두 토큰 수·단어 수 같은 길이 목표를 따르지 않는다(공식 제한). 깊이는 `thinking_level`로 조절한다. 분량이 중요하면 항목 수·절 구성으로 잡아 보되 길이를 보장하는 공식 수단은 아니다
-- [ ] **고정 내용은 앞에**: 암시 캐싱이 공통 접두부에 걸린다. 명시 캐싱(`cached_content`)은 없다
+- [ ] **고정 내용은 앞에**: 암시 캐싱이 공통 접두부에 걸린다. 명시 캐싱(`cached_content`)은 없다. 직렬화 순서는 `thinking_level`·내장 도구 → 도구 선언 → `system_instruction` → 이력이고, 처음 달라진 지점부터 아래가 모두 무효다
+  - 세션 중간에 `thinking_level`을 바꾸지 않는다(접두부 전체 무효)
+  - 지연 로딩하지 않는 도구의 목록과 배열 순서를 고정한다. 직렬화된 도구 선언이 달라지면 `system_instruction`과 이력까지 무효다. 지연 로딩 도구는 이름순으로 직렬화돼 배열 순서가 캐시에 영향을 주지 않는다
+  - 타임스탬프·UUID·세션 ID는 `system_instruction`이 아니라 마지막 user 메시지에 넣는다
+- [ ] **`previous_interaction_id`는 대화 턴만 저장**: `tools`·`system_instruction`·`generation_config`는 매 턴 같은 값을 다시 보낸다. 값이 달라지면 접두부가 바뀌고, `tools`를 빼면 모델은 이미 호출한 도구만 안다
 - [ ] **도구 직전 텍스트**: 도구 호출 앞에 구조 없는 텍스트를 두지 않고 지시는 `\n\n`으로 구분한다. 중간 메모는 `update`(`previous_step`·`plan`·`next_step`) 같은 전용 함수로
 - [ ] **제거**: `temperature`·`top_p`·`top_k`·`candidate_count`, `thinking_budget`·`minimal`, 미리 채운 model 턴. Cloud면 `frequency_penalty`·`presence_penalty`도
 - [ ] **Argon 응답 성향은 확인 후 반영**: 문체 지시를 잘 따르고 얼버무림·반복·상투어가 적다는 주장은 Argon 출시 자료에 한정한다. Carbon으로 확대하거나 문체 지시를 빼는 근거로 바로 쓰지 않는다
@@ -41,11 +43,11 @@
 |------|------|------|------|------|
 | 안정 버전 ID·출시 | `gemini-4-argon`, 2026-10-13 GA | `gemini-4-carbon`, 2026-11-10 GA | `gemini-4-hydrogen`, 2026-11-12 | `gemini-4-neon`, 2026-11-18 GA |
 | 사고 수준 | `low`·`medium`·`high`, 기본 `medium` | `low`·`medium`·`high`, 기본 `medium` | `low`·`medium`·`high`·`xhigh`, 기본 `high` | `low`·`medium`·`high`·`xhigh`, 기본 `high` |
-| Cloud 사이버 변형 | `gemini-4-argon-cyber-permissive`, 기본 `HIGH` | `gemini-4-carbon-cyber-permissive`, 기본 `HIGH` | 문서에 없음 | 문서에 ID 없음 |
-| 선택 기준 | 대부분의 고급 개발·지식 작업, 빠른 반복. 현행 권장 구성에는 없음 | 깊은 탐색·추론·검증이 필요한 최고 난도 작업 | 일상 코딩, 도구를 쓰는 에이전트, 멀티모달 문서 작업, 병렬 서브에이전트 실행. 3.8 Flash의 권장 업그레이드이자 새 프로젝트의 기본 출발점 | 복잡하면서 자주 실행하는 소프트웨어·지식·과학 작업. 3.1 Pro Preview에서 하던 작업과 Argon의 일반 코딩·기업 추론 작업을 옮길 모델 |
+| Cloud 사이버 변형 | `gemini-4-argon-cyber-permissive`, 기본 `HIGH` | `gemini-4-carbon-cyber-permissive`, 기본 `HIGH` | 문서에 없음 | `gemini-4-neon-cyber-permissive`, 기본 `HIGH` |
+| 선택 기준 | 대부분의 고급 개발·지식 작업, 빠른 반복. 현행 권장 구성에는 없음 | 장시간 비동기 작업과 깊은 검증. Neon `high`·`xhigh`로 막힌 문제를 넘길 모델 | 일상 코딩, 도구를 쓰는 에이전트, 멀티모달 문서 작업, 병렬 서브에이전트 실행. 3.8 Flash의 권장 업그레이드이자 새 프로젝트의 기본 출발점 | 개발자나 코딩 에이전트가 답을 기다리는 복잡한 대화형 소프트웨어·지식·과학 작업. 3.1 Pro Preview에서 하던 작업과 Argon의 일반 코딩·기업 추론 작업을 옮길 모델 |
 | Developer API 일반 입력 / 출력 | 11-30까지 `$2 / $10`, 12-01부터 `$4 / $20` | 11-30까지 `$2 / $10`, 12-01부터 `$4 / $20` | `$1.50 / $7.50` | `$3 / $15` |
 | 제공 경로 | 유료 Gemini API·AI Studio, Cloud, Antigravity | 유료 Gemini API·AI Studio, Cloud, Antigravity | 무료·유료 Gemini API·AI Studio, Cloud, Antigravity | 유료 Gemini API, AI Studio(Google AI Pro·Ultra 구독), Cloud(검증된 기업 고객), Antigravity |
-| Antigravity 자격 | 유료 Pro·적격 프리미엄 기기 체험판, Ultra·적격 Enterprise | Ultra·적격 Enterprise; ADC는 프로젝트 접근 권한 필요 | 유료 Pro(체험판 제외), Ultra, Enterprise | 유료 Pro·적격 프리미엄 기기 체험판, Ultra, Enterprise |
+| Antigravity 자격 | Enterprise만(Free·Plus·Pro·Ultra 미지원) | 유료 Pro·적격 프리미엄 기기 체험판, Ultra, Enterprise; ADC는 프로젝트 접근 권한 필요 | 모든 요금제(Free·Plus 포함) | 유료 Pro·적격 프리미엄 기기 체험판, Ultra, Enterprise |
 
 사이버 변형은 별도 승인 조건을 따른다. 아래 API 계약은 Argon·Carbon 공통이며, 서비스별 차이는 그대로 구분한다. Hydrogen이 다른 항목은 §1.2, Neon은 §1.3에 있다.
 
@@ -144,9 +146,9 @@ Hydrogen과 Neon은 기본이 `high`다. `low`는 비용·지연에 민감한 �
 
 ## 참고
 
-- [Gemini 4 (Argon·Carbon·Hydrogen·Neon) 전체 가이드](../../../../reference/google-prompt-guide/gemini-4-argon-prompt-guide.md)
 - 새 기능: [Argon](https://aistudio.google.com/docs/whats-new-gemini-4-argon) · [GenerateContent판](https://aistudio.google.com/docs/whats-new-gemini-4-argon?generate-content=true) · [Carbon](https://aistudio.google.com/docs/whats-new-gemini-4-carbon) · [GenerateContent판](https://aistudio.google.com/docs/whats-new-gemini-4-carbon?generate-content=true) · [Hydrogen](https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen) · [GenerateContent판](https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen?generate-content=true) · [Neon](https://aistudio.google.com/docs/whats-new-gemini-4-neon) · [GenerateContent판](https://aistudio.google.com/docs/whats-new-gemini-4-neon?generate-content=true)
 - AI Studio 개발 가이드: [Argon](https://aistudio.google.com/learn/gemini-4-argon-developer-guide) · [Carbon](https://aistudio.google.com/learn/gemini-4-carbon-developer-guide)
 - 모델 페이지: [Argon](https://aistudio.google.com/docs/models/gemini-4-argon) · [Carbon](https://aistudio.google.com/docs/models/gemini-4-carbon) · [Hydrogen](https://aistudio.google.com/docs/models/gemini-4-hydrogen) · [Neon](https://aistudio.google.com/docs/models/gemini-4-neon) · [모델 선택](https://aistudio.google.com/docs/choosing-a-model)
 - [Long decode](https://aistudio.google.com/docs/long-decode) · [Thinking](https://aistudio.google.com/docs/thinking) · [Pricing](https://aistudio.google.com/docs/pricing)
 - Cloud 개발 가이드: [Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-argon) · [Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-carbon) · [Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-hydrogen) · [Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-neon) · [사고 서명](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking/thought-signatures)
+- 제3자 측정 [2차]: [Artificial Analysis — Gemini 4 Neon](https://artificialanalysis.ai/models/gemini-4-neon)

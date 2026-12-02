@@ -103,7 +103,7 @@ response = client.messages.create(
 |------|------|
 | `user` | 사용자 입력 |
 | `assistant` | 모델 응답 (대화 이력용) |
-| `system` | 지원 모델에서 대화 중 지시를 바꿉니다(메시지별 effort는 베타). 배치 제약은 [대화 중 시스템 메시지](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages#limitations)를 따르고, 외부 자료는 넣지 않습니다. Sonnet 5는 미지원입니다 |
+| `system` | 지원 모델에서 대화 중 지시를 바꿉니다(메시지별 effort는 베타). 배치 제약은 [대화 중 시스템 메시지](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages#limitations)를 따르고, 외부 자료는 넣지 않습니다. 다른 사람이 고칠 수 있는 `AGENTS.md`·`CLAUDE.md`나 저장된 메모리를 사용자가 Claude의 지침으로 여기지 않는다면, 그 내용은 시스템 메시지나 user 텍스트가 아니라 처음부터 `tool_result` 블록으로만 보내고 새 대화의 `system`에도 넣지 않습니다. 사용자가 Claude가 따르기를 기대하는 파일은 user 메시지로, 개발자만 고치는 지시 파일은 시스템 메시지로 보낼 수 있습니다. Sonnet 5는 미지원입니다 |
 
 **참고**: OpenAI의 `developer` role에 해당하는 것은 `system` 파라미터.
 
@@ -159,7 +159,7 @@ for block in response.content:
 
 - 추론 깊이는 `budget_tokens`가 아니라 **`output_config.effort`** 로 제어
 - **Opus 5.5·Fable 5·5.1·5.2**: thinking이 항상 켜져 있음 — `thinking` 파라미터를 **생략**하거나 `{"type": "adaptive"}`로 보냄 (`enabled`·`disabled`·`budget_tokens` 모두 400). thinking 텍스트가 필요하면 `thinking={"type": "adaptive", "display": "summarized"}` (기본 `"omitted"`은 빈 문자열). Opus 5.5·Fable 5.1·5.2는 `disabled`가 **어떤 effort에서도** 400이므로, Opus 5에서 옮겨올 때 이 필드를 제거하고 effort를 낮춰 토큰을 제어합니다
-- **Opus 5.5·Fable 5.1·5.2의 도구 사이 텍스트**: 도구 호출 사이에 모델이 쓰는 짧은 진행 문구가 `text`가 아니라 진행 업데이트 `thinking` 블록으로 옵니다(도구 호출 하나 앞에 최대 하나). 기본 `omitted`에서는 비어 있어 이를 사용자에게 스트리밍하던 앱이 조용해집니다. `display: "updates"`(beta `thinking-display-updates-2026-08-18`)는 추론은 숨기고 진행 업데이트만, `"summarized"`는 둘을 섞어 돌려줍니다. 비어 있지 않은 블록을 뒤따르는 `tool_use` 앞에 표시하고, 블록은 수정 없이 되돌려 보냅니다
+- **Opus 5.5·Fable 5.1·5.2의 도구 사이 텍스트**: 도구 호출 사이에 모델이 쓰는 짧은 진행 문구가 `text`가 아니라 진행 업데이트 `thinking` 블록으로 옵니다(도구 호출 하나 앞에 최대 하나). 기본 `omitted`에서는 비어 있어 이를 사용자에게 스트리밍하던 앱에 아무것도 표시되지 않습니다. `display: "updates"`(beta `thinking-display-updates-2026-08-18`)는 추론은 숨기고 진행 업데이트만, `"summarized"`는 둘을 섞어 돌려줍니다. 비어 있지 않은 블록은 뒤따르는 `tool_use` 앞에 표시하고, 되돌려 보낼 때는 수정하지 않습니다. 도구 호출이나 도구 결과 직후에 `max_tokens`·`model_context_window_exceeded`·`stop_sequence`로 멈추면 끝내지 못한 작업 대신 진행 업데이트 블록이 마지막에 올 수 있습니다. 그 텍스트는 `"updates"`·`"summarized"`에서 `This part of the response was interrupted before it finished.`이고 `"omitted"`에서는 비어 있습니다. 스트리밍에서는 진행 업데이트 블록이 시작되기 전 몇 초 멈춥니다. effort가 높거나 도구 호출이 길게 이어지면 업데이트가 줄어듭니다
 - **Opus 5**: thinking **기본 켜짐** — 생략 시 adaptive로 실행 (사고 없이 실행되던 Opus 4.8과 다름, `max_tokens`는 사고+응답 합산 리밋이라 재검토 필요). `disabled`는 effort `high` 이하에서만 허용 — `xhigh`/`max` 조합은 400
 - **Opus 5·Sonnet 5**: `budget_tokens`는 400 에러
 - **Sonnet 5.5**: `disabled`·`budget_tokens`는 400. 사전 사고(up-front thinking)를 끄려면 `{"type": "between_tools"}`를 보냅니다. effort `high` 이하에서만 받고 `xhigh`·`max`에서는 400이며, Sonnet 5.5 전용 값이라 Opus 5.5·Fable·Haiku 5.5에 보내도 400입니다
@@ -213,7 +213,14 @@ response2 = client.messages.create(
 
 ### 대화 이력 클래스
 
-이력은 **append-only**로 다룹니다. Opus 5.5·Fable 5.1·5.2는 사고 블록 앞의 `system`·`tools`·이전 메시지가 바뀌면 다음 요청을 400으로 거절합니다([Opus 5.5 주의사항](#opus-55-주의사항) 3번, [Fable 5.1 주의사항](#fable-51-주의사항) 3번, Fable 5.2는 계정 나이와 무관하게 → [Fable 5.2 주의사항](#fable-52-주의사항) 1번). 지시나 도구를 바꿔야 하면 이력을 고치지 말고 대화 중 시스템 메시지로 보냅니다.
+이력은 **append-only**로 다룹니다. 사고 블록 앞의 `system`·`tools`·이전 메시지가 바뀌면 Fable 5.2는 다음 요청을 400으로 거절합니다([Fable 5.2 주의사항](#fable-52-주의사항) 1번). Opus 5.5·Fable 5.1·Sonnet 5.5·Haiku 5.5는 계정을 만든 날에 따라 400이 나거나, 오류 없이 낡은 사고 블록이 모델에 들어가 과금됩니다([Opus 5.5 주의사항](#opus-55-주의사항) 3번, [Fable 5.1 주의사항](#fable-51-주의사항) 3번). 지시나 도구를 바꿔야 하면 이력을 고치지 말고 대화 중 시스템 메시지로 보냅니다.
+
+- 2026-08-31 00:00 UTC 이후에 만든 계정은 네 모델 모두 400이고, 그 전에 만든 계정은 오류 없이 지나갑니다. Amazon Bedrock과 Google Cloud(Google managed)는 그 플랫폼에서 Claude를 처음 쓴 날로 판정합니다
+- 어느 쪽인지는 시험으로 확인합니다. 네 모델 중 하나의 사고 블록이 든 대화에서 `system`을 바꾸고, beta `thinking-binding-controls-2026-08-01` 헤더를 붙여 `prefix_mismatch_behavior` 없이 같은 모델에 보냅니다. `bound to a different conversation` 400이면 기준일 이후로 판정된 계정이고, 200 응답의 `input_transformations`에 `thinking_mismatch_allowed` 항목이 있으면 기준일 이전으로 판정된 계정입니다. 200인데 `input_transformations`가 비어 있으면 검사에 걸린 블록이 없어 판정할 수 없으므로, 대화에 그 모델이 만든 사고 블록이 있는지 확인하고 다시 시험합니다
+- 위 결과는 일반 Messages 요청에서 `prefix_mismatch_behavior`를 생략했을 때 기준입니다. Message Batches 항목은 생략하면 400 없이 블록이 빠지거나 일부 모델에서 그대로 통과하고, `"error"`를 명시하면 항목 결과가 `errored`입니다
+- `prefix_mismatch_behavior`는 사고가 켜진 요청에서만 받습니다. 사고를 끈 요청(Sonnet 5.5의 `between_tools`, Haiku 5.5의 `disabled`)에 보내면 400입니다
+- 릴리스로 `system`·`tools`가 바뀌어도 진행 중인 대화에는 마지막으로 성공한 요청의 값을 계속 보내고, 새 값은 새 대화부터 씁니다. 도구를 빼거나 안전 때문에 지시를 바꾸는 릴리스는 진행 중인 대화에도 적용하고, 이때도 이력을 고치지 않고 시스템 메시지를 덧붙입니다. 도구를 뺄 때는 그 메시지에 `tool_removal` 블록을 넣습니다. beta 헤더는 Amazon Bedrock과 Google Cloud(Google managed)에서는 `mid-conversation-tool-changes-2026-07-01`, 두 헤더를 모두 받는 플랫폼에서는 `inline-tools-2026-09-15`를 보냅니다
+- 시크릿·개인정보·주입된 지시를 이력에서 지울 때는 그 글이 처음 나온 자리 뒤의 `thinking`·`redacted_thinking` 블록을 모두 지웁니다(`"drop_block"`은 저장된 이력에 블록을 남기므로 부족)
 
 ```python
 class ConversationManager:
@@ -520,6 +527,12 @@ except APIError as e:
 
 > 신규 코드는 위 표 기준. Opus 5.5와 Opus 5는 각각 Opus 4.x와 **별도 레이트리밋 버킷**을 씁니다. Fable 5.2도 Fable 5.1·5가 함께 쓰는 한도와 별도입니다.
 
+여러 모델을 오가는 시스템에서 지킬 것(Anthropic 모델 선택 글):
+
+- 요청은 가장 엄격한 모델 기준으로 만듭니다: 이력 append-only, `tool_choice: auto` + strict 도구, 콘텐츠 블록은 `type`으로 읽기. 그러면 코드 수정 없이 단계를 상위·하위 모델로 옮길 수 있습니다
+- 프롬프트 캐시는 모델마다 따로 쌓입니다. 대화 중 모델을 바꾸면 바꾼 첫 턴에 대화 전체의 캐시 쓰기 요금이 붙으므로, 전체 이력 대신 지금까지의 요약으로 새 모델의 대화를 엽니다
+- 라우팅 규칙이 단순하면(단계 유형마다 모델 하나) 모델이 아니라 코드가 모델을 고릅니다
+
 ---
 
 ## Opus 5.5 주의사항
@@ -536,8 +549,8 @@ Opus 5는 effort `high` 이하에서 `thinking: {"type": "disabled"}`를 받았�
 
 ### 3. 사고 블록의 모델·대화 결합
 
-- **읽을 수 있는 블록**: Opus 5.5는 Opus 5와 그 이전 Opus·Sonnet·Haiku의 블록, 그리고 Claude API·Google Cloud에서는 Sonnet 5.5·Haiku 5.5의 블록을 읽지만 Fable·Mythos 블록은 못 읽습니다. Claude API에서 Opus 5.5 블록을 읽는 것은 Fable 5.1·5.2와 Mythos 5.1·5.2입니다. 못 읽는 블록은 API가 드롭하고 과금하지 않으며, beta `thinking-binding-controls-2026-08-01`을 보내면 드롭 내역이 `input_transformations`로 보고됩니다.
-- **이력 편집 금지**: 사고 블록 앞의 `system`·`tools`·이전 메시지가 바뀐 뒤 그 블록을 다시 보내면 400입니다. Fable 5.1과 같이 2026-08-31 00:00 UTC 이후 생성 계정은 기본 강제이고, 드롭으로 바꾸려면 같은 beta 헤더와 `thinking.block_binding.prefix_mismatch_behavior: "drop_block"`을 씁니다.
+- **읽을 수 있는 블록**: Opus 5.5는 Opus 5와 그 이전 Opus·Sonnet·Haiku의 블록, 그리고 Claude API·Google Cloud(Google managed)에서는 Sonnet 5.5·Haiku 5.5의 블록을 읽지만 Fable·Mythos 블록은 못 읽습니다. Opus 5.5 블록을 읽는 것은 Claude API의 Fable 5.1·Mythos 5.1, Claude API·Google Cloud(Google managed)의 Fable 5.2·Mythos 5.2입니다. 못 읽는 블록은 API가 드롭하고 과금하지 않으며, beta `thinking-binding-controls-2026-08-01`을 보내면 드롭 내역이 `input_transformations`로 보고됩니다.
+- **이력 편집 금지**: 사고 블록 앞의 `system`·`tools`·이전 메시지가 바뀐 뒤 그 블록을 다시 보내면 2026-08-31 00:00 UTC 이후에 만든 계정은 400이고, 그 전에 만든 계정은 오류 없이 지나갑니다(Fable 5.1·Sonnet 5.5·Haiku 5.5도 같음. 플랫폼별 판정과 확인 방법은 [대화 이력 클래스](#대화-이력-클래스)). 오류가 없으면 그 블록이 모델에 들어가 과금됩니다. 결과를 하나로 고정하려면 같은 beta 헤더와 `thinking.block_binding.prefix_mismatch_behavior`를 매 요청에 명시합니다(`"error"`는 항상 400, `"drop_block"`은 드롭). 명시하지 않으면 400 오류를 처리하고, 헤더만 보낸 채(헤더는 모델이 받는 내용을 바꾸지 않음) 응답 `input_transformations`의 `thinking_mismatch_allowed` 항목으로 모델에 들어간 낡은 블록을 모니터링합니다.
 - 실무 요건은 [대화 이력 관리](#대화-이력-관리)의 append-only 원칙이고, 지시·도구 변경은 대화 중 시스템 메시지로 합니다.
 
 ### 4. `computer_20251124` 미지원 (Claude API·Google Cloud)
@@ -556,9 +569,9 @@ Claude API와 Google Cloud에서는 `computer_toolset_20260801` 툴셋만 받고
 - `xhigh`·`max`에서는 `max_tokens`를 64K부터 잡는 것이 공식 권장 시작값입니다. `max_tokens`는 사고와 응답 텍스트를 합친 상한입니다
 - Priority Tier 미지원(Opus 4.8은 지원)
 - Message Batches API는 beta `output-300k-2026-03-24`로 출력 300K까지
-- Fast mode는 2026-10-15부터 정식 제공: `speed: "fast"`만 보내고 beta 헤더는 불필요(보내도 동작). Messages API는 Claude API·Claude Models on Google Cloud(Anthropic managed)·Microsoft Foundry(Azure 호스팅), Managed Agents는 Claude API에서만. $8 / $40, Batch·Priority Tier와 병용 불가
-- 메시지별 effort(beta), 대화 중 시스템 메시지, 작업 예산(task budgets), 요청 시 압축(beta `compact-2026-09-04`)을 지원합니다. 요청 시 압축은 남긴 턴의 사고 블록을 조건부로 유효하게 유지해 대화 결합 제약과 함께 쓰기 좋습니다
-- 프롬프트 작성 요령은 [Opus 5.5 풀 가이드](../../../../reference/claude-prompt-guide/claude-opus-5-5-prompt-guide.md) 참조
+- Fast mode는 2026-10-15부터 정식 제공: `speed: "fast"`만 보내고 beta 헤더는 불필요(보내도 동작). Messages API는 Claude API·Claude Models on Google Cloud(Anthropic managed)·Microsoft Foundry(Azure 호스팅. `claude-opus-5-5-fast` 모델을 배포하고 `speed`는 생략), Managed Agents는 Claude API와 Claude Models on Google Cloud(Anthropic managed). $8 / $40, Batch·Priority Tier와 병용 불가
+- 메시지별 effort(beta), 대화 중 시스템 메시지, 작업 예산(task budgets), 요청 시 압축(beta `compact-2026-09-04`)을 지원합니다. 요청 시 압축은 남긴 턴의 사고 블록을 조건부로 유효하게 유지해 대화 결합 제약과 함께 쓰기 좋습니다. 작업 예산(`output_config.task_budget`)은 권고 값이라 API가 예산에서 멈추지 않습니다. 강제 상한은 `max_tokens`이고, 예산이 너무 빠듯하면 모델이 일찍 멈추거나 단계를 건너뜁니다
+- 프롬프트 작성 요령은 `writing-prompts` 스킬 참조
 
 ---
 
@@ -568,7 +581,7 @@ Claude API와 Google Cloud에서는 `computer_toolset_20260801` 툴셋만 받고
 
 ### 1. 이력 편집 400이 모든 계정에 적용
 
-5.1은 2026-08-31 이후 생성 계정만 기본 400이 확정이고 이전 계정은 계정마다 달랐지만, 5.2는 계정 나이와 관계없이 사고 블록 앞의 `system`·`tools`·이전 메시지를 바꾼 뒤 블록을 다시 보내면 400 `The block is bound to a different conversation`입니다. 5.1에서 오류가 없었던 코드도 [대화 이력 관리](#대화-이력-관리)의 append-only 원칙으로 시험합니다. 고치는 동안의 임시방편은 beta `thinking-binding-controls-2026-08-01` + `thinking.block_binding.prefix_mismatch_behavior: "drop_block"`이고, 버려진 사고를 다시 하느라 출력 토큰이 늘어납니다.
+사고 블록 앞의 `system`·`tools`·이전 메시지를 바꾼 뒤 블록을 다시 보내면, 5.1은 2026-08-31 00:00 UTC 전에 만든 계정에서 오류 없이 지나가지만 5.2는 계정 생성일과 관계없이 400 `The block is bound to a different conversation`입니다. 5.1에서 오류가 없었던 코드도 [대화 이력 관리](#대화-이력-관리)의 append-only 원칙으로 시험합니다. 고치는 동안의 임시방편은 beta `thinking-binding-controls-2026-08-01` + `thinking.block_binding.prefix_mismatch_behavior: "drop_block"`이고, 버려진 사고를 다시 하느라 출력 토큰이 늘어납니다.
 
 ### 2. 사고 블록은 5.2끼리만
 
@@ -589,7 +602,7 @@ Claude API와 Google Cloud에서는 `computer_toolset_20260801` 툴셋만 받고
 - Fast mode 정식 제공: `speed: "fast"`, $16 / $80, beta 헤더 불필요. Claude API·Google Cloud(Anthropic managed·Google managed)·Microsoft Foundry(Anthropic 호스팅, 모델 ID `claude-fable-5-2-fast`로 배포하고 `speed`는 생략). Bedrock에는 없고 Batch·Priority Tier와 병용 불가
 - Priority Tier 미지원. 요청 한도는 Fable 5.1·5와 별도
 - CMEK 조직은 structured outputs(`strict`·`output_config.format`)를 못 씁니다
-- 프롬프트 작성 요령은 [Fable 5.2 풀 가이드](../../../../reference/claude-prompt-guide/claude-fable-5-2-prompt-guide.md) 참조
+- 프롬프트 작성 요령은 `writing-prompts` 스킬 참조
 
 ---
 
@@ -622,7 +635,7 @@ response = client.messages.create(
 ### 3. 사고 블록 바인딩 (Fable 5 → 5.1 파괴적 변경)
 
 - **하위 호환 없음**: 사고 블록은 그것을 생성한 모델 또는 그 이후 모델만 읽습니다. 5.1은 Opus 5·Fable 5·Mythos 5와 그 이전 모델의 블록을 읽지만, 구모델에 5.1 블록을 넘기는 역방향은 안 됩니다. 못 읽는 블록은 API가 조용히 드롭하고 과금하지 않습니다.
-- **이력 편집 금지**: 사고 블록 앞의 `system`·`tools`·이전 메시지를 바꾸면 다음 요청이 400 `The block is bound to a different conversation`입니다. 2026-08-31 이후 생성된 계정은 기본으로 강제되고, 그 이전 계정은 계정마다 달라 400 없이 블록이 모델에 들어가기도 합니다. beta `thinking-binding-controls-2026-08-01`과 `thinking.block_binding.prefix_mismatch_behavior`를 명시하면 어느 계정에서든 그 설정대로 검사합니다.
+- **이력 편집 금지**: 사고 블록 앞의 `system`·`tools`·이전 메시지를 바꾸면 2026-08-31 00:00 UTC 이후에 만든 계정은 다음 요청이 400 `The block is bound to a different conversation`이고, 그 전에 만든 계정은 400 없이 블록이 모델에 들어가 과금됩니다(플랫폼별 판정과 확인 방법은 [대화 이력 클래스](#대화-이력-클래스)). 결과를 하나로 고정하려면 이력을 append-only로 유지하거나, beta `thinking-binding-controls-2026-08-01`과 `thinking.block_binding.prefix_mismatch_behavior`를 매 요청에 명시합니다. 어느 쪽도 적용하지 않으면 두 경우를 모두 처리합니다.
 - 허용되는 조작은 선두 사고 블록 연속 제거, 서버측 compaction·context editing, `cache_control` 이동, effort 변경입니다.
 - 실무 요건은 [대화 이력 관리](#대화-이력-관리)의 append-only 원칙입니다. 사고 블록은 받은 그대로(빈 블록 포함) 되돌려 보내세요.
 
@@ -649,12 +662,12 @@ else:
 
 ### 5. 데이터 보존 요건
 
-30일 데이터 보존 필수 — ZDR(zero data retention) 조직은 **모든 요청이 400**. 요청 본문에 문제가 없는데 400이 나면 조직의 보존 설정부터 확인.
+30일 데이터 보존 필수 — 기존(Legacy) ZDR(zero data retention) 조직은 Anthropic의 명시 승인이 없으면 **모든 요청이 400**. 요청 본문에 문제가 없는데 400이 나면 조직의 보존 설정부터 확인. 자격이 있는 조직은 승인·약관 수락·워크스페이스 설정을 마친 뒤 Enterprise Frontier Safeguards(베타)의 ZDR로 Fable·Mythos 계열을 쓸 수 있음.
 
 ### 6. 미지원 기능
 
 - **Priority Tier 미지원** (Fable 5는 지원)
-- **Fast mode 미지원** — Fable 5.2·Opus 5.5는 정식 제공, Opus 5는 연구 프리뷰, Opus 4.8은 폐기 예고 상태로 2026-11-30 제거 예정(두 모델 모두 beta `fast-mode-2026-02-01` 필요)
+- **Fast mode 미지원** — Fable 5.2·Opus 5.5는 정식 제공, Opus 5는 연구 프리뷰(beta `fast-mode-2026-02-01` 필요). Opus 4.8의 Fast mode는 2026-11-30에 제거되어 `speed: "fast"` 요청은 오류를 반환
 - **300K 출력 배치 베타 미지원** — `output-300k-2026-03-24` 헤더의 지원 모델 목록에 없음
 
 ### 7. 신규 베타
@@ -671,7 +684,7 @@ else:
 - raw chain of thought는 절대 반환 안 됨 — `display: "summarized"`로 요약만 수신
 - 프롬프트 캐시 최소 512 토큰, 캐시 읽기 $0.25/MTok (기본 입력의 0.025배)
 - 도구 호출 사이의 사용자 대상 텍스트는 Opus 5에서 `text` 블록이었으나 5.1은 진행 업데이트 `thinking` 블록으로 옵니다. 기본값 `omitted`이면 빈 블록입니다
-- 프롬프트 작성 요령은 [Fable 5.1 풀 가이드](../../../../reference/claude-prompt-guide/claude-fable-5-1-prompt-guide.md) 참조
+- 프롬프트 작성 요령은 `writing-prompts` 스킬 참조
 
 ---
 
@@ -706,7 +719,7 @@ response = client.beta.messages.create(
 
 - 프롬프트 캐시 최소 512 토큰 (4.8은 1,024) — 짧은 프롬프트도 캐시 가능해짐
 - 대화 중 도구 변경: beta `mid-conversation-tool-changes-2026-07-01` (`tool_addition`/`tool_removal` 블록 + `defer_loading`, 캐시 보존)
-- 프롬프팅 요령(검증 지시 삭제, 위임 상한, 장황함 대응)은 [Opus 5 풀 가이드](../../../../reference/claude-prompt-guide/claude-opus-5-prompt-guide.md) 참조
+- 프롬프팅 요령(검증 지시 삭제, 위임 상한, 장황함 대응)은 `writing-prompts` 스킬 참조
 
 ---
 
@@ -746,7 +759,7 @@ answer = next(b.text for b in response.content if b.type == "text")  # 첫 블�
 
 ### 5. 이력 편집 시 사고 블록 무효
 
-사고 블록 앞의 `system`·`tools`·이전 메시지를 바꾼 뒤 그 블록을 다시 보내면 400입니다. 2026-08-31 00:00 UTC 이후 생성 계정은 기본 강제이고, 그 전 계정은 계정마다 다릅니다. `thinking.block_binding.prefix_mismatch_behavior`를 명시한 요청은 어느 계정에서든 그 설정대로 검사합니다. [대화 이력 관리](#대화-이력-관리)의 append-only 원칙을 지키고 지시 변경은 대화 중 시스템 메시지(베타 헤더 불필요)로 합니다.
+사고 블록 앞의 `system`·`tools`·이전 메시지를 바꾼 뒤 그 블록을 다시 보내면 2026-08-31 00:00 UTC 이후에 만든 계정은 400이고, 그 전에 만든 계정은 오류 없이 그 블록이 모델에 들어가 과금됩니다. `thinking.block_binding.prefix_mismatch_behavior`를 명시한 요청은 어느 계정에서든 그 설정대로 검사합니다. 사고를 끈 요청(`disabled`)에 이 필드를 보내면 400입니다. [대화 이력 관리](#대화-이력-관리)의 append-only 원칙을 지키고 지시 변경은 대화 중 시스템 메시지(베타 헤더 불필요)로 합니다.
 
 ### 요청은 성공하지만 결과가 바뀌는 것
 
@@ -759,9 +772,9 @@ answer = next(b.text for b in response.content if b.type == "text")  # 첫 블�
 
 - 가격은 프롬프트 길이로 갈립니다. 10만 토큰 이하 $0.10/$0.50, 초과 $0.50/$2.50, 캐시 읽기는 입력가의 0.1배
 - 컨텍스트 1M / 출력 128K(4.5는 200K / 64K), 프롬프트 캐시 최소 512 토큰(4.5는 4,096)
-- 안전 분류기 거절(`cyber`·`bio`·`frontier_llm`·`general_harms`)이 새로 생겼고 **서버 측 폴백이 없습니다**. `fallbacks`를 보내지 말고 클라이언트에서 `stop_reason: "refusal"`을 처리합니다
+- 안전 분류기 거절(`cyber`·`bio`·`frontier_llm`·`reasoning_extraction`·`general_harms`)이 새로 생겼고 **서버 측 폴백이 없습니다**. `fallbacks`를 보내지 말고 클라이언트에서 `stop_reason: "refusal"`을 처리합니다. 추론을 답변에 쓰라는 지시(`<thinking>`·`<reasoning>` 태그 등)는 `reasoning_extraction` 거절을 부르므로 지웁니다
 - Priority Tier 미지원
-- 프롬프팅 요령(검색 날짜, 조기 종료, 검증, 챗봇 지시 유지)은 [Haiku 5.5 풀 가이드](../../../../reference/claude-prompt-guide/claude-haiku-5-5-prompt-guide.md) 참조
+- 프롬프팅 요령(검색 날짜, 조기 종료, 검증, 챗봇 지시 유지)은 `writing-prompts` 스킬 참조
 
 ---
 
@@ -774,6 +787,8 @@ usage = response.usage
 print(f"Input tokens: {usage.input_tokens}")
 print(f"Output tokens: {usage.output_tokens}")
 ```
+
+과금된 출력 토큰 가운데 사고에 쓴 양은 `usage.output_tokens_details.thinking_tokens`로 봅니다(`output_tokens`에 이미 포함).
 
 ---
 

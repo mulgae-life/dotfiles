@@ -43,7 +43,8 @@ from openai import OpenAI
 client = OpenAI()
 
 response = client.responses.create(
-    model="gpt-6.2-astra",  # 일상 작업·비용 우선이면 gpt-6.2-sol
+    model="gpt-6.2-sol",  # 대부분의 API 작업은 Sol·medium에서 시작, 어려운 엔지니어링·분석은 gpt-6.2-astra
+    reasoning={"effort": "medium"},
     input="Hello, world!"
 )
 
@@ -60,6 +61,8 @@ response = client.responses.create(
 )
 ```
 
+GPT-6.2부터 최상위 `instructions`는 이번 요청에만 적용할 지시에 씁니다. 요청마다 되풀이하는 규칙은 `developer` 메시지에 둡니다([instructions vs developer](#instructions-vs-developer)).
+
 ---
 
 ## Message Roles
@@ -67,8 +70,10 @@ response = client.responses.create(
 ### 우선순위
 
 ```
-developer (최고) > instructions > user
+developer 메시지 · instructions > user
 ```
+
+`developer` 메시지와 최상위 `instructions`는 모두 사용자 메시지보다 우선합니다. 둘 사이의 고정 순위는 공식 문서에 없고, 차이는 적용 범위와 캐시입니다.
 
 ### developer role 사용
 
@@ -97,10 +102,14 @@ response = client.responses.create(
 
 ### instructions vs developer
 
-| 방식 | 장점 | 단점 |
-|------|------|------|
-| `instructions` | 간결함 | 매 요청마다 재전송 필요 |
-| `developer` role | 대화 이력에 포함 | 더 많은 토큰 사용 |
+| 방식 | 적용 범위 | 캐시 (GPT-6.2 이상) |
+|------|-----------|---------------------|
+| `input` 첫 `developer` 메시지 | 대화 내내 유지. `previous_response_id`를 써도 이력에 남음 | 캐시 대상 |
+| 최상위 `instructions` | 그 요청 한 번. `previous_response_id`로 이어지지 않음 | `input` 뒤에 붙어 캐시 대상이 아님. 같은 문장을 되풀이해도 매 요청 일반 입력 요율 |
+
+- GPT-6.2 이상: 긴 시스템 프롬프트는 첫 `developer` 메시지에 두고, `instructions`는 한 턴짜리 지시(예: 마지막 턴의 요약 요청)에만 씁니다
+- GPT-6.1 이하: `instructions`는 접두사의 일부라서 대화 중간에 바꾸면 그 뒤의 캐시를 다시 쓰지 못합니다
+- 캐시 경계를 직접 정하려면 `developer` 메시지의 `input_text` 블록에 `prompt_cache_breakpoint: {"mode": "explicit"}`를 둡니다. 최상위 `instructions`에는 경계를 둘 수 없습니다
 
 ---
 
@@ -163,6 +172,8 @@ response = client.responses.create(
 | `medium` | 균형 (기본값) |
 | `high` | 상세 설명, 코드 리팩토링 |
 
+GPT-6.2로 옮길 때 기본 분량은 프롬프트의 "be concise" 계열 문장보다 `text.verbosity`로 정하고, 프롬프트에는 필요한 내용·구조·길이를 적습니다(공식 배포 체크리스트).
+
 ---
 
 ## 대화 이력 관리
@@ -170,25 +181,26 @@ response = client.responses.create(
 ### previous_response_id 사용
 
 ```python
-# 첫 요청
+# 첫 요청 - 대화 내내 유지할 규칙은 첫 developer 메시지에
 response1 = client.responses.create(
     model="gpt-6.2-astra",
-    instructions="격식체 사용",
-    input="안녕하세요"
+    input=[
+        {"role": "developer", "content": "격식체 사용"},
+        {"role": "user", "content": "안녕하세요"},
+    ],
 )
 
-# 후속 요청 - 이전 응답 ID로 대화 연결 (제외 조건에 걸리지 않은 추론 항목은 재사용)
+# 후속 요청 - 이전 응답 ID로 대화 연결 (developer 메시지는 이력에 남고, 제외 조건에 걸리지 않은 추론 항목은 재사용)
 response2 = client.responses.create(
     model="gpt-6.2-astra",
     previous_response_id=response1.id,
-    instructions="격식체 사용",  # 매번 재전송 필요!
     input="이전 내용을 요약해주세요"
 )
 ```
 
-**주의**: `instructions`는 자동으로 유지되지 않음. 매 요청마다 재전송 필요.
+**주의**: 최상위 `instructions`는 `previous_response_id`로 이어지지 않습니다. `instructions`에 둔 규칙은 매 요청 다시 보내야 하고, GPT-6.2 이상에서는 그때마다 일반 입력 요율이 붙습니다.
 
-**GPT-6.2부터**: 앞선 대화 내용을 고치거나 끼워 넣으면 API가 그 뒤의 추론 항목을 입력에서 뺍니다. 중간에 `instructions`·`tools`·`text.format`을 바꾸거나 `safety_identifier`를 바꾸는 것도 여기에 해당합니다. 바꿔야 할 때는 [GPT-6.2 절의 덧붙이기 방식](#추론-항목-제외와-접두사-유지)을 씁니다.
+**GPT-6.2부터**: 앞선 대화 내용을 고치거나 끼워 넣으면 API가 그 뒤의 추론 항목을 입력에서 뺍니다. 중간에 `tools`·`text.format`을 바꾸거나 앞선 `developer` 메시지를 고치거나 `safety_identifier`를 바꾸는 것도 여기에 해당합니다. 바꿔야 할 때는 [GPT-6.2 절의 덧붙이기 방식](#추론-항목-제외와-접두사-유지)을 씁니다.
 
 ### 수동 이력 관리
 
@@ -204,7 +216,7 @@ response = client.responses.create(
 )
 ```
 
-위 예시처럼 assistant 텍스트만 옮기면 추론 항목이 빠집니다. 추론을 이어 가야 하는 다중 턴·도구 작업에서는 이전 응답의 `output` 항목을 순서 그대로 덧붙여 보냅니다. 예시는 [GPT-6.2 절](#추론-항목-제외와-접두사-유지)에 있습니다.
+위 예시처럼 assistant 텍스트만 옮기면 추론 항목과 assistant 메시지의 `phase`(`commentary`·`final_answer`)가 빠집니다. `phase`가 없으면 모델이 중간 진행 메모와 최종 답을 구분하지 못해 일찍 멈추기 쉬우므로, `gpt-5.3-codex` 이후 모델에 이력을 직접 다시 보낼 때는 `phase`를 그대로 보냅니다. 추론을 이어 가야 하는 다중 턴·도구 작업에서는 이전 응답의 `output` 항목을 순서 그대로 덧붙여 보냅니다. 예시는 [GPT-6.2 절](#추론-항목-제외와-접두사-유지)에 있습니다.
 
 ---
 
@@ -369,7 +381,7 @@ if response.status == "incomplete":
         print("Content filtered")
 ```
 
-**권장**: reasoning 모델 사용 시 `max_output_tokens`를 최소 25,000으로 설정.
+**권장**: reasoning 모델을 처음 시험할 때는 추론과 출력에 25,000 토큰 이상을 확보해 두고, 실제로 쓰인 추론 토큰을 잰 뒤 `max_output_tokens`를 작업에 맞춰 조정.
 
 ---
 
@@ -388,6 +400,8 @@ print(f"Output tokens: {usage.output_tokens}")
 print(f"Reasoning tokens: {usage.output_tokens_details.reasoning_tokens}")
 print(f"Total: {usage.total_tokens}")
 ```
+
+비용을 계산할 때 추론 토큰은 `output_tokens`에 이미 들어 있으므로 따로 더하지 않습니다. 입력도 일반 입력, 캐시 읽기, 따로 과금되는 캐시 쓰기를 한 번씩만 셉니다.
 
 ---
 
@@ -426,8 +440,10 @@ response = client.responses.create(
 ```python
 response = client.responses.create(
     model="gpt-6.2-astra",
-    instructions="Before calling any tool, explain why you are calling it.",
-    input="...",
+    input=[
+        {"role": "developer", "content": "Before calling any tool, explain why you are calling it."},
+        {"role": "user", "content": "..."},
+    ],
     tools=[...]
 )
 ```
@@ -508,6 +524,8 @@ response = client.responses.create(
 ```
 
 > 공식 선택 기준: "Use pro mode when a marginal quality improvement materially affects the outcome."
+
+GPT-6 계열(6.2 Astra·6.2 Sol 포함)도 Responses API에서 `standard`(기본)와 `pro`를 받습니다. 모드와 effort는 독립이라("Reasoning mode and reasoning effort are independent") 같은 effort에서 두 모드를 견줍니다. Codex 선택기의 `ultra`와는 다른 값입니다.
 
 ### Reasoning Context (턴 간 추론 보존)
 
@@ -621,13 +639,14 @@ response = client.responses.create(
 | 지식 컷오프 | 2026-05-18 | 2026-06-01 |
 | 입력 | 텍스트, 이미지 (오디오·비디오 미지원) | 같음 |
 | 가격 (1M당, 입력 · 캐시 입력 · 30분 캐시 쓰기 · 12시간 캐시 쓰기 · 출력) | $8 · $0.40 · $10 · $20 · $40 | $2 · $0.10 · $2.50 · $5 · $10 |
-| `reasoning.effort` | `none`은 거절("The API rejects requests that set reasoning effort to `none`."). 모델 페이지에 허용값 목록과 기본값이 없음. API 필수는 아니지만 재현성을 위해 값을 명시하고, 새 통합은 `medium`에서 시작 | 같음 |
-| 할인·할증 | Batch 50% · Fast 2배 · Ultrafast 3배(2027-02-28까지, 이후 6배) | 같음 |
+| `reasoning.effort` | `low`·`medium`·`high`·`xhigh`·`max`. `none`은 거절("The API rejects requests that set reasoning effort to `none`."). Responses 요청 명세의 기본값은 `medium`이고, 6.2 가이드는 생략했을 때의 동작을 따로 적지 않음. 재현성을 위해 값을 명시하고, 새 통합은 `medium`에서 시작 | 같음 |
+| 할인·할증 | Batch 50% · Fast 2배 · Ultrafast 3배(2027-02-28까지, 이후 6배) · Flex 미지원 | 같음 |
 
-- Flex 단가는 미확인입니다. 모델 릴리스 노트는 두 모델이 Flex를 지원한다고 적는데, Flex 가이드가 지원 목록으로 가리키는 가격표에는 두 모델이 없습니다. 쓰기 전에 가격표를 다시 확인하고, 이전 세대의 Flex 50%를 그대로 적용하지 않습니다
+- Flex 처리(`service_tier: "flex"`)는 두 모델에서 쓸 수 없고 이후 모델에도 추가되지 않습니다("Flex is unavailable on GPT-6.2 Astra and GPT-6.2 Sol, and we won't be adding it to future models."). 늦게 끝나도 되는 작업은 Batch나 아래의 백그라운드 할인 완료 창을 씁니다
+- 최상위 `instructions`는 `input` 뒤에 붙어 캐시 대상에서 빠지고 매 요청 일반 입력 요율로 과금됩니다. 되풀이하는 지시는 `input` 첫 `developer` 메시지로 옮깁니다([instructions vs developer](#instructions-vs-developer))
 - 백그라운드 요청(`background: true`)에 `background_options.completion_window`를 `2h`나 `8h`로 주면 모델 토큰 요율이 각각 30%, 40% 낮아집니다(공개 베타). Standard 처리에서만 되고 스트리밍은 쓸 수 없습니다. 대상은 6.2 Astra·6.2 Sol·6.1 Terra·6 Luna입니다. 이 창으로 만든 캐시는 할인 창 밖의 Standard 요청이 다시 쓰지 못합니다. 백그라운드 모드는 `store: false`나 ZDR에서도 응답 데이터를 일시 저장합니다
 - 데이터 레지던시는 Standard·Fast·Batch가 미국과 EU를 지원하고, Ultrafast는 미국만 지원합니다
-- 하위 에이전트 위임은 Responses API의 [Multi-agent 베타](https://developers.openai.com/api/docs/guides/responses-multi-agent)로 제공됩니다
+- 하위 에이전트 위임은 Responses API의 [Multi-agent 베타](https://developers.openai.com/api/docs/guides/responses-multi-agent)로 제공됩니다. 이 모드에서는 `response.output_text` 대신 출력 항목 가운데 `type == "message"`, `agent.agent_name == "/root"`, `phase == "final_answer"`인 것에서 최종 답을 읽습니다. 함수 호출은 하위 에이전트에서도 나옵니다
 
 ### 추론 항목 제외와 접두사 유지
 
@@ -643,13 +662,13 @@ response = client.responses.create(
 | `organization_mismatch` | 다른 조직의 항목, 또는 다른 사용자의 다른 워크스페이스에서 만든 항목을 다시 씀 |
 | `turn_boundary` | 이전 턴의 항목인데 모델이 현재 턴의 추론만 씀. 지원 모델에서는 `reasoning.context`가 이전 턴 항목을 쓸지 정함 |
 
-`instructions`·`tools`·`text.format` 같은 요청 파라미터를 바꾸는 것도 접두사 변경입니다. 설정을 바꿔야 할 때는 고치지 말고 덧붙입니다.
+`tools`·`text.format` 같은 요청 파라미터를 바꾸는 것도 접두사 변경입니다. 최상위 `instructions`는 6.2에서 `input` 뒤에 붙으므로 바꿔도 접두사가 그대로입니다(6.1 이하에서는 접두사 변경). 설정을 바꿔야 할 때는 고치지 말고 덧붙입니다.
 
 | 바꾸려는 것 | 덧붙이는 방법 |
 |-------------|---------------|
 | 추론 수준, 출력 스키마 | 요청 수준 값은 그대로 두고 `configuration_update` 항목을 다음 사용자 메시지 앞에 덧붙임 (표준 단일 에이전트 요청에서만) |
 | 도구 목록 | `tools`는 그대로 두고 `additional_tools` 항목으로 추가, 제한은 `tool_choice`의 `allowed_tools`로 |
-| 개발자 지시 | 원래 메시지를 고치지 않고 새 `developer` 메시지를 덧붙임 |
+| 개발자 지시 | 원래 `developer` 메시지를 고치지 않고 새 `developer` 메시지를 덧붙임. 한 턴짜리 지시는 최상위 `instructions`로 |
 | 긴 도구 결과·파일·이미지 | 지난 항목을 나중에 줄이지 말고 처음 보낼 때 줄여서 보냄 |
 | 컨텍스트 압축 | OpenAI 압축(`/responses/compact`, `context_management`)은 접두사가 바뀌어도 뒤의 추론 항목을 유지함. 자체 요약 방식은 요약 항목을 최근 턴 앞이 아니라 컨텍스트 끝에 두거나, 그 뒤 추론 항목이 지워지는 것을 감수함 |
 
@@ -692,8 +711,8 @@ second = client.responses.create(
 2. effort — 새 통합은 `medium`에서 시작, `none`·`minimal`을 쓰던 곳은 `low`
 3. 도구 호출은 Responses API로 ("GPT-6.2 Astra and GPT-6.2 Sol support Chat Completions, but tool calling requires Responses.")
 4. Chat Completions 요청에서는 `temperature`·`top_p`·`logprobs`·`top_logprobs`를, Responses 요청에서는 `temperature`·`top_p`·`top_logprobs`를 빼고 `include`의 `message.output_text.logprobs`를 제거
-5. GPT-5.5 이하에서 옮길 때 `prompt_cache_retention` → `prompt_cache_options.ttl = "30m"`
-6. 대화 중간에 요청 파라미터나 앞선 입력을 고치는 코드를 찾아 덧붙이기 방식으로 바꾸고, `safety_identifier`를 대화 전체에서 같게 유지 (공식 마이그레이션 절 밖, 같은 가이드의 접두사 절에서 가져온 항목)
+5. 되풀이하는 지시를 최상위 `instructions`에서 `input` 첫 `developer` 메시지로 옮겨 캐시 대상으로 만듦. GPT-5.5 이하에서 옮길 때 `prompt_cache_retention` → `prompt_cache_options.ttl = "30m"`
+6. 대화 중간에 요청 파라미터(`tools`·`text.format`)나 앞선 입력을 고치는 코드를 찾아 덧붙이기 방식으로 바꾸고, `safety_identifier`를 대화 전체에서 같게 유지 (공식 마이그레이션 절 밖, 같은 가이드의 접두사 절에서 가져온 항목)
 7. ZDR에서는 `store`가 `false`로 처리되므로 다중 턴 작업에서 이전 출력 항목을 암호화된 추론 항목까지 순서대로 돌려보냄
 8. EU 데이터 레지던시에서는 Ultrafast를 쓸 수 없음 (Standard·Fast·Batch는 가능)
 
@@ -706,7 +725,7 @@ second = client.responses.create(
 | Chat Completions | Responses API |
 |------------------|---------------|
 | `messages` | `input` |
-| `system` role | `instructions` 또는 `developer` role |
+| `system` role | 유지할 규칙은 `input` 첫 `developer` 메시지, 한 턴짜리 지시는 `instructions` |
 | `reasoning_effort` | `reasoning: {effort: ...}` |
 | `verbosity` | `text: {verbosity: ...}` |
 
@@ -724,8 +743,10 @@ response = client.chat.completions.create(
 # Responses API (권장)
 response = client.responses.create(
     model="gpt-6.2-astra",
-    instructions="...",
-    input="...",
+    input=[
+        {"role": "developer", "content": "..."},
+        {"role": "user", "content": "..."}
+    ],
     reasoning={"effort": "medium"}
 )
 ```
@@ -737,9 +758,6 @@ response = client.responses.create(
 - [Responses API Reference](https://platform.openai.com/docs/api-reference/responses)
 - [Reasoning Models Guide](https://platform.openai.com/docs/guides/reasoning)
 - [Using GPT-6.2 (공식)](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra) ⭐ 최신 — 6.2 Astra·6.2 Sol, 마이그레이션 · [Keep the prefix unchanged (공식)](https://developers.openai.com/api/docs/guides/keep-prefix-unchanged) — 접두사 변경을 덧붙이기로 바꾸는 방법
-- [GPT-6.2 풀 정리 (한국어)](../../../../reference/openai-prompt-guide/gpt-6.2-prompt-guide.md) — API 계약, 추론 항목 제외와 접두사 유지, Codex 적용
 - [Using GPT-6 (공식, 6·6.1 전용 원문)](https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra) — Astra·6.1 Sol·6.1 Terra·6 Sol·Luna 제품군, 마이그레이션
-- [GPT-6 풀 정리 (한국어)](../../../../reference/openai-prompt-guide/gpt-6-prompt-guide.md) — 제품군 API 계약 차이, effort 표, Codex 적용
 - [Using GPT-5.6 (공식)](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.6) (2026-07)
-- [GPT-5.6 풀 정리 (한국어)](../../../../reference/openai-api-guide/openai_api_latest_model_gpt5.6.md) — 3티어 스펙·가격·마이그레이션
 - [Function Calling Guide](https://platform.openai.com/docs/guides/function-calling)

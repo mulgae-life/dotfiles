@@ -484,7 +484,7 @@ model = ChatOpenAI(
 )
 ```
 
-제외 조건 전체와 덧붙이기 방식은 [llm-api-guide의 Responses 참고 문서](../../llm-api-guide/references/openai-responses-api.md#추론-항목-제외와-접두사-유지)에 있습니다.
+Responses API를 직접 호출할 때의 제외 조건 전체와 이력을 덧붙이는 방식은 `llm-api-guide` 스킬이 다룹니다.
 
 ---
 

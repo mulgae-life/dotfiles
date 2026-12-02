@@ -29,7 +29,7 @@ Anthropic
 | 항목 | OpenAI (Responses API) | Anthropic (Messages API) |
 |------|------------------------|--------------------------|
 | **엔드포인트** | `/v1/responses` | `/v1/messages` |
-| **Instructions** | `instructions` 파라미터 또는 `developer` role | `system` 파라미터 |
+| **Instructions** | `input` 첫 `developer` 메시지(유지할 규칙) 또는 `instructions` 파라미터(GPT-6.2부터 한 턴짜리 지시용, 캐시 대상 아님) | `system` 파라미터 |
 | **입력** | `input` (문자열 또는 메시지 배열) | `messages` 배열 |
 | **Reasoning** | `reasoning: {effort}` (GPT-6 기본 `medium`. GPT-6.2 Astra·6.2 Sol·6 Astra·6.1 Sol은 `none`·`minimal` 미지원이고 도구 호출은 Responses 전용 → 5.6에서 none 쓰던 곳은 `low`부터, 6.1 Terra는 `none`~`max` 지원이지만 도구 호출은 Responses 전용, 6 Sol·Luna는 `none`~`max` 지원이고 Chat Completions 함수 호출은 `none`에서만; 5.6 신규 `reasoning.mode: "pro"`·`reasoning.context`는 6에서도 유효) | adaptive thinking + `output_config.effort` (4.6+ / Fable 5·5.1·5.2·Opus 5.5는 항상 켜짐, Opus 5.5·Haiku 5.5 기본 effort `medium`이고 Fable 5.2는 `high`, `budget_tokens`는 Haiku 4.5 등 구모델 전용) |
 | **스트리밍** | `stream: true` | `stream: True` |
@@ -86,14 +86,11 @@ Anthropic
 - [Responses API Reference](https://platform.openai.com/docs/api-reference/responses)
 - [Reasoning Models Guide](https://platform.openai.com/docs/guides/reasoning)
 - [Function Calling Guide](https://platform.openai.com/docs/guides/function-calling)
-- [GPT-6.2 풀 가이드 (한국어)](../../../reference/openai-prompt-guide/gpt-6.2-prompt-guide.md) ⭐ 최신 — 6.2 Astra·6.2 Sol의 API 계약, 추론 항목 제외와 접두사 유지, Codex 카탈로그
-- [GPT-6.2 Astra 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6.2-astra) · [GPT-6.2 Sol 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6.2-sol) · [Keep the prefix unchanged](https://developers.openai.com/api/docs/guides/keep-prefix-unchanged)
-- [GPT-6 풀 가이드 (한국어)](../../../reference/openai-prompt-guide/gpt-6-prompt-guide.md) — 6 Astra·6.1 Sol·6.1 Terra·6 Sol·Luna 제품군, effort 단계·제거 파라미터·272K 요율
-- [GPT-6 Astra 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6-astra) · [GPT-6.1 Sol 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6.1-sol) · [GPT-6.1 Terra 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [GPT-6 Sol 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6-sol) · [GPT-6 Luna 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6-luna)
+- [Using GPT-6.2](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra) ⭐ 최신 · [GPT-6.2 Astra 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6.2-astra) · [GPT-6.2 Sol 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6.2-sol) · [Keep the prefix unchanged](https://developers.openai.com/api/docs/guides/keep-prefix-unchanged)
+- [Using GPT-6 (6·6.1 전용 원문)](https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra) · [GPT-6 Astra 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6-astra) · [GPT-6.1 Sol 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6.1-sol) · [GPT-6.1 Terra 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [GPT-6 Sol 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6-sol) · [GPT-6 Luna 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6-luna)
 - [Using the latest model](https://developers.openai.com/api/docs/guides/latest-model)
 - [Prompt guidance](https://developers.openai.com/api/docs/guides/prompt-guidance)
-- [GPT-5.6 풀 정리 (한국어)](../../../reference/openai-api-guide/openai_api_latest_model_gpt5.6.md) (이전 세대) — 3티어 스펙·가격·신규 파라미터
-- [GPT-5.6 Prompting Guide](https://developers.openai.com/api/docs/guides/prompt-guidance-gpt-5p6) (이전 세대)
+- [GPT-5.6 Prompting Guide](https://developers.openai.com/api/docs/guides/prompt-guidance-gpt-5p6.md) (이전 세대)
 - [Upgrading to GPT-5.6 Sol](https://developers.openai.com/api/docs/guides/upgrading-to-gpt-5p6-sol) — 마이그레이션 공식 절차
 - [Using GPT-5.6](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.6)
 

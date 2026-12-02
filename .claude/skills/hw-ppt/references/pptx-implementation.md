@@ -8,14 +8,14 @@
 2. [python-pptx 직접 사용](#2-python-pptx-직접-사용)
 3. [HTML deck 템플릿](#3-html-deck-템플릿)
 4. [폰트 임베드](#4-폰트-임베드)
-5. [로고 알파 변환](#5-로고-알파-변환)
+5. [로고 알파 변환](#5-로고-알파-변환--시그니처-텍스트-ink-재페인트)
 6. [px → EMU 변환 헬퍼](#6-px--emu-변환-헬퍼)
 
 ---
 
 ## 1. office-docs 스킬 활용 (권장)
 
-`office-docs`는 Anthropic 공식 `pptx` 스킬을 이식한 레포 스킬로, pptxgenjs로 새 덱을 만들고 OOXML 편집·검증(`validate.py`)·렌더링 검수 스크립트를 갖췄다. `hw-ppt`가 디자인 표준(좌표·컬러·아키타입)을 정의하면 `office-docs`가 파일 생성을 담당한다.
+`office-docs`는 Anthropic 공식 `pptx` 스킬을 이식한 레포 스킬로, pptxgenjs로 새 덱을 만들고 OOXML 편집·검증·렌더링 검수 스크립트를 갖췄다. `hw-ppt`가 디자인 표준(좌표·컬러·아키타입)을 정의하면 `office-docs`가 파일 생성을 담당한다.
 
 ### 패턴
 
@@ -27,7 +27,7 @@
 5. 셀프 체크 → 산출
 ```
 
-`office-docs`는 레포에 포함돼 별도 설치가 없다. 의존성(pptxgenjs 등)은 `office-docs/scripts/setup.sh --check`로 확인한다. 폰트 임베드(§4)처럼 python-pptx 코드가 필요한 작업은 [§2 직접 사용](#2-python-pptx-직접-사용)을 따른다.
+`office-docs` 스킬이 있으면 생성과 의존성 확인은 그 스킬의 안내를 따른다. 그 스킬이 없거나 폰트 임베드(§4)처럼 python-pptx 코드가 필요한 작업은 [§2 직접 사용](#2-python-pptx-직접-사용)을 따른다.
 
 ---
 
