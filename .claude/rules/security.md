@@ -5,9 +5,8 @@
 ## 원칙
 
 - **시크릿**: 하드코딩 절대 금지 — 환경변수 사용 + 앱 시작 시 스키마 검증
-- **SQL 인젝션**: 문자열 연결 금지 → 파라미터 바인딩/ORM
-- **XSS**: `dangerouslySetInnerHTML` 사용 시 반드시 DOMPurify 적용
 - **CSRF**: 상태 변경은 POST/PUT/DELETE + CSRF 토큰 또는 SameSite 쿠키
+- **민감 데이터**: 로그·오류 메시지에 노출하지 않기
 
 ## 보안 문제 발견 시 대응
 
