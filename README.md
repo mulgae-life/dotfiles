@@ -167,7 +167,7 @@ Linux와 다르게 설치하는 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)
 | 스킬 | `.claude/skills/` | `~/.agents/skills` 링크 | `~/.gemini/config/skills` 링크 |
 | 모델·effort | 기본값 추종(서브에이전트만 Opus·`high` 강제) | 기본값 추종 | 기본값 추종 |
 | 상태줄 | `statusline-command.sh` | `[tui].status_line` 내장 항목 | `cli/statusline-command.sh` |
-| 검증 버전 | 2.1.334 | 0.172.0 | `agy` 1.5.22 (IDE 층 미검증) |
+| 검증 버전 | 2.1.336 | 0.173.0 | `agy` 1.5.23 (IDE 층 미검증) |
 
 ## 📁 디렉토리 구조
 

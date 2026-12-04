@@ -34,7 +34,7 @@ Claude 5 세대(Fable 5.2 `claude-fable-5-2`, Mythos 5.2 `claude-mythos-5-2`, Fa
 **모델별** (대상 모델 행만 적용)
 - [ ] **thinking 끄기**: Opus 5.5·Fable 5.2·Fable 5.1·Fable 5는 끌 수 없음 → "생각하지 말고 바로 답하라"류 규칙 삭제, 사고량은 effort로. Opus 5·Haiku 5.5는 effort `high` 이하에서만 `disabled`. Sonnet 5는 `disabled` 허용. Sonnet 5.5는 `disabled` 400 → 응답 전 사고만 끄는 `between_tools`(effort `high` 이하, 도구 사이 진행 업데이트는 계속 옴)
 - [ ] **강제 `tool_choice` 금지** (Opus 5.5·Fable 5.2·Fable 5.1·Sonnet 5.5): `any`/`tool`은 400 → `auto` + 지시문 + `strict: true` (`strict`는 호출 자체를 보장하지 않음)
-- [ ] **대화 이력 append-only** (Opus 5.5·Fable 5.2·Fable 5.1·Sonnet 5.5·Haiku 5.5): 턴별 리마인더는 턴 한정 시스템 메시지로, 이력·system·tools 사후 편집 금지 (Fable 5.2는 계정 생성일과 관계없이 400)
+- [ ] **대화 이력 append-only** (Opus 5.5·Fable 5.2·Fable 5.1·Sonnet 5.5·Haiku 5.5): 턴별 리마인더는 턴 한정 시스템 메시지로, 이력·system·tools 사후 편집 금지 (편집으로 무효가 된 사고 블록을 다시 보내면 Fable 5.2는 `prefix_mismatch_behavior`를 생략한 일반 Messages 요청에서 모든 계정이 400)
 - [ ] **코드 소유권·위임·쌓인 경고·문체 규칙** (Fable 5.2): 증상별 처방과 구모델용 지시 재검토 → [Fable 5.1 → 5.2 델타](#fable-51--52-델타-체크리스트)
 - [ ] **산문 밀도·범위·서식** (Fable 5.1): 문장이 길고 단락이 적으면 "mannered prose" 정의문, 요청 밖 수정·과다 테스트 커밋을 막는 지시문, 구모델용 서식 금지 규칙은 언제 서식이 적절한지로 교체
 - [ ] **작업 범위** (Sonnet 5.5): 낮은 effort의 중간 확인, 높은 effort의 요청 밖 추가물·과잉 점검은 공식 스니펫으로 → [Sonnet 차이점](#sonnet-55--sonnet-5-차이점)
@@ -249,7 +249,7 @@ Haiku는 분류·추출·라우팅·서브에이전트처럼 대량이고 지연
 Fable 5 프롬프트는 그대로 동작하지만, 아래 4건은 5.1에서 새로 확인해야 합니다.
 
 - [ ] **강제 `tool_choice` 제거**: `any`/`tool`은 400 → `auto` + 지시문 + `strict: true`. 특정 턴에만 도구 호출이 필요하면 최신 user 턴 뒤 mid-conversation 시스템 메시지로 요구
-- [ ] **대화 이력 append-only**: 사고 블록은 그 대화에서만 유효합니다. 턴별 리마인더 주입·삭제, 이력 요약 덮어쓰기, 세션 중 system·tools 변경은 다음 요청을 400으로 만듭니다. assistant 턴은 반환된 그대로(빈 블록 포함) 다시 보내고, 턴별 리마인더는 턴 한정 시스템 메시지(`clear_at: "next_user_message"`)로 붙이세요
+- [ ] **대화 이력 append-only**: 사고 블록은 그 앞의 system·tools·이전 메시지가 생성 시점과 같아야 유효합니다. 턴별 리마인더 주입·삭제, 이력 요약 덮어쓰기, 세션 중 system·tools 변경 뒤에 그 블록을 다시 보내면 400이 나거나, 오류 없이 낡은 블록이 모델에 들어가 과금됩니다(`prefix_mismatch_behavior`를 생략한 일반 Messages 요청 기준). assistant 턴은 반환된 그대로(빈 블록 포함) 다시 보내고, 턴별 리마인더는 턴 한정 시스템 메시지(`clear_at: "next_user_message"`)로 붙이세요
 - [ ] **effort 재측정**: `high` 시작 + 전 레벨 재스윕 → [Effort 상호작용](#effort-상호작용)
 - [ ] **진행 업데이트 수신 설정**: 5.1은 도구 호출 사이 사용자 대상 텍스트를 덜 씁니다. 짧은 메모는 진행 업데이트 `thinking` 블록으로 오므로 `thinking.display`를 `"updates"`(또는 `"summarized"`)로 두고, "결과는 최종 응답에 모아라" 같은 억제 지시를 먼저 제거하세요
 
@@ -260,7 +260,7 @@ Fable 5 프롬프트는 그대로 동작하지만, 아래 4건은 5.1에서 새�
 공식 전제는 "옮기기는 대부분 그대로 된다"입니다. API 계약 네 가지는 해당하는 통합이면 반드시 확인하고, 행동 처방은 관찰된 증상에만 하나씩 넣어 효과와 토큰 비용을 측정합니다.
 
 **API 계약 (해당하면 필수)**
-- [ ] **대화 이력 append-only가 모든 계정에 적용**: 5.1은 2026-08-31 00:00 UTC 전에 만든 계정에서 오류 없이 지나가지만, 5.2는 계정 생성일과 무관하게 400입니다. 5.1에서 오류가 없었어도 `messages`를 직접 만드는 코드는 시험합니다
+- [ ] **대화 이력 append-only가 모든 계정에 적용**: 편집으로 무효가 된 사고 블록을 다시 보내면, `prefix_mismatch_behavior`를 생략한 일반 Messages 요청에서 5.1은 오류 없이 지나갈 수 있지만 5.2는 모든 계정에서 400입니다(Message Batches 항목은 이 400이 나지 않음). 5.1에서 오류가 없었어도 `messages`를 직접 만드는 코드는 시험합니다
 - [ ] **사고 블록 단방향**: 5.2 블록은 5.2·Mythos 5.2만 읽습니다. 라우터·폴백이 Opus 5.5·Fable 5.1·Opus 4.8·Opus 5로 옮기면 블록이 버려집니다(요청은 성공, 미과금). 만든 계정이나 연결된 계정이 아닌 계정이 보낸 블록도 버려집니다
 - [ ] **`computer_20251124` → `computer_toolset_20260801`** (Bedrock 제외 400)
 - [ ] **advisor 조언자**: 5.2 실행자는 5.2·Mythos 5.2 조언자만 받습니다. 조언은 `advisor_redacted_result`로 암호화되어 옵니다

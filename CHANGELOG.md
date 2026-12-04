@@ -2,6 +2,11 @@
 
 버전마다 무엇이 바뀌었는지 적는다. 결정의 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)에 있고, 공개 레포의 [릴리즈 노트](https://github.com/mulgae-life/dotfiles/releases)는 같은 버전 절의 내용이다.
 
+## v2.83 — Claude 접두사 검사 설명을 현행 공식 문서에 맞추고 검증 버전을 올림
+- `llm-api-guide`·`writing-prompts`·`langchain-guide`의 Claude 접두사 검사 설명 수정. 이력을 고친 뒤 사고 블록을 다시 보내면 Fable 5.1·Opus 5.5·Sonnet 5.5·Haiku 5.5는 계정을 만든 날로 갈리지 않고, 400이 나거나 오류 없이 낡은 블록이 모델에 들어가 과금되므로 두 경우를 모두 처리. Fable 5.2의 "모든 계정에서 400"은 일반 Messages 요청에서 설정을 생략했을 때 기준이고, Amazon Bedrock과 Google Cloud는 그 플랫폼에서 Claude를 처음 쓴 날이 기준
+- `llm-api-guide`에 Anthropic 429 대응 추가. 월 지출 한도에 도달한 429는 재시도해도 실패하므로 `enforced_spend_limit_reached`이면 재시도를 멈춤
+- 검증 버전을 Claude Code 2.1.336, Codex 0.173.0, agy 1.5.23으로 갱신
+
 ## v2.82 — 뺐을 때 결과가 나빠지지 않는 지침 문장을 삭제하고 세 도구의 질문 기준을 같은 문장으로 맞춤
 - 세 도구 지침의 코딩·구조·보안 문장을 계열별 상위 모델(Claude Fable 5.2·Opus 5.5, GPT-6.2 Astra·Sol, Gemini 4 Neon)에서 넣었을 때와 뺐을 때로 비교. 뺐을 때 결과가 나빠지지 않은 문장(SQL 파라미터 바인딩, XSS 방어용 DOMPurify 적용, 독립 작업 병렬화, `async` 블로킹 I/O 금지, 조기 반환과 의미 있는 이름, `index.ts` 내보내기 경계)과 도구 기본 지시문에 같은 뜻이 있는 문장 삭제. `Promise.all`·재시도 구절을 빼고 "외부 요청: 타임아웃을 설정"을 언어 공통 항목으로 이동. 세 도구의 추상화 금지 조건을 세 가지(3줄 이하 유사 코드, 1회용 코드, 구현체 1개)로 맞추고, 민감 데이터를 로그·오류 메시지에 노출하지 말라는 문장을 세 도구 보안 절에 추가
 - 세 도구의 질문 기준을 같은 문장으로 통일. 되돌리기 쉽고 해석 차이가 작으면 가정을 1줄로 밝히고 진행하고, 결과물이 크게 달라지거나 되돌리기 어려우면 해석과 권장안을 나열하고 질문. Claude 지침에 끝내지 못한 일·검증하지 못한 부분·재량으로 정한 동작을 최종 답변에 밝히라는 문장 추가. 계획 저장 규칙을 없애고 `context-management.md` 은퇴(Claude 규칙 7개). 범위 확대 기준의 "파일 3개+" 삭제

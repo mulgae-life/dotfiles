@@ -92,6 +92,8 @@ async def chat(
 | `APIStatusError` | 그 밖의 4xx·5xx 응답 | `status_code`와 함께 로깅 |
 | `APIError` | 그 밖의 API 오류 (OpenAI 스트리밍 중 오류처럼 `status_code`가 없을 수 있음) | 로깅 후 적절히 처리 |
 
+Anthropic의 429(`RateLimitError`)는 원인에 따라 대응이 다릅니다. 요청 한도 초과는 `retry-after` 헤더가 있으면 그 값(초)만큼 기다려 재시도하고, 없으면 SDK의 지수 백오프를 따릅니다. 사용 등급의 월 지출 한도에 도달하면 `retry-after` 헤더가 없고 접근 제한이 풀릴 때까지 재시도해도 실패합니다. Messages API에서는 이 응답의 `error.details.error_code`가 `enforced_spend_limit_reached`이므로, 이 값이면 재시도를 멈추고 알립니다.
+
 `status_code`는 모든 API 오류의 부모인 `APIError`에는 없고 `APIStatusError` 같은 하위 클래스에만 있습니다. `APIError`에서 읽으면 타입 검사가 실패하고, OpenAI SDK가 스트리밍 중 오류로 던지는 `APIError`에서는 `AttributeError`가 납니다.
 
 ### OpenAI 에러 핸들링

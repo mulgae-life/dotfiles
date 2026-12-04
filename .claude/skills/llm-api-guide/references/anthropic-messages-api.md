@@ -213,10 +213,10 @@ response2 = client.messages.create(
 
 ### 대화 이력 클래스
 
-이력은 **append-only**로 다룹니다. 사고 블록 앞의 `system`·`tools`·이전 메시지가 바뀌면 Fable 5.2는 다음 요청을 400으로 거절합니다([Fable 5.2 주의사항](#fable-52-주의사항) 1번). Opus 5.5·Fable 5.1·Sonnet 5.5·Haiku 5.5는 계정을 만든 날에 따라 400이 나거나, 오류 없이 낡은 사고 블록이 모델에 들어가 과금됩니다([Opus 5.5 주의사항](#opus-55-주의사항) 3번, [Fable 5.1 주의사항](#fable-51-주의사항) 3번). 지시나 도구를 바꿔야 하면 이력을 고치지 말고 대화 중 시스템 메시지로 보냅니다.
+이력은 **append-only**로 다룹니다. 사고 블록 앞의 `system`·`tools`·이전 메시지가 바뀐 뒤 그 블록을 다시 보내면 Fable 5.2는 요청을 400으로 거절합니다([Fable 5.2 주의사항](#fable-52-주의사항) 1번). Opus 5.5·Fable 5.1·Sonnet 5.5·Haiku 5.5는 400이 나거나, 오류 없이 낡은 사고 블록이 모델에 들어가 과금됩니다([Opus 5.5 주의사항](#opus-55-주의사항) 3번, [Fable 5.1 주의사항](#fable-51-주의사항) 3번). 지시나 도구를 바꿔야 하면 이력을 고치지 말고 대화 중 시스템 메시지로 보냅니다.
 
-- 2026-08-31 00:00 UTC 이후에 만든 계정은 네 모델 모두 400이고, 그 전에 만든 계정은 오류 없이 지나갑니다. Amazon Bedrock과 Google Cloud(Google managed)는 그 플랫폼에서 Claude를 처음 쓴 날로 판정합니다
-- 어느 쪽인지는 시험으로 확인합니다. 네 모델 중 하나의 사고 블록이 든 대화에서 `system`을 바꾸고, beta `thinking-binding-controls-2026-08-01` 헤더를 붙여 `prefix_mismatch_behavior` 없이 같은 모델에 보냅니다. `bound to a different conversation` 400이면 기준일 이후로 판정된 계정이고, 200 응답의 `input_transformations`에 `thinking_mismatch_allowed` 항목이 있으면 기준일 이전으로 판정된 계정입니다. 200인데 `input_transformations`가 비어 있으면 검사에 걸린 블록이 없어 판정할 수 없으므로, 대화에 그 모델이 만든 사고 블록이 있는지 확인하고 다시 시험합니다
+- 네 모델은 결과가 하나로 정해지지 않으므로 두 경우를 모두 처리합니다. 릴리스 노트는 Fable 5.1이 2026-08-31 이후에 새로 만든 계정에서 400이라고 적습니다. Amazon Bedrock과 Google Cloud(Google managed)에서는 네 모델 모두 각 플랫폼에서 Claude를 2026-08-31 이후에 처음 쓴 계정·프로젝트는 400이고, 그 전에 처음 쓴 계정·프로젝트에서는 두 경우 중 어느 쪽이든 나올 수 있습니다
+- 개별 요청이 어느 쪽으로 처리되는지는 시험으로 확인합니다. 네 모델 중 하나의 사고 블록이 든 대화에서 `system`을 바꾸고, beta `thinking-binding-controls-2026-08-01` 헤더를 붙여 `prefix_mismatch_behavior` 없이 같은 모델에 보냅니다. `bound to a different conversation` 400이면 그 요청은 검사에서 거절된 것이고, 200 응답의 `input_transformations`에 `thinking_mismatch_allowed` 항목이 있으면 오류 없이 지나간 것입니다. 200인데 `input_transformations`가 비어 있으면 검사에 걸린 블록이 없어 판정할 수 없으므로, 대화에 그 모델이 만든 사고 블록이 있는지 확인하고 다시 시험합니다. 시험 결과는 그 요청 하나에만 해당하고 이후 요청의 동작은 보장하지 않습니다
 - 위 결과는 일반 Messages 요청에서 `prefix_mismatch_behavior`를 생략했을 때 기준입니다. Message Batches 항목은 생략하면 400 없이 블록이 빠지거나 일부 모델에서 그대로 통과하고, `"error"`를 명시하면 항목 결과가 `errored`입니다
 - `prefix_mismatch_behavior`는 사고가 켜진 요청에서만 받습니다. 사고를 끈 요청(Sonnet 5.5의 `between_tools`, Haiku 5.5의 `disabled`)에 보내면 400입니다
 - 릴리스로 `system`·`tools`가 바뀌어도 진행 중인 대화에는 마지막으로 성공한 요청의 값을 계속 보내고, 새 값은 새 대화부터 씁니다. 도구를 빼거나 안전 때문에 지시를 바꾸는 릴리스는 진행 중인 대화에도 적용하고, 이때도 이력을 고치지 않고 시스템 메시지를 덧붙입니다. 도구를 뺄 때는 그 메시지에 `tool_removal` 블록을 넣습니다. beta 헤더는 Amazon Bedrock과 Google Cloud(Google managed)에서는 `mid-conversation-tool-changes-2026-07-01`, 두 헤더를 모두 받는 플랫폼에서는 `inline-tools-2026-09-15`를 보냅니다
@@ -550,7 +550,7 @@ Opus 5는 effort `high` 이하에서 `thinking: {"type": "disabled"}`를 받았�
 ### 3. 사고 블록의 모델·대화 결합
 
 - **읽을 수 있는 블록**: Opus 5.5는 Opus 5와 그 이전 Opus·Sonnet·Haiku의 블록, 그리고 Claude API·Google Cloud(Google managed)에서는 Sonnet 5.5·Haiku 5.5의 블록을 읽지만 Fable·Mythos 블록은 못 읽습니다. Opus 5.5 블록을 읽는 것은 Claude API의 Fable 5.1·Mythos 5.1, Claude API·Google Cloud(Google managed)의 Fable 5.2·Mythos 5.2입니다. 못 읽는 블록은 API가 드롭하고 과금하지 않으며, beta `thinking-binding-controls-2026-08-01`을 보내면 드롭 내역이 `input_transformations`로 보고됩니다.
-- **이력 편집 금지**: 사고 블록 앞의 `system`·`tools`·이전 메시지가 바뀐 뒤 그 블록을 다시 보내면 2026-08-31 00:00 UTC 이후에 만든 계정은 400이고, 그 전에 만든 계정은 오류 없이 지나갑니다(Fable 5.1·Sonnet 5.5·Haiku 5.5도 같음. 플랫폼별 판정과 확인 방법은 [대화 이력 클래스](#대화-이력-클래스)). 오류가 없으면 그 블록이 모델에 들어가 과금됩니다. 결과를 하나로 고정하려면 같은 beta 헤더와 `thinking.block_binding.prefix_mismatch_behavior`를 매 요청에 명시합니다(`"error"`는 항상 400, `"drop_block"`은 드롭). 명시하지 않으면 400 오류를 처리하고, 헤더만 보낸 채(헤더는 모델이 받는 내용을 바꾸지 않음) 응답 `input_transformations`의 `thinking_mismatch_allowed` 항목으로 모델에 들어간 낡은 블록을 모니터링합니다.
+- **이력 편집 금지**: 사고 블록 앞의 `system`·`tools`·이전 메시지가 바뀐 뒤 그 블록을 다시 보내면 400이 나거나 오류 없이 지나갑니다(Fable 5.1·Sonnet 5.5·Haiku 5.5도 같음. 계정·플랫폼별 조건과 확인 방법은 [대화 이력 클래스](#대화-이력-클래스)). 오류가 없으면 그 블록이 모델에 들어가 과금됩니다. 결과를 하나로 고정하려면 같은 beta 헤더와 `thinking.block_binding.prefix_mismatch_behavior`를 매 요청에 명시합니다(`"error"`는 항상 400, `"drop_block"`은 드롭). 명시하지 않으면 400 오류를 처리하고, 헤더만 보낸 채(헤더는 모델이 받는 내용을 바꾸지 않음) 응답 `input_transformations`의 `thinking_mismatch_allowed` 항목으로 모델에 들어간 낡은 블록을 모니터링합니다.
 - 실무 요건은 [대화 이력 관리](#대화-이력-관리)의 append-only 원칙이고, 지시·도구 변경은 대화 중 시스템 메시지로 합니다.
 
 ### 4. `computer_20251124` 미지원 (Claude API·Google Cloud)
@@ -581,7 +581,7 @@ Claude API와 Google Cloud에서는 `computer_toolset_20260801` 툴셋만 받고
 
 ### 1. 이력 편집 400이 모든 계정에 적용
 
-사고 블록 앞의 `system`·`tools`·이전 메시지를 바꾼 뒤 블록을 다시 보내면, 5.1은 2026-08-31 00:00 UTC 전에 만든 계정에서 오류 없이 지나가지만 5.2는 계정 생성일과 관계없이 400 `The block is bound to a different conversation`입니다. 5.1에서 오류가 없었던 코드도 [대화 이력 관리](#대화-이력-관리)의 append-only 원칙으로 시험합니다. 고치는 동안의 임시방편은 beta `thinking-binding-controls-2026-08-01` + `thinking.block_binding.prefix_mismatch_behavior: "drop_block"`이고, 버려진 사고를 다시 하느라 출력 토큰이 늘어납니다.
+사고 블록 앞의 `system`·`tools`·이전 메시지를 바꾼 뒤 블록을 다시 보내면, 5.1은 오류 없이 지나갈 수 있지만 5.2는 모든 계정에서 400 `The block is bound to a different conversation`입니다. 일반 Messages 요청에서 `prefix_mismatch_behavior`를 생략했을 때 기준이고, Message Batches 항목은 이 400이 나지 않습니다([대화 이력 클래스](#대화-이력-클래스)). 5.1에서 오류가 없었던 코드도 [대화 이력 관리](#대화-이력-관리)의 append-only 원칙으로 시험합니다. 고치는 동안의 임시방편은 beta `thinking-binding-controls-2026-08-01` + `thinking.block_binding.prefix_mismatch_behavior: "drop_block"`이고, 버려진 사고를 다시 하느라 출력 토큰이 늘어납니다.
 
 ### 2. 사고 블록은 5.2끼리만
 
@@ -635,7 +635,7 @@ response = client.messages.create(
 ### 3. 사고 블록 바인딩 (Fable 5 → 5.1 파괴적 변경)
 
 - **하위 호환 없음**: 사고 블록은 그것을 생성한 모델 또는 그 이후 모델만 읽습니다. 5.1은 Opus 5·Fable 5·Mythos 5와 그 이전 모델의 블록을 읽지만, 구모델에 5.1 블록을 넘기는 역방향은 안 됩니다. 못 읽는 블록은 API가 조용히 드롭하고 과금하지 않습니다.
-- **이력 편집 금지**: 사고 블록 앞의 `system`·`tools`·이전 메시지를 바꾸면 2026-08-31 00:00 UTC 이후에 만든 계정은 다음 요청이 400 `The block is bound to a different conversation`이고, 그 전에 만든 계정은 400 없이 블록이 모델에 들어가 과금됩니다(플랫폼별 판정과 확인 방법은 [대화 이력 클래스](#대화-이력-클래스)). 결과를 하나로 고정하려면 이력을 append-only로 유지하거나, beta `thinking-binding-controls-2026-08-01`과 `thinking.block_binding.prefix_mismatch_behavior`를 매 요청에 명시합니다. 어느 쪽도 적용하지 않으면 두 경우를 모두 처리합니다.
+- **이력 편집 금지**: 사고 블록 앞의 `system`·`tools`·이전 메시지를 바꾼 뒤 그 블록을 다시 보내면 400 `The block is bound to a different conversation`이거나, 400 없이 블록이 모델에 들어가 과금됩니다(계정·플랫폼별 조건과 확인 방법은 [대화 이력 클래스](#대화-이력-클래스)). 결과를 하나로 고정하려면 이력을 append-only로 유지하거나, beta `thinking-binding-controls-2026-08-01`과 `thinking.block_binding.prefix_mismatch_behavior`를 매 요청에 명시합니다. 어느 쪽도 적용하지 않으면 두 경우를 모두 처리합니다.
 - 허용되는 조작은 선두 사고 블록 연속 제거, 서버측 compaction·context editing, `cache_control` 이동, effort 변경입니다.
 - 실무 요건은 [대화 이력 관리](#대화-이력-관리)의 append-only 원칙입니다. 사고 블록은 받은 그대로(빈 블록 포함) 되돌려 보내세요.
 
@@ -759,7 +759,7 @@ answer = next(b.text for b in response.content if b.type == "text")  # 첫 블�
 
 ### 5. 이력 편집 시 사고 블록 무효
 
-사고 블록 앞의 `system`·`tools`·이전 메시지를 바꾼 뒤 그 블록을 다시 보내면 2026-08-31 00:00 UTC 이후에 만든 계정은 400이고, 그 전에 만든 계정은 오류 없이 그 블록이 모델에 들어가 과금됩니다. `thinking.block_binding.prefix_mismatch_behavior`를 명시한 요청은 어느 계정에서든 그 설정대로 검사합니다. 사고를 끈 요청(`disabled`)에 이 필드를 보내면 400입니다. [대화 이력 관리](#대화-이력-관리)의 append-only 원칙을 지키고 지시 변경은 대화 중 시스템 메시지(베타 헤더 불필요)로 합니다.
+사고 블록 앞의 `system`·`tools`·이전 메시지를 바꾼 뒤 그 블록을 다시 보내면 400이 나거나, 오류 없이 그 블록이 모델에 들어가 과금됩니다(계정·플랫폼별 조건과 확인 방법은 [대화 이력 클래스](#대화-이력-클래스)). `thinking.block_binding.prefix_mismatch_behavior`를 명시한 요청은 어느 계정에서든 그 설정대로 검사합니다. 사고를 끈 요청(`disabled`)에 이 필드를 보내면 400입니다. [대화 이력 관리](#대화-이력-관리)의 append-only 원칙을 지키고 지시 변경은 대화 중 시스템 메시지(베타 헤더 불필요)로 합니다.
 
 ### 요청은 성공하지만 결과가 바뀌는 것
 
