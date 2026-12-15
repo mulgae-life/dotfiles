@@ -44,9 +44,9 @@ langchain-community    # 서드파티 통합 (범용)
 from langchain.chat_models import init_chat_model
 
 # 단축 문법 (provider:model)
-# GPT-6.2는 temperature·top_p를 받지 않음 (effort `none`이 없어 이 값을 보낼 수 있는 경우가 없음)
+# GPT-6.2·6.3은 temperature·top_p를 받지 않음 (effort `none`이 없어 이 값을 보낼 수 있는 경우가 없음)
 # 도구 호출은 Responses API에서만 됨 → use_responses_api=True
-# 새 연동은 gpt-6.2-sol(effort medium)에서 시작하고, 어려운 엔지니어링·분석에는 gpt-6.2-astra를 씀
+# 새 연동은 gpt-6.2-sol(effort medium)에서 시작하고, 어려운 엔지니어링·분석에는 gpt-6.3-astra를 씀
 model = init_chat_model("openai:gpt-6.2-sol", use_responses_api=True)
 model = init_chat_model("anthropic:claude-opus-5-5")  # Claude 5 세대는 temperature·top_p 미지원(400)
 
@@ -466,9 +466,9 @@ agent = create_agent(
 )
 ```
 
-### GPT-6.2에서 이력을 고치는 미들웨어
+### GPT-6.2 이후 모델에서 이력을 고치는 미들웨어
 
-`ChatOpenAI`는 Responses API에서 이전 AI 메시지의 추론 블록을 다음 요청에 다시 보냅니다(`store=False`면 `encrypted_content`가 있는 블록만). GPT-6.2는 추론 항목 앞의 이력에 내용을 끼워 넣거나 고치면 그 추론 항목을 입력에서 뺍니다. 추론을 이어 가야 하는 다중 턴·도구 작업에서는 아래를 구분합니다.
+`ChatOpenAI`는 Responses API에서 이전 AI 메시지의 추론 블록을 다음 요청에 다시 보냅니다(`store=False`면 `encrypted_content`가 있는 블록만). GPT-6.2 이후 모델(6.2 Astra·Sol, 6.3 Astra)은 추론 항목 앞의 이력에 내용을 끼워 넣거나 고치거나 메시지를 지우면 그 추론 항목을 입력에서 뺍니다. 추론을 이어 가야 하는 다중 턴·도구 작업에서는 아래를 구분합니다.
 
 아래 표는 고친 이력을 다음 요청에 직접 다시 보낼 때 적용합니다. `use_previous_response_id=True`로 이전 응답 ID가 잡히면 그 응답 뒤의 메시지만 보내므로, 앞쪽에 넣은 요약도 서버에 전달되지 않습니다.
 
@@ -476,7 +476,7 @@ agent = create_agent(
 |------|-----------|
 | `SummarizationMiddleware` (요약 메시지를 남긴 메시지 앞에 넣음) | 남긴 메시지의 추론 항목이 빠짐 |
 | `trim_messages(allow_partial=True)`, 지난 도구 결과를 줄여 다시 보내기 | 고친 자리 뒤의 추론 항목이 빠짐 |
-| `trim_messages()` 기본 동작, `RemoveMessage` (메시지를 통째로 뺌) | 이것만으로는 빠지지 않음 |
+| `trim_messages()` 기본 동작, `RemoveMessage` (메시지를 통째로 뺌) | 뺀 메시지 뒤의 추론 항목이 빠짐. 공식 문서가 사용자·assistant 메시지 삭제를 접두사 변경으로 명시 |
 | 대화 도중 다른 계열이나 같은 계열의 낮은 모델로 전환 (동적 모델 선택, `ModelFallbackMiddleware`) | 앞선 추론 항목이 빠짐. 같은 계열의 높은 모델로 올리면 다른 제외 조건을 통과한 호환 추론 항목은 유지 |
 
 긴 대화를 줄이면서 추론을 이어 가려면 OpenAI 서버 압축을 씁니다(`langchain-openai` 1.1.10+).

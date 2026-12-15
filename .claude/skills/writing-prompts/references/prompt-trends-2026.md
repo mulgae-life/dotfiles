@@ -64,9 +64,9 @@ Frontier 모델에서 few-shot 예시는 **포맷 정렬**에만 유효합니다
 ### 3. reasoning_effort 파라미터
 
 모델 내장 추론 깊이를 API 파라미터로 직접 제어합니다:
-- GPT-5.6: `none` / `low` / `medium` / `high` / `xhigh` / `max`
 - GPT-6: Astra·6.1 Sol은 `low` / `medium` / `high` / `xhigh` / `max` (`none` 미지원), 6.1 Terra·6 Sol·Luna는 `none`~`max`. 기본은 모두 `medium`
 - GPT-6.2: Astra·Sol 모두 `none` 미지원, `low`~`max`. 공식 문서에 기본값이 없고 새 통합은 `medium`에서 시작하라고 권한다
+- GPT-6.3: Astra만 있고 `none` 미지원, `low`~`max`. 고정 수준 대신 마감 시각을 주는 지속 추론(Responses 베타)을 따로 둔다
 - Claude 5 세대: `output_config.effort` (`low`~`max`)가 주 제어축. Opus 5.5·Fable 5·5.1·5.2는 thinking을 끌 수 없고, Opus 5만 effort `high` 이하에서 끌 수 있음
 - → [reasoning-params.md](reasoning-params.md) 참조
 
@@ -176,9 +176,9 @@ npx promptfoo@latest eval  # https://github.com/promptfoo/promptfoo
 |------|------|------|
 | "Think step by step" | **비권장** | GPT 추론 모델의 추가 추론 유도 문구는 불필요하다는 OpenAI 권고 |
 | `reasoning_effort` 파라미터 | **권장** | none/low/medium/high/xhigh로 추론 깊이 제어 |
-| `reasoning_effort` (GPT-6·6.2) | **권장** | 6.2 Astra·6.2 Sol·6 Astra·6.1 Sol은 `none` 미지원·`low`~`max` 5단계, 6.1 Terra·6 Sol·Luna는 `none`~`max` 6단계 |
+| `reasoning_effort` (GPT-6·6.2·6.3) | **권장** | 6.3 Astra·6.2 Astra·6.2 Sol·6 Astra·6.1 Sol은 `none` 미지원·`low`~`max` 5단계, 6.1 Terra·6 Sol·Luna는 `none`~`max` 6단계 |
 | 대화형 톤 | **권장** | 자연스러운 대화체가 최적 |
-| 모델 스냅샷 고정 | **필수** | 프로덕션에서 라우터 동작이 버전 간 변동. GPT-6.2 Astra·Sol은 공개된 날짜 스냅샷 ID가 없어 배포 전 기준 과제로 결과를 비교 |
+| 모델 스냅샷 고정 | **필수** | 프로덕션에서 라우터 동작이 버전 간 변동. GPT-6.3 Astra와 6.2 Astra·Sol은 공개된 날짜 스냅샷 ID가 없어 배포 전 기준 과제로 결과를 비교 |
 | Few-shot | **선택적** | 포맷 정렬 용도로만 유효 |
 
 ### Claude 5 세대 (Anthropic)

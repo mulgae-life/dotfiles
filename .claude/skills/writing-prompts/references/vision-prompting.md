@@ -379,9 +379,9 @@ prompt: |
 
 ## 7. 모델별 팁
 
-### OpenAI (GPT-5.6·6)
+### OpenAI (GPT-6 계열)
 
-- **고해상도 모드**: 세밀한 분석이 필요할 때 (`image_detail`: `low`/`high`/`original`. 5.5부터 기본값이 `original`이라 토큰이 많으니 필요 시 `high` 명시)
+- **고해상도 모드**: 세밀한 분석이 필요할 때 (`detail`: `low`/`high`/`original`/`auto`. 생략하면 `auto`이고, 공식 크기 조정 표의 GPT-5.5·5.6·6 Astra는 `auto`가 `original`과 같은 방식이라 토큰이 많으니 필요 시 `high` 명시)
   ```python
   message = {
       "role": "user",
@@ -391,13 +391,13 @@ prompt: |
               "type": "image_url",
               "image_url": {
                   "url": image_url,
-                  "detail": "high"  # low, auto, high, original(5.5+ 기본)
+                  "detail": "high"  # low, high, original, auto(생략 시 기본)
               }
           }
       ]
   }
   ```
-- **여러 이미지**: 최대 10개 이미지 동시 처리
+- **여러 이미지**: 요청 하나에 최대 1,500개, 전체 512MB까지. 이미지 토큰이 모델의 입력 한도 안에 들어야 함
 - **이미지 크롭**: 관심 영역 지정 가능
 
 ### Anthropic (Claude)

@@ -31,9 +31,9 @@ Anthropic
 | **엔드포인트** | `/v1/responses` | `/v1/messages` |
 | **Instructions** | `input` 첫 `developer` 메시지(유지할 규칙) 또는 `instructions` 파라미터(GPT-6.2부터 한 턴짜리 지시용, 캐시 대상 아님) | `system` 파라미터 |
 | **입력** | `input` (문자열 또는 메시지 배열) | `messages` 배열 |
-| **Reasoning** | `reasoning: {effort}` (GPT-6 기본 `medium`. GPT-6.2 Astra·6.2 Sol·6 Astra·6.1 Sol은 `none`·`minimal` 미지원이고 도구 호출은 Responses 전용 → 5.6에서 none 쓰던 곳은 `low`부터, 6.1 Terra는 `none`~`max` 지원이지만 도구 호출은 Responses 전용, 6 Sol·Luna는 `none`~`max` 지원이고 Chat Completions 함수 호출은 `none`에서만; 5.6 신규 `reasoning.mode: "pro"`·`reasoning.context`는 6에서도 유효) | adaptive thinking + `output_config.effort` (4.6+ / Fable 5·5.1·5.2·Opus 5.5는 항상 켜짐, Opus 5.5·Haiku 5.5 기본 effort `medium`이고 Fable 5.2는 `high`, `budget_tokens`는 Haiku 4.5 등 구모델 전용) |
+| **Reasoning** | `reasoning: {effort}` (GPT-6 기본 `medium`. GPT-6.3 Astra·6.2 Astra·6.2 Sol·6 Astra·6.1 Sol은 `none`·`minimal` 미지원이고 도구 호출은 Responses 전용 → 5.6에서 none 쓰던 곳은 `low`부터, 6.1 Terra는 `none`~`max` 지원이지만 도구 호출은 Responses 전용, 6 Sol·Luna는 `none`~`max` 지원이고 Chat Completions 함수 호출은 `none`에서만; 5.6 신규 `reasoning.mode: "pro"`·`reasoning.context`는 6에서도 유효. 6.3 Astra는 `pro`와 Ultrafast를 받지 않고 지속 추론 베타를 따로 둠) | adaptive thinking + `output_config.effort` (4.6+ / Fable 5·5.1·5.2·Opus 5.5는 항상 켜짐, Opus 5.5·Haiku 5.5 기본 effort `medium`이고 Fable 5.2는 `high`, `budget_tokens`는 Haiku 4.5 등 구모델 전용) |
 | **스트리밍** | `stream: true` | `stream: True` |
-| **대화 유지** | `previous_response_id` (HTTP에서 응답을 저장하지 않는 `store: false`·ZDR 구성은 이전 `output` 항목을 순서대로 다시 보냄. GPT-6.2는 대화 중간에 앞선 입력이나 `safety_identifier`를 바꾸면 추론 항목이 입력에서 빠짐) | 직접 메시지 이력 관리 (선택: 메시지 스레드 beta `message-threads-2026-08-12`는 서버가 이력을 잠시 보관해 새 메시지만 보내게 하지만, 5분 동안 요청이 없으면 만료되므로 원본 이력은 클라이언트가 계속 유지) |
+| **대화 유지** | `previous_response_id` (HTTP에서 응답을 저장하지 않는 `store: false`·ZDR 구성은 이전 `output` 항목을 순서대로 다시 보냄. GPT-6.2 이후 모델은 대화 중간에 앞선 입력을 고치거나 메시지를 지우거나 `safety_identifier`를 바꾸면 추론 항목이 입력에서 빠짐) | 직접 메시지 이력 관리 (선택: 메시지 스레드 beta `message-threads-2026-08-12`는 서버가 이력을 잠시 보관해 새 메시지만 보내게 하지만, 5분 동안 요청이 없으면 만료되므로 원본 이력은 클라이언트가 계속 유지) |
 
 ---
 
@@ -86,7 +86,8 @@ Anthropic
 - [Responses API Reference](https://platform.openai.com/docs/api-reference/responses)
 - [Reasoning Models Guide](https://platform.openai.com/docs/guides/reasoning)
 - [Function Calling Guide](https://platform.openai.com/docs/guides/function-calling)
-- [Using GPT-6.2](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra) ⭐ 최신 · [GPT-6.2 Astra 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6.2-astra) · [GPT-6.2 Sol 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6.2-sol) · [Keep the prefix unchanged](https://developers.openai.com/api/docs/guides/keep-prefix-unchanged)
+- [Using GPT-6.3](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra) ⭐ 최신 · [GPT-6.3 Astra 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6.3-astra) · [Persistent reasoning](https://developers.openai.com/api/docs/guides/persistent-reasoning) · [Audio understanding](https://developers.openai.com/api/docs/guides/audio-understanding) · [Video understanding](https://developers.openai.com/api/docs/guides/tools-video-understanding)
+- [Using GPT-6.2](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra) · [GPT-6.2 Astra 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6.2-astra) · [GPT-6.2 Sol 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6.2-sol) · [Keep the prefix unchanged](https://developers.openai.com/api/docs/guides/keep-prefix-unchanged)
 - [Using GPT-6 (6·6.1 전용 원문)](https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra) · [GPT-6 Astra 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6-astra) · [GPT-6.1 Sol 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6.1-sol) · [GPT-6.1 Terra 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [GPT-6 Sol 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6-sol) · [GPT-6 Luna 모델 페이지](https://developers.openai.com/api/docs/models/gpt-6-luna)
 - [Using the latest model](https://developers.openai.com/api/docs/guides/latest-model)
 - [Prompt guidance](https://developers.openai.com/api/docs/guides/prompt-guidance)

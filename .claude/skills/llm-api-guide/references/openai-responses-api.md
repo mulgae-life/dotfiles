@@ -15,6 +15,7 @@
 - [GPT-5.6 특화 기능](#gpt-56-특화-기능)
 - [GPT-6 특화·변경 사항 (Astra·Sol·Terra·Luna)](#gpt-6-특화변경-사항-astrasolterraluna)
 - [GPT-6.2 특화·변경 사항 (Astra·Sol)](#gpt-62-특화변경-사항-astrasol)
+- [GPT-6.3 특화·변경 사항 (Astra)](#gpt-63-특화변경-사항-astra)
 - [마이그레이션 가이드](#마이그레이션-가이드)
 - [참고 자료](#참고-자료)
 
@@ -43,7 +44,7 @@ from openai import OpenAI
 client = OpenAI()
 
 response = client.responses.create(
-    model="gpt-6.2-sol",  # 대부분의 API 작업은 Sol·medium에서 시작, 어려운 엔지니어링·분석은 gpt-6.2-astra
+    model="gpt-6.2-sol",  # 대부분의 API 작업은 Sol·medium에서 시작, 어려운 엔지니어링·분석은 gpt-6.3-astra
     reasoning={"effort": "medium"},
     input="Hello, world!"
 )
@@ -55,7 +56,7 @@ print(response.output_text)
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     instructions="You are a helpful assistant that speaks Korean formally.",
     input="What is the capital of Korea?"
 )
@@ -79,7 +80,7 @@ developer 메시지 · instructions > user
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {
             "role": "developer",
@@ -119,7 +120,7 @@ response = client.responses.create(
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     reasoning={"effort": "high"},
     input="복잡한 수학 문제를 풀어주세요..."
 )
@@ -127,20 +128,20 @@ response = client.responses.create(
 
 | effort | 설명 | 사용 사례 |
 |--------|------|-----------|
-| `none` | 추론 없음. 5.6·GPT-6.1 Terra·GPT-6 Sol·Luna 지원. GPT-6.2 Astra·6.2 Sol·GPT-6 Astra(HTTP 400)·GPT-6.1 Sol은 미지원 | 단순 질문, 빠른 응답 |
+| `none` | 추론 없음. 5.6·GPT-6.1 Terra·GPT-6 Sol·Luna 지원. GPT-6.3 Astra·6.2 Astra·6.2 Sol·GPT-6 Astra(HTTP 400)·GPT-6.1 Sol은 미지원 | 단순 질문, 빠른 응답 |
 | `low` | 최소 추론 | 간단한 작업 |
-| `medium` | 균형 (5.6·GPT-6 기본값. GPT-6.2는 문서에 기본값이 없고 새 통합의 시작점으로 권함) | 일반적인 작업 |
+| `medium` | 균형 (5.6·GPT-6 기본값. GPT-6.2·6.3은 문서에 기본값이 없어 값을 명시. 새 통합의 시작점은 6.2 Sol의 `medium`) | 일반적인 작업 |
 | `high` | 깊은 추론 | 복잡한 문제 |
 | `xhigh` | 매우 깊은 추론 (`max` 아래 단계) | 매우 어려운 문제 |
-| `max` | 5.6 신설, GPT-6 전 모델에서도 최상위 API 값 (Codex의 `ultra`는 API 값 아님). 전역 기본값 금지 | quality-first 초고난도 |
+| `max` | 5.6 신설, GPT-6·6.2·6.3 전 모델에서도 최상위 API 값 (Codex의 `ultra`는 API 값 아님). 전역 기본값 금지 | quality-first 초고난도 |
 
-> 5.6 → GPT-6 Astra·6.1 Sol: `none`/`minimal`은 `low`로. GPT-6.1 Terra·6 Sol·Luna는 `none`을 유지할 수 있고, `minimal`은 `low`부터 비교. GPT-6.2 Astra·6.2 Sol도 `none`/`minimal`은 `low`로 옮기고, 값을 생략하지 말고 명시
+> 5.6 → GPT-6 Astra·6.1 Sol: `none`/`minimal`은 `low`로. GPT-6.1 Terra·6 Sol·Luna는 `none`을 유지할 수 있고, `minimal`은 `low`부터 비교. GPT-6.2 Astra·6.2 Sol·6.3 Astra도 `none`/`minimal`은 `low`로 옮기고, 값을 생략하지 말고 명시. 6.3 Astra의 지속 추론 요청에서만 effort를 뺌([GPT-6.3 절](#gpt-63-특화변경-사항-astra))
 
 ### Reasoning Summary
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     reasoning={
         "effort": "high",
         "summary": "auto"  # 또는 "detailed", "concise"
@@ -160,7 +161,7 @@ for item in response.output:
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     text={"verbosity": "low"},  # low, medium, high
     input="..."
 )
@@ -183,7 +184,7 @@ GPT-6.2로 옮길 때 기본 분량은 프롬프트의 "be concise" 계열 문�
 ```python
 # 첫 요청 - 대화 내내 유지할 규칙은 첫 developer 메시지에
 response1 = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {"role": "developer", "content": "격식체 사용"},
         {"role": "user", "content": "안녕하세요"},
@@ -192,7 +193,7 @@ response1 = client.responses.create(
 
 # 후속 요청 - 이전 응답 ID로 대화 연결 (developer 메시지는 이력에 남고, 제외 조건에 걸리지 않은 추론 항목은 재사용)
 response2 = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     previous_response_id=response1.id,
     input="이전 내용을 요약해주세요"
 )
@@ -206,7 +207,7 @@ response2 = client.responses.create(
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {"role": "developer", "content": "격식체 사용"},
         {"role": "user", "content": "안녕하세요"},
@@ -249,7 +250,7 @@ tools = [
 ]
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="서울 날씨 알려줘",
     tools=tools
 )
@@ -269,7 +270,7 @@ for item in response.output:
 
 if tool_outputs:
     response2 = client.responses.create(
-        model="gpt-6.2-astra",
+        model="gpt-6.3-astra",
         previous_response_id=response.id,   # reasoning item 포함 이전 맥락은 서버가 보존
         input=tool_outputs,
         tools=tools
@@ -290,7 +291,7 @@ tools = [
 ]
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="Calculate the area of a circle with radius 5",
     tools=tools
 )
@@ -302,7 +303,7 @@ response = client.responses.create(
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="...",
     tools=[...],  # 모든 도구 정의
     tool_choice={
@@ -323,7 +324,7 @@ response = client.responses.create(
 
 ```python
 stream = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="Hello",
     stream=True
 )
@@ -344,7 +345,7 @@ client = AsyncOpenAI()
 
 async def stream_response():
     stream = await client.responses.create(
-        model="gpt-6.2-astra",
+        model="gpt-6.3-astra",
         input="Hello",
         stream=True
     )
@@ -362,7 +363,7 @@ async def stream_response():
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="...",
     max_output_tokens=1000
 )
@@ -389,7 +390,7 @@ if response.status == "incomplete":
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     reasoning={"effort": "high"},
     input="..."
 )
@@ -407,7 +408,7 @@ print(f"Total: {usage.total_tokens}")
 
 ## 내장 도구·에이전트 기능
 
-> GPT-6.2 Astra·6.2 Sol·6 Astra·6.1 Sol·6.1 Terra·6 Sol·Luna 공통 지원 도구(Responses): web_search, file_search, image_generation, code_interpreter, hosted_shell, apply_patch, skills, computer_use, mcp, tool_search
+> GPT-6.3 Astra·6.2 Astra·6.2 Sol·6 Astra·6.1 Sol·6.1 Terra·6 Sol·Luna 공통 지원 도구(Responses): web_search, file_search, image_generation, code_interpreter, hosted_shell, apply_patch, skills, computer_use, mcp, tool_search. 6.3 Astra는 여기에 video_read가 더해짐
 
 ### Apply Patch Tool
 
@@ -415,7 +416,7 @@ print(f"Total: {usage.total_tokens}")
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="Add error handling to this function...",
     tools=[{"type": "apply_patch"}]
 )
@@ -427,7 +428,7 @@ response = client.responses.create(
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="List files in the current directory",
     tools=[{"type": "shell"}]
 )
@@ -439,7 +440,7 @@ response = client.responses.create(
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {"role": "developer", "content": "Before calling any tool, explain why you are calling it."},
         {"role": "user", "content": "..."},
@@ -474,7 +475,7 @@ crm_namespace = {
 }
 
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input="List open orders for customer CUST-12345.",
     tools=[crm_namespace, {"type": "tool_search"}],
     parallel_tool_calls=False,
@@ -525,7 +526,7 @@ response = client.responses.create(
 
 > 공식 선택 기준: "Use pro mode when a marginal quality improvement materially affects the outcome."
 
-GPT-6 계열(6.2 Astra·6.2 Sol 포함)도 Responses API에서 `standard`(기본)와 `pro`를 받습니다. 모드와 effort는 독립이라("Reasoning mode and reasoning effort are independent") 같은 effort에서 두 모드를 견줍니다. Codex 선택기의 `ultra`와는 다른 값입니다.
+GPT-6 계열(6.2 Astra·6.2 Sol 포함)도 Responses API에서 `standard`(기본)와 `pro`를 받습니다. 모드와 effort는 독립이라("Reasoning mode and reasoning effort are independent") 같은 effort에서 두 모드를 견줍니다. Codex 선택기의 `ultra`와는 다른 값입니다. GPT-6.3 Astra는 `pro`를 받지 않으므로("GPT-6.3 Astra doesn’t support `pro` mode.") `mode`를 뺍니다.
 
 ### Reasoning Context (턴 간 추론 보존)
 
@@ -538,10 +539,11 @@ response = client.responses.create(
 ```
 
 - `all_turns`: 이전 턴들의 호환 reasoning 항목을 다음 컨텍스트에 포함 — 목표·가정이 안정적인 장기 워크플로우에서 연속성·캐시 효율 개선. 오래된 추론은 토큰·지연·앵커링을 늘리므로 항상 켜지 않기
+- 추론 가이드가 `all_turns` 지원을 적은 모델은 GPT-5.6 계열과 6.1 Sol("GPT-6.1 Sol also supports `all_turns`"). 그 밖의 모델은 값을 생략하거나 `auto`로 두고 응답에 찍힌 `reasoning.context`를 확인
 
 ### Programmatic Tool Calling
 
-호스티드 JS 런타임이 한 턴 안에서 도구 호출을 오케스트레이션. 도구에 `allowed_callers`로 opt-in, 클라이언트는 `program`/`program_output` 아이템 처리 필요.
+호스티드 JS 런타임이 한 턴 안에서 도구 호출을 오케스트레이션. 요청 `tools`에 `{"type": "programmatic_tool_calling"}` 호스팅 도구를 넣고, 프로그램이 부를 도구마다 `allowed_callers`로 opt-in. 클라이언트는 `program`/`program_output` 아이템 처리 필요.
 
 ### 명시적 프롬프트 캐싱
 
@@ -551,10 +553,23 @@ response = client.responses.create(
 response = client.responses.create(
     model="gpt-5.6-sol",
     prompt_cache_options={"mode": "explicit", "ttl": "..."},
-    input="..."
+    input=[
+        {
+            "role": "developer",
+            "content": [
+                {
+                    "type": "input_text",
+                    "text": "...",  # 재사용할 접두 부분
+                    "prompt_cache_breakpoint": {"mode": "explicit"},
+                }
+            ],
+        },
+        {"role": "user", "content": "..."},  # 마지막 경계 뒤는 캐시 쓰기 없음
+    ],
 )
 ```
 
+- `explicit` 모드는 재사용할 입력 블록에 `prompt_cache_breakpoint`를 붙여야 캐시가 동작합니다. 경계가 하나도 없으면 캐시 읽기도 쓰기도 없습니다("When no explicit breakpoints are placed, the request does not use prompt caching or create cache writes."). 최상위 `instructions`에는 경계를 둘 수 없습니다
 - Responses API의 GPT-5.6 이후 모델은 `prompt_cache_options.ttl`로 기본 `"30m"` 또는 `"12h"`를 선택하며, **캐시 쓰기 총단가는 각각 비캐시 입력 단가의 1.25배·2.5배**입니다. 이는 최소 캐시 보존 기간이며 캐시 읽기 단가는 두 값이 같습니다. → `cached_tokens`/`cache_write_tokens` 추적으로 실익 확인
 
 ### safety_identifier
@@ -639,12 +654,12 @@ response = client.responses.create(
 | 지식 컷오프 | 2026-05-18 | 2026-06-01 |
 | 입력 | 텍스트, 이미지 (오디오·비디오 미지원) | 같음 |
 | 가격 (1M당, 입력 · 캐시 입력 · 30분 캐시 쓰기 · 12시간 캐시 쓰기 · 출력) | $8 · $0.40 · $10 · $20 · $40 | $2 · $0.10 · $2.50 · $5 · $10 |
-| `reasoning.effort` | `low`·`medium`·`high`·`xhigh`·`max`. `none`은 거절("The API rejects requests that set reasoning effort to `none`."). Responses 요청 명세의 기본값은 `medium`이고, 6.2 가이드는 생략했을 때의 동작을 따로 적지 않음. 재현성을 위해 값을 명시하고, 새 통합은 `medium`에서 시작 | 같음 |
+| `reasoning.effort` | `low`·`medium`·`high`·`xhigh`·`max`. `none`은 거부("The API rejects requests that set reasoning effort to `none`."). Responses 요청 명세의 기본값은 `medium`이고, 6.2 가이드는 생략했을 때의 동작을 따로 적지 않음. 재현성을 위해 값을 명시하고, 새 통합은 `medium`에서 시작 | 같음 |
 | 할인·할증 | Batch 50% · Fast 2배 · Ultrafast 3배(2027-02-28까지, 이후 6배) · Flex 미지원 | 같음 |
 
 - Flex 처리(`service_tier: "flex"`)는 두 모델에서 쓸 수 없고 이후 모델에도 추가되지 않습니다("Flex is unavailable on GPT-6.2 Astra and GPT-6.2 Sol, and we won't be adding it to future models."). 늦게 끝나도 되는 작업은 Batch나 아래의 백그라운드 할인 완료 창을 씁니다
 - 최상위 `instructions`는 `input` 뒤에 붙어 캐시 대상에서 빠지고 매 요청 일반 입력 요율로 과금됩니다. 되풀이하는 지시는 `input` 첫 `developer` 메시지로 옮깁니다([instructions vs developer](#instructions-vs-developer))
-- 백그라운드 요청(`background: true`)에 `background_options.completion_window`를 `2h`나 `8h`로 주면 모델 토큰 요율이 각각 30%, 40% 낮아집니다(공개 베타). Standard 처리에서만 되고 스트리밍은 쓸 수 없습니다. 대상은 6.2 Astra·6.2 Sol·6.1 Terra·6 Luna입니다. 이 창으로 만든 캐시는 할인 창 밖의 Standard 요청이 다시 쓰지 못합니다. 백그라운드 모드는 `store: false`나 ZDR에서도 응답 데이터를 일시 저장합니다
+- 백그라운드 요청(`background: true`)에 `background_options.completion_window`를 `2h`나 `8h`로 주면 모델 토큰 요율이 각각 30%, 40% 낮아집니다(공개 베타). Standard 처리에서만 되고 스트리밍은 쓸 수 없습니다. 대상은 6.3 Astra·6.2 Astra·6.2 Sol·6.1 Terra·6 Luna입니다. 이 창으로 만든 캐시는 할인 창 밖의 Standard 요청이 다시 쓰지 못합니다. 백그라운드 모드는 `store: false`나 ZDR에서도 응답 데이터를 일시 저장합니다
 - 데이터 레지던시는 Standard·Fast·Batch가 미국과 EU를 지원하고, Ultrafast는 미국만 지원합니다
 - 하위 에이전트 위임은 Responses API의 [Multi-agent 베타](https://developers.openai.com/api/docs/guides/responses-multi-agent)로 제공됩니다. 이 모드에서는 `response.output_text` 대신 출력 항목 가운데 `type == "message"`, `agent.agent_name == "/root"`, `phase == "final_answer"`인 것에서 최종 답을 읽습니다. 함수 호출은 하위 에이전트에서도 나옵니다
 
@@ -656,7 +671,7 @@ response = client.responses.create(
 
 | 제외 사유 (`input_transformations`) | 조건 |
 |-------------------------------------|------|
-| `prefix_mismatch` (6.2 신규) | 추론 항목 앞의 내용을 끼워 넣거나 고침. 예: 앞선 도구 결과를 줄여 다시 씀. 항목을 통째로 지우거나 뒤에 덧붙이는 것만으로는 해당하지 않음 |
+| `prefix_mismatch` (6.2 신규) | 추론 항목 앞의 이력을 바꿈. 예: 앞선 도구 결과를 줄여 다시 씀, 사용자 메시지를 지움. 뒤에 덧붙이는 것만으로는 해당하지 않음 |
 | `end_user_mismatch` (6.2 신규) | 항목을 만든 요청과 다시 쓰는 요청의 `safety_identifier`가 다름. 한쪽에만 넣은 경우 포함 |
 | `model_mismatch` | 모델 계열을 바꾸거나 같은 계열의 낮은 모델로 내림. 같은 계열의 높은 모델로 올리면 다른 검사를 통과한 호환 추론 항목은 유지 |
 | `organization_mismatch` | 다른 조직의 항목, 또는 다른 사용자의 다른 워크스페이스에서 만든 항목을 다시 씀 |
@@ -718,6 +733,102 @@ second = client.responses.create(
 
 ---
 
+## GPT-6.3 특화·변경 사항 (Astra)
+
+> GPT-6.3은 2026-12-11에 `gpt-6.3-astra` 한 모델로 나왔습니다(공개된 날짜 스냅샷 ID 없음). 6.3 Sol·Terra·Luna는 없어서 대표 목록은 6.3 Astra·6.2 Sol·6.1 Terra·6 Luna입니다. 위 6.2 절의 계약 가운데 6.3 Astra에도 같은 것은 넷입니다. `none`을 받지 않고, 도구 호출은 Responses에서만 되고, `temperature`·`top_p`·`top_logprobs`를 보내지 않고, 추론 항목 제외와 접두사 유지 규칙이 같습니다. Pro 모드와 Ultrafast는 받지 않습니다. 이 절은 달라진 것만 적습니다.
+
+| 항목 | 6.3 Astra |
+|------|-----------|
+| 컨텍스트 / 최대 입력 / 최대 출력 | 1,050,000 / 922,000 / 128,000 |
+| 지식 컷오프 | 2026-05-18 |
+| 입력 | 텍스트, 이미지, 오디오. 비디오는 `video_read` 도구로 읽음 |
+| 가격 (1M당, 입력 · 캐시 입력 · 30분 캐시 쓰기 · 12시간 캐시 쓰기 · 출력) | $8 · $0.40 · $10 · $20 · $40 (6.2 Astra와 같음). 입력 272K 초과 요청은 전체 할증 |
+| `reasoning.effort` | `low`·`medium`·`high`·`xhigh`·`max`. `none`은 거부. 지속 추론 요청에서는 생략 |
+| `reasoning.mode` | `pro` 미지원 |
+| 할인·할증 | Batch 50% · Fast 2배 · Ultrafast 미지원 · Flex 미지원 |
+
+- 데이터 레지던시는 Responses와 Chat Completions의 Standard·Fast가 미국과 EU를 지원합니다. Batch는 지역 지원 목록에 없습니다. 지역 처리 할증과 FedRAMP 할증은 각각 10%이고 둘 다 적용돼도 합계는 10%입니다
+- 백그라운드 할인 완료 창(`background_options.completion_window`)의 대상에 6.3 Astra가 들어갑니다
+- Google Cloud에서는 텍스트와 이미지 입력만 받습니다
+- 공식 모델 선택 문장은 "Start with `gpt-6.2-sol` at medium reasoning effort for most API workflows. Evaluate `gpt-6.3-astra` for demanding engineering or analysis"입니다
+
+### 지속 추론 (베타)
+
+고정 추론 수준 대신 마감 시각을 주고 모델이 시도와 검증에 시간을 나눠 쓰게 합니다. `"24h"`가 유일한 값이고 `reasoning.effort`와 같은 요청에 쓸 수 없습니다.
+
+```python
+response = client.responses.create(
+    model="gpt-6.3-astra",
+    background=True,                 # 클라이언트·프록시 타임아웃을 피하려면 백그라운드로 두고 폴링
+    tools=[{"type": "clock"}],       # 호스팅 도구. 결과를 돌려보내지 않음
+    reasoning={"experimental": {"persistent": {"deadline": "24h"}}},
+    input="12개 팀의 11주 리그 일정을 짜고 충돌을 검사하세요.",
+)
+```
+
+- 마감 시각은 응답 `output`의 `reasoning_deadline` 항목에 UTC로 옵니다. 응답에 새 항목이 없으면 앞선 마감이 그대로입니다. `current_time_reminder`는 현재 시각을 알립니다. `clock_call`·`clock_call_output`은 모델이 시계를 확인했을 때만 같은 `call_id`로 나오고, `clock`에는 결과를 돌려보내지 않습니다
+- 이어 갈 때는 요청마다 원래 `reasoning` 설정과 `clock`을 포함한 `tools`를 되풀이합니다. 저장된 응답은 `previous_response_id`로 잇습니다. 응답을 저장하지 않는 HTTP 구성은 첫 요청부터 `include`에 `reasoning.encrypted_content`를 넣고, `output` 항목 전부(타이밍 항목, 암호화된 추론, `phase`, 도구 호출과 결과)를 순서대로 덧붙입니다. 웹소켓(WebSocket)은 `store: false`여도 같은 연결의 최신 응답 ID로 잇고, 재연결하거나 `previous_response_not_found`를 받으면 `previous_response_id`를 빼고 이력을 다시 보냅니다
+- 사용자가 새 턴을 시작하면 마감이 24시간으로 갱신됩니다. 도구 결과를 돌려주거나 작업 중에 지시를 더하는 것은 마감을 바꾸지 않고, 압축 뒤에도 마감은 그대로입니다
+- 턴 도중에 갱신하려면 도구 결과 뒤에 `{"type": "configuration_update", "reasoning": {"experimental": {"persistent": {"deadline": "24h"}}}}` 항목을 덧붙입니다. 최상위 `reasoning`에 `"24h"`를 다시 넣는 것으로는 갱신되지 않습니다
+- 도구 대기 시간도 마감에 포함됩니다. 다음 단계를 시작하기 전에 시간이 끝나면 `status`가 `incomplete`이고 `incomplete_details.reason`이 `reasoning_deadline_exceeded`입니다. 마감 뒤에 도구 결과만 보내면 HTTP 400이므로 같은 `input`에 도구 결과와 `configuration_update`를 함께 넣습니다
+- Conversations API, `truncation` 파라미터, Multi-agent와는 함께 쓸 수 없습니다
+- 6.2 Astra에서 Pro 모드를 쓰던 자리의 공식 권고가 지속 추론입니다("we recommend trying out persistent reasoning instead"). 비용이 크므로 고정 추론 수준과 같은 작업으로 견준 뒤 정합니다
+
+### 오디오 입력
+
+```python
+response = client.responses.create(
+    model="gpt-6.3-astra",
+    input=[{
+        "role": "user",
+        "content": [
+            {"type": "input_audio", "file_id": audio_file_id},   # Files API, purpose="user_data"
+            {"type": "input_text", "text": "화자의 말을 끊은 것이 무엇이고 언제였나요?"},
+        ],
+    }],
+)
+```
+
+- 업로드 없이 보낼 때는 `{"type": "input_audio", "audio_url": "data:audio/mpeg;base64,..."}`를 씁니다
+- 한도: 녹음 하나 20분, 업로드 파일 100 MiB, 인라인 50 MiB, 요청 하나에 디코딩 기준 64 MiB. `previous_response_id`로 이어진 이전 턴의 오디오도 64 MiB에 들어가고, 넘으면 `audio_too_large`입니다
+- 형식: `.wav`·`.mp3`·`.m4a`·`.webm`·`.ogg`·`.pcm`
+- 과금은 초당 입력 20토큰(분당 1,200)이고 컨텍스트는 분당 약 600토큰을 씁니다
+- 같은 녹음에 여러 질문을 하면 지시와 녹음을 앞에, 질문을 맨 뒤에 둡니다. 녹음까지 캐시하려면 `prompt_cache_options.mode`를 `"explicit"`로 두고 오디오 항목에 `"prompt_cache_breakpoint": {"mode": "explicit"}`를 넣습니다
+- 긴 통화는 15분 단위로 잘라 따로 보내고, 전체 받아쓰기는 전사 API를 씁니다
+
+### 비디오 읽기 (`video_read`)
+
+```python
+response = client.responses.create(
+    model="gpt-6.3-astra",
+    tools=[{"type": "video_read", "execution": "server"}],
+    input=[{
+        "role": "user",
+        "content": [
+            {"type": "input_video_reference", "execution": "server", "file_id": video_file_id},
+            {"type": "input_text", "text": "각 샷이 어디에 떨어졌는지 시각과 함께 적어주세요."},
+        ],
+    }],
+)
+```
+
+- 모델이 구간·프레임 속도·해상도를 골라 여러 번 읽습니다. 도구 요금은 따로 없고 읽은 프레임과 오디오만큼 과금되며, 같은 구간을 두 번 읽으면 두 번 과금됩니다
+- 원본을 자체 저장소에 두려면 도구와 비디오 참조 양쪽의 `execution`을 `"client"`로 두고 `file_id` 대신 앱이 아는 `video_id`를 넣습니다. 모델이 요청한 메타데이터와 구간(프레임·오디오)을 앱이 돌려줍니다. 지역 처리 제한이 있는 프로젝트는 이 방식을 씁니다
+- 이어 갈 때는 같은 모델과 도구로 결과를 호출 순서대로 보냅니다. 백그라운드 모드는 `store: false`가 필요하고 이력을 `input`에 담습니다
+
+### 공식 마이그레이션 체크리스트 (6.2 Astra → 6.3 Astra)
+
+1. `model`을 `gpt-6.3-astra`로 교체. 나머지 설정·도구·추론 수준은 대부분 그대로("You can keep most other API settings, tools, and reasoning effort the same.")
+2. `reasoning.mode: "pro"`를 쓰던 요청은 `mode`를 제거
+3. Responses API의 `service_tier: "ultrafast"`는 `"fast"`로 바꾸거나 생략
+4. Agents API의 저장된 에이전트·세션이 `"ultrafast"`를 쓰면 모델과 같은 요청에서 등급도 바꿈. 등급을 생략하면 `"ultrafast"`가 남아 갱신이 실패
+   - 저장된 에이전트: `model`과 함께 `service_tier`를 `"fast"`나 `"auto"`로. 새 세션부터 적용
+   - 기존 세션: `agent.model`과 함께 `agent.service_tier`를 `"fast"`나 `null`로. `null`은 자동 등급 선택으로 복귀
+5. EU 데이터 레지던시에서 Batch를 쓰던 경로는 지역 지원 목록을 확인 (공식 마이그레이션 절 밖, 데이터 레지던시 문서에서 가져온 항목)
+6. 대표 입력으로 평가한 뒤 전환. 프롬프트 조정은 `writing-prompts` 스킬이 맡음
+
+---
+
 ## 마이그레이션 가이드
 
 ### Chat Completions → Responses API
@@ -732,7 +843,7 @@ second = client.responses.create(
 ```python
 # Chat Completions (레거시)
 response = client.chat.completions.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     messages=[
         {"role": "system", "content": "..."},
         {"role": "user", "content": "..."}
@@ -742,7 +853,7 @@ response = client.chat.completions.create(
 
 # Responses API (권장)
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {"role": "developer", "content": "..."},
         {"role": "user", "content": "..."}
@@ -757,7 +868,8 @@ response = client.responses.create(
 
 - [Responses API Reference](https://platform.openai.com/docs/api-reference/responses)
 - [Reasoning Models Guide](https://platform.openai.com/docs/guides/reasoning)
-- [Using GPT-6.2 (공식)](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra) ⭐ 최신 — 6.2 Astra·6.2 Sol, 마이그레이션 · [Keep the prefix unchanged (공식)](https://developers.openai.com/api/docs/guides/keep-prefix-unchanged) — 접두사 변경을 덧붙이기로 바꾸는 방법
+- [Using GPT-6.3 (공식)](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra) ⭐ 최신 — 6.3 Astra, 마이그레이션 · [Persistent reasoning (공식)](https://developers.openai.com/api/docs/guides/persistent-reasoning) · [Audio understanding (공식)](https://developers.openai.com/api/docs/guides/audio-understanding) · [Video understanding (공식)](https://developers.openai.com/api/docs/guides/tools-video-understanding)
+- [Using GPT-6.2 (공식)](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra) — 6.2 Astra·6.2 Sol, 마이그레이션 · [Keep the prefix unchanged (공식)](https://developers.openai.com/api/docs/guides/keep-prefix-unchanged) — 접두사 변경을 덧붙이기로 바꾸는 방법
 - [Using GPT-6 (공식, 6·6.1 전용 원문)](https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra) — Astra·6.1 Sol·6.1 Terra·6 Sol·Luna 제품군, 마이그레이션
 - [Using GPT-5.6 (공식)](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.6) (2026-07)
 - [Function Calling Guide](https://platform.openai.com/docs/guides/function-calling)

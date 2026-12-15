@@ -3,14 +3,14 @@
 모델 계열별 공식 문서와 참고 링크다.
 
 ### OpenAI
-- [Using GPT-6.2 — Prompting·Migration (공식)](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra) ⭐ 최신 · [Keep the prefix unchanged (공식)](https://developers.openai.com/api/docs/guides/keep-prefix-unchanged) · [Prompting GPT-6.2 in Codex (공식)](https://learn.chatgpt.com/guides/prompting-gpt-6-2-astra)
+- [Using GPT-6.3 — Prompting·Migration (공식)](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra) ⭐ 최신 · [Persistent reasoning (공식)](https://developers.openai.com/api/docs/guides/persistent-reasoning) · [Audio understanding (공식)](https://developers.openai.com/api/docs/guides/audio-understanding) · [Video understanding (공식)](https://developers.openai.com/api/docs/guides/tools-video-understanding)
+- [GPT-6.3 Astra 모델 카드 (공식)](https://developers.openai.com/api/docs/models/gpt-6.3-astra) · [Introducing GPT-6.3 Astra (발표문)](https://openai.com/index/introducing-gpt-6-3-astra/) · [시스템 카드](https://deploymentsafety.openai.com/gpt-6-3-astra)
+- [Using GPT-6.2 — Prompting·Migration (공식)](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra) (이전 세대, 6.2 Sol은 현행) · [Keep the prefix unchanged (공식)](https://developers.openai.com/api/docs/guides/keep-prefix-unchanged) · [Prompting GPT-6.2 in Codex (공식)](https://learn.chatgpt.com/guides/prompting-gpt-6-2-astra)
 - [GPT-6.2 Astra 모델 카드 (공식)](https://developers.openai.com/api/docs/models/gpt-6.2-astra) · [GPT-6.2 Sol 모델 카드 (공식)](https://developers.openai.com/api/docs/models/gpt-6.2-sol) · [Introducing GPT-6.2 Astra and Sol (발표문)](https://openai.com/index/introducing-gpt-6-2-astra-sol/) · [시스템 카드](https://deploymentsafety.openai.com/gpt-6-2-astra-sol)
-- [Using GPT-6 — Prompt Guidance·Migration (공식, 6·6.1 전용 원문)](https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra) (이전 세대, 6.1 Terra·6 Luna는 현행) — 제품군 공통 출발점, 6 Astra에서 관찰된 행동 기준
+- [Using GPT-6 — Prompt Guidance·Migration (공식, 6·6.1 전용 원문)](https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra) (전전 세대, 6.1 Terra·6 Luna는 현행) — 제품군 공통 출발점, 6 Astra에서 관찰된 행동 기준
 - [GPT-6 Astra 모델 카드 (공식)](https://developers.openai.com/api/docs/models/gpt-6-astra) · [GPT-6.1 Sol 모델 카드 (공식)](https://developers.openai.com/api/docs/models/gpt-6.1-sol) · [GPT-6.1 Terra 모델 카드 (공식)](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [Introducing GPT-6.1 Terra (발표문)](https://openai.com/index/introducing-gpt-6-1-terra/) · [GPT-6 Sol 모델 카드 (공식)](https://developers.openai.com/api/docs/models/gpt-6-sol) · [GPT-6 Luna 모델 카드 (공식)](https://developers.openai.com/api/docs/models/gpt-6-luna)
 - [OpenAI Prompt Engineering](https://platform.openai.com/docs/guides/prompt-engineering)
-- [GPT-5.6 Prompting Guide](https://developers.openai.com/api/docs/guides/prompt-guidance-gpt-5p6.md) (전전 세대) — `.md` 주소가 원문이고 HTML 주소는 Using GPT-5.6으로 넘어간다
-- [Upgrading to GPT-5.6 Sol](https://developers.openai.com/api/docs/guides/upgrading-to-gpt-5p6-sol) — 마이그레이션 공식 절차
-- [Using GPT-5.6](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.6)
+- [GPT-5.6 Prompting Guide](https://developers.openai.com/api/docs/guides/prompt-guidance-gpt-5p6.md) — 8섹션 프롬프트 계약의 출처. `.md` 주소가 원문이고 HTML 주소는 Using GPT-5.6으로 넘어간다
 - [Prompt Personalities (Cookbook)](https://developers.openai.com/cookbook/examples/gpt-5/prompt_personalities)
 - [Improve prompts with evaluations](https://developers.openai.com/api/docs/guides/prompt-optimizer) — 대시보드 Prompt Optimizer 종료 안내와 평가 기반 대안
 - [API deployment checklist](https://developers.openai.com/api/docs/guides/deployment-checklist) — effort 허용 값, `text.verbosity`, `phase` 보존

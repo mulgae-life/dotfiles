@@ -19,13 +19,13 @@
 - [참고](#참고)
 
 
-GPT-6.2는 2026-11-17에 Astra와 Sol 두 모델로 나왔다. 6.2 Astra는 6 Astra의, 6.2 Sol은 6.1 Sol의 후속이고, Terra와 Luna에는 6.2가 없어 공식 대표 목록은 6.2 Astra·6.2 Sol·6.1 Terra·6 Luna다. 이 문서에서 "Astra"와 "Sol"은 6.2 모델을 가리키고 이전 모델은 "6 Astra", "6.1 Sol"처럼 버전을 붙여 적는다. 6.1 Terra와 6 Luna는 [gpt6-patterns.md](gpt6-patterns.md)를 본다. API 계약은 6 Astra·6.1 Sol과 거의 같고, 프롬프트 쪽에서 방향이 바뀐 곳이 있다. 6 Astra는 장황함과 과잉 테스트를 눌러야 했는데 6.2는 기본이 간결해서, 이전 세대용 간결화 지시를 그대로 가져오면 필요한 단서와 막힌 일 보고까지 깎일 수 있다.
+GPT-6.2는 2026-11-17에 Astra와 Sol 두 모델로 나왔다. 6.2 Astra는 6 Astra의, 6.2 Sol은 6.1 Sol의 후속이고, Terra와 Luna에는 6.2가 없어 출시 당시 공식 대표 목록은 6.2 Astra·6.2 Sol·6.1 Terra·6 Luna였다. 2026-12-11에 GPT-6.3 Astra가 나와 Astra 자리는 6.3으로 바뀌었고([gpt63-patterns.md](gpt63-patterns.md)), 6.2 Sol은 이 문서가 계속 현행이다. 이 문서에서 "Astra"와 "Sol"은 6.2 모델을 가리키고 이전 모델은 "6 Astra", "6.1 Sol"처럼 버전을 붙여 적는다. 6.1 Terra와 6 Luna는 [gpt6-patterns.md](gpt6-patterns.md)를 본다. API 계약은 6 Astra·6.1 Sol과 거의 같고, 프롬프트 쪽에서 방향이 바뀐 곳이 있다. 6 Astra는 장황함과 과잉 테스트를 눌러야 했는데 6.2는 기본이 간결해서, 이전 세대용 간결화 지시를 그대로 가져오면 필요한 단서와 막힌 일 보고까지 깎일 수 있다.
 
 ---
 
 ## 작성 체크리스트
 
-- [ ] **모델 선택**: 대부분의 API 작업은 `gpt-6.2-sol`·`medium`에서 시작(1M당 $2 / $10). 어려운 엔지니어링·분석은 `gpt-6.2-astra`($8 / $40). 시각 이해·화면 조작 위주면 `gpt-6.1-terra`, 반복 대량 작업이면 `gpt-6-luna`
+- [ ] **모델 선택**: 대부분의 API 작업은 `gpt-6.2-sol`·`medium`에서 시작(1M당 $2 / $10). 어려운 엔지니어링·분석은 `gpt-6.3-astra`($8 / $40, [gpt63-patterns.md](gpt63-patterns.md)). `gpt-6.2-astra`는 요율이 같고 6.3 Astra가 받지 않는 Pro 모드·Ultrafast를 지원함. 시각 이해·화면 조작 위주면 `gpt-6.1-terra`, 반복 대량 작업이면 `gpt-6-luna`
 - [ ] 아래 행동 항목은 6.2 Astra와 Sol에서 관찰된 성향이 출처. 공식 사용법은 "If you recognize one in your own application, try the prompt in that section."이므로 증상이 보일 때 넣는다
 - [ ] **간결화 지시 재검토**: 기본 문체가 간결하고 직접적 → "be concise"·분량 상한 지시를 지우거나 "반드시 남길 것" 목록으로 바꿈. 기본 분량은 `text.verbosity`로 정함
 - [ ] **누락 방지**: 막힌 일, 하지 못한 일, 세운 가정을 최종 답변에 적게 함. API 직접 호출에는 Codex의 개발자 프롬프트가 적용되지 않으므로 넣기를 권한다(이 문서의 권고, §5)
@@ -62,7 +62,7 @@ GPT-6.2는 2026-11-17에 Astra와 Sol 두 모델로 나왔다. 6.2 Astra는 6 As
 
 | 항목 | 6.2 Astra | 6.2 Sol |
 |------|-----------|---------|
-| 모델 카드 소개 | "Our most capable model for your hardest projects, from start to finish." | "Our go-to model for everyday work, from coding to powering agents at scale." |
+| 모델 카드 소개 | "A reasoning model for coding, computer use, and document editing." (6.3 출시 뒤 문구) | "Our go-to model for everyday work, from coding to powering agents at scale." |
 | 가격 (1M당 in / 캐시 in / out) | $8 / $0.40 / $40 | $2 / $0.10 / $10 |
 | 컨텍스트 / 최대 출력 | 1,050,000 / 128,000 | 같음 |
 | 지식 컷오프 | 2026-05-18 | 2026-06-01 |
@@ -73,7 +73,7 @@ GPT-6.2는 2026-11-17에 Astra와 Sol 두 모델로 나왔다. 6.2 Astra는 6 As
 
 - 두 모델의 계약은 서로 같고 6 Astra·6.1 Sol과도 거의 같다. 6 Astra·6.1 Sol에서 옮길 때 요청 형식에서 고칠 것은 모델 ID뿐이다. 단, 이력을 고치지 않는 단발 요청이고 두 세대가 함께 지원하는 옵션만 쓸 때 그렇다. Ultrafast의 EU 레지던시처럼 옵션이 갈리는 곳은 따로 확인한다. 6.1 Terra·6 Sol·Luna에서 옮기면 `none` 요청이 거절되고, 6 Sol·Luna에서는 `none`일 때만 되던 Chat Completions 함수 호출도 사라진다(6.1 Terra는 이미 불가였다)
 - Astra는 6 Astra보다 입력·출력이 20%, 캐시 입력이 60% 싸다. Sol은 6.1 Sol 요율 그대로다. 긴 입력 할증(입력 272K 초과 시 요청 전체가 입력·캐시 2배, 출력 1.5배)도 그대로다
-- 공식 모델 선택 가이드의 출발점은 "For most API workflows, start with GPT-6.2 Sol at medium reasoning effort. Choose GPT-6.2 Astra for demanding engineering or analysis."다. 적합도 순서는 작업 유형 여섯 가지 모두에서 6.2 Astra, 6.2 Sol, 6.1 Terra, Luna다. 기존 코드베이스의 버그 수정과 기능 추가, 검토받을 초안은 Sol·Medium이 예시다
+- 공식 모델 선택 가이드의 출발점은 "For most API workflows, start with GPT-6.2 Sol at medium reasoning effort."다. 6.3 출시 뒤 어려운 작업의 선택지는 6.3 Astra로 바뀌었고("Choose GPT-6.3 Astra to trace a bug across services, build an interface from a mockup, or test a research hypothesis with code."), 적합도 순서는 작업 유형 여섯 가지 모두에서 6.3 Astra, 6.2 Sol, 6.1 Terra, Luna다. 6.2 Astra는 이 순서에 없다. 기존 코드베이스의 버그 수정과 기능 추가, 검토받을 초안은 Sol·Medium이 예시다
 - Sol 전용 프롬프팅 가이드는 없다. "Using GPT-6.2"는 두 모델을 함께 다루고 스니펫을 "a starting point across the GPT-6.2 model family"로 제시한다
 - 가이드의 스니펫은 Codex가 6.2에 주입하는 기본 지시문과 문장을 공유한다. 코딩 절은 API 가이드가 네 항목, Codex 지시문이 일곱 항목이다. API로 Codex와 비슷한 행동을 내려면 아래 스니펫이 출발점이다
 
@@ -305,6 +305,7 @@ End early only if the user asks you to stop or no authorized step can advance th
 - 모델 카드 (공식): [gpt-6.2-astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra) · [gpt-6.2-sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol)
 - [GPT-6.2 Astra and Sol 시스템 카드 (공식)](https://deploymentsafety.openai.com/gpt-6-2-astra-sol)
 - [Introducing GPT-6.2 Astra and Sol (공식 발표, LifeVal 차트)](https://openai.com/index/introducing-gpt-6-2-astra-sol/)
-- 3자 평가 [2차]: [Artificial Analysis 기사](https://artificialanalysis.ai/articles/openai-has-the-2-model-in-the-intelligence-index-with-the-release-of-gpt-6-2-astra-and-gpt-6-2-sol) · [AA Coding Agents](https://artificialanalysis.ai/agents/coding-agents) · [ARC Prize](https://arcprize.org/results/openai-gpt-6-2-astra)
+- 제3자 평가 [2차]: [Artificial Analysis 기사](https://artificialanalysis.ai/articles/openai-has-the-2-model-in-the-intelligence-index-with-the-release-of-gpt-6-2-astra-and-gpt-6-2-sol) · [AA Coding Agents](https://artificialanalysis.ai/agents/coding-agents) · [ARC Prize](https://arcprize.org/results/openai-gpt-6-2-astra)
 - 사용자 반응 [2차]: [Dan Shipper](https://x.com/danshipper/status/2122754729012777052) · [Theo Browne](https://x.com/theo/status/2122760447103484410) · [Simon Willison (2026-11-17)](https://simonwillison.net/2026/Nov/17/gpt62-astra-and-sol/) · [Hacker News 스레드](https://news.ycombinator.com/item?id=50535230)
+- [GPT-6.3 패턴 (다음 세대, Astra 현행)](./gpt63-patterns.md)
 - [GPT-6 패턴 (이전 세대, 6.1 Terra·6 Luna 현행)](./gpt6-patterns.md)

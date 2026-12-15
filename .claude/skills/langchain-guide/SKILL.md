@@ -43,9 +43,9 @@ pip install langchain langchain-openai langgraph
 
 ```python
 # 방법 1: init_chat_model (권장 - 프로바이더 독립적)
-# GPT-6.2는 temperature·top_p를 받지 않고(effort `none`이 없어 이 값을 보낼 수 있는 경우가 없다),
+# GPT-6.2·6.3은 temperature·top_p를 받지 않고(effort `none`이 없어 이 값을 보낼 수 있는 경우가 없다),
 # 도구 호출은 Responses API에서만 된다 → use_responses_api=True
-# 새 연동은 gpt-6.2-sol(effort medium)에서 시작하고, 어려운 엔지니어링·분석에는 gpt-6.2-astra를 쓴다
+# 새 연동은 gpt-6.2-sol(effort medium)에서 시작하고, 어려운 엔지니어링·분석에는 gpt-6.3-astra를 쓴다
 from langchain.chat_models import init_chat_model
 model = init_chat_model("openai:gpt-6.2-sol", use_responses_api=True)
 

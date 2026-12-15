@@ -2,6 +2,11 @@
 
 버전마다 무엇이 바뀌었는지 적는다. 결정의 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)에 있고, 공개 레포의 [릴리즈 노트](https://github.com/mulgae-life/dotfiles/releases)는 같은 버전 절의 내용이다.
 
+## v2.84 — GPT-6.3 Astra를 더하고 Codex 스킬 목록에 호출 조건을 유지함
+- `writing-prompts`에 GPT-6.3 Astra 패턴 문서 추가(넓은 서식·코딩 스타일 지시 덜어내기, 멈춤 조건과 변경 범위, 지속 추론, 오디오·비디오 입력, effort 재측정, 6.2 Astra에서의 마이그레이션). `llm-api-guide`의 Responses API 문서에 6.3 절을 더하고 세 스킬의 예시 모델을 `gpt-6.3-astra`로 변경. 6.3을 새 세대로 세어 GPT-5.6 전용 패턴 문서를 스킬에서 빼고, GPT-6에서도 유효한 8섹션 계약과 API 기능 설명은 `gpt6-patterns.md`로 옮김
+- Codex 설정에 `features.omit_skill_descriptions = false` 추가. Codex 0.176.0부터 기본값이 모델에 주는 스킬 목록에서 `description`을 빼 이름과 경로만 싣기 때문. `cowork-set`의 `peer.sh`가 Codex 입력창 위아래의 테두리 줄 때문에 유휴인 창을 작업 중으로 판정하던 것 수정
+- 스킬 문서의 기존 오류 정정. GPT-6.2 이후 모델은 사용자·assistant 메시지를 지워도 뒤의 추론 항목이 입력에서 빠짐. 이미지 `detail`은 생략하면 `auto`이고, 요청 하나에 넣는 이미지는 최대 1,500개. `agent-guide/`를 공개 릴리즈에서 제외하고, 검증 버전을 Claude Code 2.1.347, Codex 0.177.4, agy 1.5.31로 갱신
+
 ## v2.83 — Claude 접두사 검사 설명을 현행 공식 문서에 맞추고 검증 버전을 올림
 - `llm-api-guide`·`writing-prompts`·`langchain-guide`의 Claude 접두사 검사 설명 수정. 이력을 고친 뒤 사고 블록을 다시 보내면 Fable 5.1·Opus 5.5·Sonnet 5.5·Haiku 5.5는 계정을 만든 날로 갈리지 않고, 400이 나거나 오류 없이 낡은 블록이 모델에 들어가 과금되므로 두 경우를 모두 처리. Fable 5.2의 "모든 계정에서 400"은 일반 Messages 요청에서 설정을 생략했을 때 기준이고, Amazon Bedrock과 Google Cloud는 그 플랫폼에서 Claude를 처음 쓴 날이 기준
 - `llm-api-guide`에 Anthropic 429 대응 추가. 월 지출 한도에 도달한 429는 재시도해도 실패하므로 `enforced_spend_limit_reached`이면 재시도를 멈춤

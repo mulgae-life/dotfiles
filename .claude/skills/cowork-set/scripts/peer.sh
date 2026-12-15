@@ -10,9 +10,10 @@
 #     - 그 외 → 입력창(› ) 바로 위 내용 줄이 턴 종료 줄("Worked for …")이면 유휴
 #     - 턴 종료 뒤에 찍히는 안내(⚠ 경고, 모델·서비스 등급 변경)는 건너뜀
 #     - 작업 중 표시줄은 좁은 폭에서 잘려 판정에 미사용
+#     - 입력창 위아래 테두리 줄은 판정 전에 제거
 #   Claude Code
 #     - 구분선 바로 아래 ❯ 줄(입력창)이 보이고 작업 중 표시줄(BUSY_RE)이 없으면 유휴
-# 화면 형식 변경 시 확인 대상: codex_idle, claude_idle, input_box
+# 화면 형식 변경 시 확인 대상: codex_idle, claude_idle, input_box, codex_unframe
 set -euo pipefail
 
 BUSY_RE='… \([0-9]+[hms] '
@@ -99,12 +100,24 @@ codex_record_state() {
   esac
 }
 
+# Codex 입력창 위아래 테두리 줄을 뺀 화면 출력. 테두리는 Codex가 터미널 배경색을 읽지 못할 때만 그림
+#   테두리로 인정: 테두리 줄, "› " 줄, 들여쓴 줄들, 테두리 줄 순서로 화면이 끝날 때. 답변 본문의 가로줄과 구분
+codex_unframe() {
+  awk '
+    { line[NR] = $0 }
+    /^[^ ]/ { prev = last; last = NR }
+    END {
+      framed = last && line[last] ~ /^(─)+$/ && prev && line[prev] ~ /^› / && line[prev - 1] ~ /^(─)+$/
+      for (i = 1; i <= NR; i++) if (!framed || (i != last && i != prev - 1)) print line[i]
+    }' <<<"$1"
+}
+
 # 입력창 줄 출력. 안 보이면 빈 문자열
 #   Codex: 들여쓰지 않은 마지막 줄이 "› "일 때 그 줄부터 끝까지. 지난 사용자 메시지도 "› "로 시작하므로 마지막 줄만 인정
 #   Claude: 구분선 바로 아래 ❯ 줄부터 다음 구분선 앞까지
 input_box() {
   case $2 in
-    codex) awk '/^[^ ]/ { box = ""; on = /^› / } on { box = box $0 "\n" } END { printf "%s", box }' <<<"$1" ;;
+    codex) awk '/^[^ ]/ { box = ""; on = /^› / } on { box = box $0 "\n" } END { printf "%s", box }' <<<"$(codex_unframe "$1")" ;;
     claude) awk '/^─/ { if (on) exit; rule = NR; next } /^❯/ && rule == NR - 1 { on = 1 } on { print }' <<<"$1" ;;
   esac
 }
@@ -161,7 +174,7 @@ codex_idle() {
         if (line[j] ~ />_ OpenAI Codex/) header = 1
       }
       exit !(header && !asked)
-    }' <<<"$1"
+    }' <<<"$(codex_unframe "$1")"
 }
 
 # 유휴면 0. 조건: 입력창 보임 + 작업 중 표시줄 없음

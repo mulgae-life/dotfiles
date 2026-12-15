@@ -2,7 +2,7 @@
 
 대상 모델: `gpt-6-astra` · `gpt-6.1-sol` · `gpt-6.1-terra` · `gpt-6-sol` · `gpt-6-luna`
 
-> GPT-6.2(2026-11)가 최신입니다. 이 문서는 6·6.1 세대용이며, 6.2 대응 모델이 없는 6.1 Terra·6 Luna에는 계속 현행입니다. 6.2 Astra·6.2 Sol은 [gpt62-patterns.md](./gpt62-patterns.md) 참조.
+> 최신 패턴은 Astra가 [gpt63-patterns.md](./gpt63-patterns.md)(2026-12), Sol이 [gpt62-patterns.md](./gpt62-patterns.md)(2026-11)입니다. 이 문서는 6·6.1 세대용이며, 후속 모델이 없는 6.1 Terra·6 Luna에는 계속 현행입니다.
 
 ## 목차
 - [작성 체크리스트](#작성-체크리스트)
@@ -20,13 +20,13 @@
 - [참고](#참고)
 
 
-GPT-6는 2026-09-03에 Astra 한 모델로 시작했고 2026-09-22에 Sol·Luna가 더해져 3티어가 됐으며, 2026-09-29에는 Sol의 후속 GPT-6.1 Sol이, 2026-10-26에는 5.6 Terra의 후속 GPT-6.1 Terra가 나와 공식 대표 목록은 Astra·6.1 Sol·6.1 Terra·Luna 네 모델이 됐다. 2026-11-17에 GPT-6.2 Astra·6.2 Sol이 나오면서 대표 목록의 Astra·Sol 자리는 6.2로 바뀌었고, 이 문서의 Astra와 6.1 Sol은 이전 세대가 됐다. 5.6의 Sol·Terra·Luna는 계속 제공된다. 이 문서의 행동 축과 스니펫은 Astra에서 관찰한 성향을 겨냥한 것이고, 공식 문서는 이를 제품군 전체의 출발점으로 제시한다. 모델별 API 계약 차이는 §0에 모았다. 두 Sol은 "6.1 Sol"·"6 Sol"로 구분하고 그냥 "Sol"은 둘 다를 뜻하며, 이전 세대 모델은 "5.6 Sol", "5.6 Terra", "5.6 Luna"로 적는다. 프롬프트 관점의 변화는 파라미터가 아니라 행동에 있고, 공식 가이드가 조정을 권고하는 축은 주도성, 지시 준수, 문체, 서브에이전트 위임, 테스트·검증 다섯 가지다. 5.6에서 통하던 "지시를 줄여라" 기조가 여기서 뒤집힌다. Astra는 긴 지시를 더 잘 따르는 대신 문맥에 더 민감해서, 분량보다 지시 파일 사이의 모순이 문제를 일으킨다.
+GPT-6는 2026-09-03에 Astra 한 모델로 시작했고 2026-09-22에 Sol·Luna가 더해져 3티어가 됐으며, 2026-09-29에는 Sol의 후속 GPT-6.1 Sol이, 2026-10-26에는 5.6 Terra의 후속 GPT-6.1 Terra가 나와 공식 대표 목록은 Astra·6.1 Sol·6.1 Terra·Luna 네 모델이 됐다. 2026-11-17에 GPT-6.2 Astra·6.2 Sol이 나오면서 대표 목록의 Astra·Sol 자리는 6.2로 바뀌었고, 이 문서의 Astra와 6.1 Sol은 이전 세대가 됐다. 2026-12-11에는 GPT-6.3 Astra가 나와 대표 목록이 6.3 Astra·6.2 Sol·6.1 Terra·6 Luna가 됐다. 5.6의 Sol·Terra·Luna는 API에서 계속 제공된다. 이 문서의 행동 축과 스니펫은 Astra에서 관찰한 성향을 겨냥한 것이고, 공식 문서는 이를 제품군 전체의 출발점으로 제시한다. 모델별 API 계약 차이는 §0에 모았다. 두 Sol은 "6.1 Sol"·"6 Sol"로 구분하고 그냥 "Sol"은 둘 다를 뜻하며, 이전 세대 모델은 "5.6 Sol", "5.6 Terra", "5.6 Luna"로 적는다. 프롬프트 관점의 변화는 파라미터가 아니라 행동에 있고, 공식 가이드가 조정을 권고하는 축은 주도성, 지시 준수, 문체, 서브에이전트 위임, 테스트·검증 다섯 가지다. 5.6에서 통하던 "지시를 줄여라" 기조가 여기서 뒤집힌다. Astra는 긴 지시를 더 잘 따르는 대신 문맥에 더 민감해서, 분량보다 지시 파일 사이의 모순이 문제를 일으킨다.
 
 ---
 
 ## 작성 체크리스트
 
-- [ ] **모델 선택**: 새 통합의 Astra·Sol 자리는 `gpt-6.2-astra`·`gpt-6.2-sol`이 현행이므로 [gpt62-patterns.md](gpt62-patterns.md)를 먼저 본다. 이 문서의 모델은 `gpt-6-astra`(6.2 이전의 최고 성능)/`gpt-6.1-sol`(6 Astra에 가까운 성능, 단가는 6 Astra의 1/5)/`gpt-6.1-terra`(시각 이해·화면 조작·글쓰기, 단가는 6.1 Sol의 절반)/`gpt-6-luna`(반복 대량 작업). `gpt-6-sol`은 폐기 공지 없이 남아 있지만 모델 개요 페이지의 대표 목록에서 빠졌고 API 계약이 6.1 Sol과 다름. 6.1 Terra는 5.6 Terra의 후속이지만 가장 복잡한 코딩에는 Sol·Astra 계열이 더 맞다고 발표문이 밝힘. Codex 공식 문서의 권장 모델은 6.2 Sol·6.2 Astra로 바뀜
+- [ ] **모델 선택**: 새 통합의 Astra 자리는 `gpt-6.3-astra`, Sol 자리는 `gpt-6.2-sol`이 현행이므로 [gpt63-patterns.md](gpt63-patterns.md)와 [gpt62-patterns.md](gpt62-patterns.md)를 먼저 본다. 이 문서의 모델은 `gpt-6-astra`(6.2 이전의 최고 성능)/`gpt-6.1-sol`(6 Astra에 가까운 성능, 단가는 6 Astra의 1/5)/`gpt-6.1-terra`(시각 이해·화면 조작·글쓰기, 단가는 6.1 Sol의 절반)/`gpt-6-luna`(반복 대량 작업). `gpt-6-sol`은 폐기 공지 없이 남아 있지만 모델 개요 페이지의 대표 목록에서 빠졌고 API 계약이 6.1 Sol과 다름. 6.1 Terra는 5.6 Terra의 후속이지만 가장 복잡한 코딩에는 Sol·Astra 계열이 더 맞다고 발표문이 밝힘. Codex 공식 문서의 권장 모델은 6.3 Astra·6.2 Sol로 바뀜
 - [ ] 아래 행동 항목(주도성~문체)은 Astra에서 관찰된 성향이 출처 — 공식 문서도 제품군 공통 출발점으로 제시하되 모델·워크로드별 평가를 요구하므로 6.1 Sol·6.1 Terra·Luna는 측정 후 채택
 - [ ] **주도성 명시**: 질문하고 멈추는 성향이 이전 세대보다 강함 → 자율 실행이 필요하면 "bias towards action, carry the task to completion" 계열 지시 추가. "can you…/help me…"는 실행 요청으로 취급하게
 - [ ] **지시 파일 모순 감사**: 긴 지시는 잘 따르지만 문맥 모순에 민감 → AGENTS.md·스킬·시스템 프롬프트 사이의 상충·낡은 문구 제거가 감량보다 우선. 사용자 지시 > 스킬 지시 우선순위 명시
@@ -35,7 +35,7 @@ GPT-6는 2026-09-03에 Astra 한 모델로 시작했고 2026-09-22에 Sol·Luna�
 - [ ] **문체**: 문단 기본, 리스트는 병렬·순서·비교일 때만. 피할 표현("Bottom Line:", "delve", "leverage", "it's worth noting", "In short:") 차단
 - [ ] `reasoning.effort`: 기본 `medium`. Astra·6.1 Sol은 `low`~`max` 5단계(`none`/`minimal` 사용처는 `low`부터), 6.1 Terra·6 Sol·Luna는 `none`~`max` 6단계. `ultra`는 Codex·ChatGPT 전용(API 값 아님)
 - [ ] **API 변경**: effort가 `none`이 아니면 `temperature`·`top_p`·`top_logprobs` 제거. 도구 호출은 Responses API(6 Sol·Luna만 Chat Completions에서 `reasoning_effort: "none"`일 때 함수 호출 가능, 6.1 Sol·6.1 Terra는 Astra처럼 불가. Terra는 `none`을 받아도 이 예외에 들지 않음), `prompt_cache_retention` → `prompt_cache_options.ttl`. 입력 272K 초과 시 요청 전체에 입력·캐시 2배, 출력 1.5배 요율
-- [ ] 5.6 계약 구조(Goal/Success criteria/Constraints/Tools/Output/Stop rules)·pro mode·`reasoning.context`·PTC는 그대로 유효 → [gpt56-patterns.md](gpt56-patterns.md)
+- [ ] 5.6 계약 구조(Goal/Success criteria/Constraints/Tools/Output/Stop rules)·pro mode·`reasoning.context`·PTC는 그대로 유효 → §7
 
 ---
 
@@ -73,7 +73,7 @@ GPT-6는 2026-09-03에 Astra 한 모델로 시작했고 2026-09-22에 Sol·Luna�
 - 6.1 Terra는 `none`을 받지만 Chat Completions에서 도구를 부를 수 없다. 6 Sol·Luna의 `none` 예외를 Terra에 적용하면 도구 요청이 깨진다. 5.6 Terra에서 옮길 때의 공식 안내는 "compare both models on representative images and workflows using the same reasoning effort. If your application calls tools through Chat Completions, migrate those requests to the Responses API."이다
 - 긴 입력 할증은 다섯 모델이 같다. 입력 272K를 넘는 요청은 요청 전체가 입력·캐시 2배, 출력 1.5배다
 - effort 값은 §6에 API와 Codex로 나눠 적었다
-- 확인한 공식 문서 범위에서 Sol 전용 프롬프팅 가이드는 6.1 Sol 출시 뒤에도 없다. "Using GPT-6"는 Astra 가이드를 제품군으로 넓혔다. 이 가이드는 6.2 출시 뒤 고정 주소(`guides/latest-model/gpt-6-astra`)로 옮겨졌고, 버전 없는 주소는 "Using GPT-6.2"를 보여준다. 원문은 "Use the following prompts as a starting point across the GPT-6 model family. They address behavior observed with GPT-6 Astra; evaluate them with your chosen model and workload."이다
+- 확인한 공식 문서 범위에서 Sol 전용 프롬프팅 가이드는 6.1 Sol 출시 뒤에도 없다. "Using GPT-6"는 Astra 가이드를 제품군으로 넓혔다. 이 가이드는 6.2 출시 뒤 고정 주소(`guides/latest-model/gpt-6-astra`)로 옮겨졌고, 버전 없는 주소는 "Using GPT-6.3"을 보여준다. 원문은 "Use the following prompts as a starting point across the GPT-6 model family. They address behavior observed with GPT-6 Astra; evaluate them with your chosen model and workload."이다
 - 같은 페이지에는 기존 가이드에 없던 문장이 두 개 있다. 모델이 스킬과 `AGENTS.md` 같은 파일 속 지시에 민감하므로 그 파일들의 감사를 "strongly recommend"한다는 문장(§2), 모델이 기본적으로 작업을 멈추지 않은 채 질문("non-blocking questions")을 던진다는 문장(§1)이다
 - Codex가 6 Sol에 주입하는 기본 지시문은 Astra 템플릿과 다르다. 연결된 산문·PR 설명·기술 소통 지시가 없고 "minimize cognitive load"가 들어갔으며, "can you..." 실행 해석 문단이 없다. 대신 사용자가 실수를 지적하면 설명보다 수정을 원한다고 가정하는 규칙과, 테스트를 "only to resolve a concrete remaining risk or satisfy a required gate"일 때만 넓히는 규칙이 있다
 - 6.1 Sol의 기본 지시문은 Astra 템플릿과 거의 같고 두 곳이 더해졌다. 하나는 하지 않을 일에 더해 무엇이 아닌지("what something is not")도 덧붙이지 말라는 문구이고, 다른 하나는 불필요한 사과와 자책을 피하라는 문단이다("Avoid unnecessary apologies and self-blame. ... Don't apologize or fault yourself merely because the user asks a neutral follow-up, corrects their own message, or provides new information."). 6 Sol의 사용자 지적 대응 문단은 빠졌다
@@ -217,7 +217,27 @@ Run tests appropriate to the change and complete required checks. Once those pas
 
 ## 7. 5.6 패턴 호환
 
-5.6의 8섹션 프롬프트 계약(Role / Personality / Goal / Success criteria / Constraints / Tools / Output / Stop rules)은 그대로 유효하다. 이 골격에서 시작하고 §1~§5의 행동 축만 얹는다. 계승되는 기능은 `reasoning.mode: "pro"`(오답 비용이 큰 지점에만 선별 적용), `reasoning.context`(auto/current_turn/all_turns), Programmatic Tool Calling, Structured Outputs, compaction, 멀티에이전트 오케스트레이션이다. 프롬프트 캐싱도 이어지며 키 이름만 `prompt_cache_options.ttl`로 바뀌었다. 상세는 [`gpt56-patterns.md`](./gpt56-patterns.md) 참조.
+5.6의 8섹션 프롬프트 계약(Role / Personality / Goal / Success criteria / Constraints / Tools / Output / Stop rules)은 그대로 유효하다. 이 골격에서 시작하고 §1~§5의 행동 축만 얹는다. 계승되는 기능은 `reasoning.mode: "pro"`(오답 비용이 큰 지점에만 선별 적용), `reasoning.context`(auto/current_turn/all_turns), Programmatic Tool Calling, Structured Outputs, compaction, 멀티에이전트 오케스트레이션이다. 프롬프트 캐싱도 이어지며 키 이름만 `prompt_cache_options.ttl`로 바뀌었다.
+
+8섹션 가운데 네 섹션에 적을 내용 [공식, prompt-guidance-gpt-5p6]:
+
+- Constraints: 요청 유형별 허용 범위를 한 곳에 한 번씩만 적음("Keep the policy in one place and state each rule once.")
+  - 답변·리뷰·진단·계획 요청: 조사와 보고만. 변경은 요청이 함께 요구할 때만
+  - 변경·구현·수정 요청: 범위 안 로컬 변경과 비파괴 검증까지 확인 없이 진행
+  - 외부 쓰기·파괴적 행동·구매·중대한 범위 확대: 확인 후 진행
+- Tools: 독립적인 읽기는 병렬로, 앞 결과에 따라 다음 행동이 달라지면 순차로 실행. 병렬 조회 뒤에는 결과를 종합하고 나서 행동
+  - 결과가 비었거나 일부만 왔거나 지나치게 좁으면 "try one or two meaningful fallbacks before concluding that no result exists"
+- Stop rules: 첫 검색 결과가 핵심 요청에 답하기에 충분하면 그 결과로 답함
+  - 추가 조회는 필수 사실·담당자·날짜·ID·출처가 빠졌을 때, 망라·비교를 요청받았을 때, 특정 자료를 읽어야 할 때, 중요한 주장을 뒷받침할 근거가 없을 때만
+- Success criteria: 코드 변경은 바뀐 동작의 테스트, 타입·린트, 빌드로 검증. 전체 검증의 비용이 크면 최소 스모크 테스트
+  - 검증을 못 돌리면 이유를 밝히고 대신 할 확인을 설명
+
+계승되는 API 기능의 프롬프팅:
+
+- `reasoning.mode: "pro"`: "Use pro mode when a marginal quality improvement materially affects the outcome." 토큰과 지연이 늘고 과금은 표준 요율이다. 최종 검증이나 고위험 판단에만 쓴다
+- `reasoning.context`: `auto`(기본) / `current_turn` / `all_turns`. 목표와 가정이 안정적인 장기 워크플로에서 `all_turns`로 이전 턴의 추론을 다음 컨텍스트에 넣는다. 오래된 추론은 토큰·지연·앵커링을 늘리므로 항상 켜지 않는다. 추론 가이드가 6 세대에서 `all_turns` 지원을 적은 모델은 6.1 Sol이다. 다른 모델은 값을 생략하거나 `auto`로 두고 응답에 찍힌 `reasoning.context`를 확인한다
+- Programmatic Tool Calling: 요청 `tools`에 `programmatic_tool_calling` 호스팅 도구를 넣고, 프로그램이 부를 도구에 `allowed_callers`를 넣어 켠다. 직접 호출과 함께 쓸 수 있으면 어느 단계가 이 방식을 쓸지 프롬프트에 적는다("explicitly state: Which bounded stage should use Programmatic Tool Calling."). 평가는 프로그램 결과가 아니라 사용자에게 보이는 최종 답으로 한다
+- 명시적 캐싱: `prompt_cache_options.mode: "explicit"`와 `ttl`을 두고, 재사용할 입력 블록에 `prompt_cache_breakpoint`를 붙인다. 경계가 하나도 없으면 캐시 읽기도 쓰기도 없다. 쓰기 단가가 비캐시 입력의 1.25배(30분), 2.5배(12시간)이므로 읽기 물량으로 회수되는지 확인한다
 
 ---
 
@@ -252,9 +272,10 @@ Astra 출시 +3일 시점의 관찰이라 표본이 얇다. 설정 기본값의 
 
 ## 참고
 
-- [Using GPT-6 | OpenAI API (공식, 6·6.1 전용 원문)](https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra) — 버전 없는 `latest-model`·`prompt-guidance` 주소는 이제 GPT-6.2 문서를 보여준다
+- [Using GPT-6 | OpenAI API (공식, 6·6.1 전용 원문)](https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra) — 버전 없는 `latest-model`·`prompt-guidance` 주소는 이제 GPT-6.3 문서를 보여준다
 - 모델 카드 (공식): [gpt-6-astra](https://developers.openai.com/api/docs/models/gpt-6-astra) · [gpt-6.1-sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol) · [gpt-6.1-terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [gpt-6-sol](https://developers.openai.com/api/docs/models/gpt-6-sol) · [gpt-6-luna](https://developers.openai.com/api/docs/models/gpt-6-luna)
 - [Simon Willison — GPT-6 Astra (2026-09-03)](https://simonwillison.net/2026/Sep/3/gpt6-astra/) [2차]
 - [Artificial Analysis — Benchmarking GPT-6 Astra](https://artificialanalysis.ai/articles/benchmarking-gpt-6-astra) [2차]
-- [GPT-6.2 패턴 (다음 세대)](./gpt62-patterns.md)
-- [GPT-5.6 패턴 (이전 세대)](./gpt56-patterns.md)
+- [GPT-6.3 패턴 (Astra 현행)](./gpt63-patterns.md)
+- [GPT-6.2 패턴 (다음 세대, Sol 현행)](./gpt62-patterns.md)
+- [Prompting guidance for GPT-5.6 Sol (공식)](https://developers.openai.com/api/docs/guides/prompt-guidance-gpt-5p6.md) — §7의 8섹션 계약 출처

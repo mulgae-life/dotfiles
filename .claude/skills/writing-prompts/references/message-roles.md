@@ -18,7 +18,7 @@ OpenAI API는 메시지 역할을 통해 권한 수준을 제어합니다.
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {
             "role": "developer",
@@ -39,7 +39,7 @@ response = client.responses.create(
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     previous_response_id=response.id,  # 방법 1의 응답에 이어 감
     instructions="이번 답변은 지금까지의 논의를 세 문장으로 요약하세요.",
     input="정리해 주세요"
@@ -70,7 +70,7 @@ input=[
 ```python
 # 첫 요청 - 유지할 규칙은 첫 developer 메시지에
 response1 = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {"role": "developer", "content": "격식체 사용"},
         {"role": "user", "content": "안녕하세요"},
@@ -79,7 +79,7 @@ response1 = client.responses.create(
 
 # 후속 요청 (developer 메시지는 이력에 남아 다시 보내지 않음)
 response2 = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     previous_response_id=response1.id,
     input="계속 이야기해주세요"
 )
@@ -93,7 +93,7 @@ response2 = client.responses.create(
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {"role": "developer", "content": """
     당신은 NewTelco 고객 서비스 에이전트입니다.
@@ -117,7 +117,7 @@ response = client.responses.create(
 
 ```python
 response = client.responses.create(
-    model="gpt-6.2-astra",
+    model="gpt-6.3-astra",
     input=[
         {"role": "developer", "content": """
     당신은 소프트웨어 엔지니어링 에이전트입니다.

@@ -11,8 +11,8 @@ set -euo pipefail
 
 VERSION="${1:-}"
 PUBLIC_REMOTE="${PUBLIC_REMOTE:-public}"
-# 공개 레포에 올리지 않는 최상위 폴더
-PUBLIC_EXCLUDE=reference
+# 공개 레포에 올리지 않는 최상위 폴더. 이름에 공백과 정규식 특수 문자를 쓰지 않는다
+PUBLIC_EXCLUDE=(reference agent-guide)
 
 die() { printf '❌ %s\n' "$*" >&2; exit 1; }
 
@@ -38,7 +38,14 @@ git fetch -q origin
 # 경로에 제외 폴더 이름이 그대로 들어간 링크만 추려 실제 경로로 푼다(스킬이 자체 reference/ 폴더를 둘 수 있음).
 # 코드 블록과 주석 속 예시도 검사한다. 걸리면 예시의 경로를 바꾼다.
 # 링크 형식(인라인, 참조 정의, HTML 속성)마다 파일 처음부터 따로 찾는다. 한 형식의 일치가 다른 형식의 시작을 삼키지 않게 한다.
-link_candidates=$(git ls-files -z -- '*.md' ":!${PUBLIC_EXCLUDE}" | PUBLIC_EXCLUDE="$PUBLIC_EXCLUDE" xargs -0 perl -0777 -e '
+exclude_specs=()
+tree_filters=()
+for dir in "${PUBLIC_EXCLUDE[@]}"; do
+  exclude_specs+=(":!${dir}")
+  tree_filters+=(-e $'\t'"${dir}"'$')
+done
+link_candidates=$(git ls-files -z -- '*.md' "${exclude_specs[@]}" | PUBLIC_EXCLUDE="${PUBLIC_EXCLUDE[*]}" xargs -0 perl -0777 -e '
+  my @excluded = split / /, $ENV{PUBLIC_EXCLUDE};
   my @forms = (
     qr{\]\(\s*(?:<([^>\n]*)>|([^)\s]+))},
     qr{^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)*\[[^\]\n]+\]:\s*(?:<([^>\n]*)>|(\S+))}m,
@@ -52,7 +59,7 @@ link_candidates=$(git ls-files -z -- '*.md' ":!${PUBLIC_EXCLUDE}" | PUBLIC_EXCLU
         my $pos = $-[0];
         my $t = $1 // $2 // $3;
         $t =~ s/^[ \t]+|[ \t]+$//g;
-        next if index($t, $ENV{PUBLIC_EXCLUDE}) < 0;
+        next unless grep { index($t, $_) >= 0 } @excluded;
         print "$f\t", 1 + (substr($s, 0, $pos) =~ tr/\n//), "\t$t\n";
       }
     }
@@ -66,11 +73,13 @@ while IFS=$'\t' read -r file line target; do
   # "/"로 시작하는 링크는 GitHub에서 레포 루트 기준
   if [[ "$target" == /* ]]; then base=.; else base=$(dirname "$file"); fi
   resolved=$(realpath -m --relative-to=. "${base}/${target}")
-  if [[ "$resolved" == "$PUBLIC_EXCLUDE" || "$resolved" == "${PUBLIC_EXCLUDE}/"* ]]; then
-    dangling+="  ${file}:${line} → ${resolved}"$'\n'
-  fi
+  for dir in "${PUBLIC_EXCLUDE[@]}"; do
+    if [[ "$resolved" == "$dir" || "$resolved" == "${dir}/"* ]]; then
+      dangling+="  ${file}:${line} → ${resolved}"$'\n'
+    fi
+  done
 done <<<"$link_candidates"
-[[ -z "$dangling" ]] || die "${PUBLIC_EXCLUDE}/ 밖의 마크다운이 ${PUBLIC_EXCLUDE}/를 링크합니다. 필요한 내용을 그 마크다운으로 옮기거나 링크를 지우세요:"$'\n'"${dangling}"
+[[ -z "$dangling" ]] || die "올라가는 마크다운이 공개 레포에 올리지 않는 폴더(${PUBLIC_EXCLUDE[*]})를 링크합니다. 필요한 내용을 그 마크다운으로 옮기거나 링크를 지우세요:"$'\n'"${dangling}"
 
 # CHANGELOG 절 형식: "## v2.69 — 제목" 다음 줄부터 다음 "## " 전까지가 본문
 heading="## ${VERSION}"
@@ -92,7 +101,7 @@ existing_tag=$(git ls-remote --tags "$PUBLIC_REMOTE" "refs/tags/${VERSION}")
 # 공개 쪽 태그를 로컬로 받아 오지 않는다(비공개 태그 체계와 섞이지 않게)
 git fetch -q --no-tags "$PUBLIC_REMOTE"
 # HEAD의 최상위 항목에서 제외 폴더만 걷어 낸 트리
-tree=$(git ls-tree -z HEAD | grep -zv $'\t'"${PUBLIC_EXCLUDE}"'$' | git mktree -z)
+tree=$(git ls-tree -z HEAD | grep -zv "${tree_filters[@]}" | git mktree -z)
 parent_args=()
 if parent=$(git rev-parse -q --verify "refs/remotes/${PUBLIC_REMOTE}/main"); then
   [[ "$(git rev-parse "${parent}^{tree}")" != "$tree" ]] || die "공개 레포의 최신 릴리즈와 파일이 같아 올릴 것이 없습니다"
