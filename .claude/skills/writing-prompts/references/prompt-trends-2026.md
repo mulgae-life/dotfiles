@@ -221,6 +221,7 @@ npx promptfoo@latest eval  # https://github.com/promptfoo/promptfoo
 | 검증 수단 제공 | **권장** | Argon·Carbon 대상. 테스트·로그·스크린샷·검증 스크립트와 기준 점수 |
 | 길이 목표 지시 | **효과 없음** | "The model does not follow length targets." 깊이는 `thinking_level`로 |
 | 명시 캐싱 | **미지원** | 암시 캐싱만. 고정 내용을 프롬프트 앞에 |
+| 대화 중간 지시 변경 | **`system_input`** | Developer API Interactions의 Carbon·Hydrogen·Neon `model` 요청 전용(Preview). 앞 턴의 캐시를 유지한 채 지시와 사용자 함수를 바꿈 |
 
 ---
 

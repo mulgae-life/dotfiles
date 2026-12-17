@@ -771,6 +771,12 @@ response = client.responses.create(
 - 사용자가 새 턴을 시작하면 마감이 24시간으로 갱신됩니다. 도구 결과를 돌려주거나 작업 중에 지시를 더하는 것은 마감을 바꾸지 않고, 압축 뒤에도 마감은 그대로입니다
 - 턴 도중에 갱신하려면 도구 결과 뒤에 `{"type": "configuration_update", "reasoning": {"experimental": {"persistent": {"deadline": "24h"}}}}` 항목을 덧붙입니다. 최상위 `reasoning`에 `"24h"`를 다시 넣는 것으로는 갱신되지 않습니다
 - 도구 대기 시간도 마감에 포함됩니다. 다음 단계를 시작하기 전에 시간이 끝나면 `status`가 `incomplete`이고 `incomplete_details.reason`이 `reasoning_deadline_exceeded`입니다. 마감 뒤에 도구 결과만 보내면 HTTP 400이므로 같은 `input`에 도구 결과와 `configuration_update`를 함께 넣습니다
+- `previous_response_id`로 이어도 이전 요청의 최상위 `instructions`는 적용되지 않으므로, 계속 필요한 지시는 요청마다 다시 보냅니다
+- 인증이 필요한 원격 MCP 서버의 `authorization` 토큰은 저장되지 않으므로 요청마다 현재 토큰을 넣습니다. 마감이 남아 있어도 토큰 수명은 늘지 않습니다
+- 외부 상태를 바꾸는 함수는 앱이 도중에 죽을 때를 대비합니다
+  - 실행 전: 작업 내용과 `call_id`를 영구 저장소에 기록합니다. 민감한 작업이면 현재 인수가 승인 범위에 드는지도 확인합니다
+  - 실행 후: 결과를 같은 곳에 저장합니다
+  - 복구할 때: 저장한 결과를 같은 `call_id`의 `function_call_output`으로 돌려줍니다. 저장한 결과가 없으면 외부 시스템에서 처리 여부를 먼저 확인하고, 이미 처리된 변경은 다시 실행하지 않습니다
 - Conversations API, `truncation` 파라미터, Multi-agent와는 함께 쓸 수 없습니다
 - 6.2 Astra에서 Pro 모드를 쓰던 자리의 공식 권고가 지속 추론입니다("we recommend trying out persistent reasoning instead"). 비용이 크므로 고정 추론 수준과 같은 작업으로 견준 뒤 정합니다
 

@@ -103,7 +103,7 @@ Linux와 다르게 설치하는 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)
 | | `/harness-evolve` | 세션 회고로 agent-guide 개선점 하나를 반영하고 다음 회고에서 효과 확인 | 자체 |
 | | `/skill-creator` | 새 스킬 생성 가이드 | Anthropic 이식 |
 | 코드 품질 | `/code-review` | 심각도 등급별 심층 리뷰 리포트 | Anthropic 차용 (오탐 기준만) |
-| | `/work-verify` | 작업 후 빠른 점검 | 자체 |
+| | `/work-verify` | 방금 한 작업의 누락·오류·코드 구조·문체를 점검하고 바로 개선 | 자체 |
 | | `/work-plan` | Phase별 코드 예시 포함 작업 계획서 | 자체 |
 | | `/code-simplifier` | 기능 보존 리팩토링 | Anthropic 이식·확장 |
 | | `/feedback-analysis` | 사용자 피드백 분석·우선순위 | 자체 |
@@ -167,7 +167,7 @@ Linux와 다르게 설치하는 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)
 | 스킬 | `.claude/skills/` | `~/.agents/skills` 링크 | `~/.gemini/config/skills` 링크 |
 | 모델·effort | 기본값 추종(서브에이전트만 Opus·`high` 강제) | 기본값 추종 | 기본값 추종 |
 | 상태줄 | `statusline-command.sh` | `[tui].status_line` 내장 항목 | `cli/statusline-command.sh` |
-| 검증 버전 | 2.1.347 | 0.177.4 | `agy` 1.5.31 (IDE 층 미검증) |
+| 검증 버전 | 2.1.351 | 0.178.0 | `agy` 1.5.32 (IDE 층 미검증) |
 
 ## 📁 디렉토리 구조
 

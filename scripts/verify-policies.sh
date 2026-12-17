@@ -70,7 +70,7 @@ run_agy() {
   for must in 'command(rm -rf /)' 'command(rm -rf ~)' 'command(rm -rf .)' 'command(mkfs)' 'command(reboot)' 'command(crontab -r)'; do
     chk "deny 필수: $must" "jq -e --arg m '$must' '.permissions.deny | index(\$m) != null' '$AGY_SETTINGS' >/dev/null"
   done
-  # SKILL.md 본문: agy는 frontmatter 뒤 본문(앞뒤 공백 제외)의 앞 24,000바이트만 읽는다(1.4.x `agy plugin validate` 경고와 같은 계산)
+  # SKILL.md 본문: agy는 본문을 미리 넣을 때 frontmatter 뒤 본문(앞뒤 공백 제외)의 앞 24,000바이트만 읽는다(1.4.x `agy plugin validate` 경고와 같은 계산)
   # skill-creator는 영문 원문을 유지하는 이식 스킬이라 예외 (docs/DECISIONS.md 5절)
   local skill bytes over=""
   for skill in "$REPO"/.claude/skills/*/SKILL.md; do

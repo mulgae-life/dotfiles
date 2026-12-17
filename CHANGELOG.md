@@ -2,6 +2,11 @@
 
 버전마다 무엇이 바뀌었는지 적는다. 결정의 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)에 있고, 공개 레포의 [릴리즈 노트](https://github.com/mulgae-life/dotfiles/releases)는 같은 버전 절의 내용이다.
 
+## v2.85 — `work-verify`가 찾은 문제를 고치는 것까지 맡고 스킬의 모델 지정을 없앰
+- `work-verify` 개편. "점검해줘"를 받으면 이번 작업의 변경분을 직접 읽고 점검한 뒤, 문체 문제까지 고치고 다시 확인함. 산문체, TMI, 스파게티 코드, 중복, 구조를 독립 항목으로 두고, 동작이 바뀐 코드는 수정 전 동작이면 실패하는 테스트가 있는지도 봄. 본문과 문체 대조표를 개조식으로 줄이고 `verifier`를 같은 기준으로 맞춤. Codex는 직접 한 작업을 점검할 때만 고치고, 검토만 맡으면 보고만 함. 세 도구 보안 지침의 "점검만 맡은 경우"도 "검토만 맡은 경우"로 변경
+- `work-verify`·`update-docs`·`init-project`·`harness-evolve`에서 `model`과 `effort` 지정 삭제. 스킬을 불러도 대화에서 쓰던 모델과 추론 수준이 그대로 유지됨
+- 모델 문서 갱신. Gemini 4는 Developer API의 Argon 지원 중단, 대화 중간 지시 변경(`system_input`), 캐시 보존 조건과 2027-01-12부터 붙는 캐시 쓰기 요금을 더하고, GPT-6.3은 지속 추론에서 요청마다 다시 보낼 값과 복구 절차를 더함. 검증 버전을 Claude Code 2.1.351, Codex 0.178.0, agy 1.5.32로 갱신
+
 ## v2.84 — GPT-6.3 Astra를 더하고 Codex 스킬 목록에 호출 조건을 유지함
 - `writing-prompts`에 GPT-6.3 Astra 패턴 문서 추가(넓은 서식·코딩 스타일 지시 덜어내기, 멈춤 조건과 변경 범위, 지속 추론, 오디오·비디오 입력, effort 재측정, 6.2 Astra에서의 마이그레이션). `llm-api-guide`의 Responses API 문서에 6.3 절을 더하고 세 스킬의 예시 모델을 `gpt-6.3-astra`로 변경. 6.3을 새 세대로 세어 GPT-5.6 전용 패턴 문서를 스킬에서 빼고, GPT-6에서도 유효한 8섹션 계약과 API 기능 설명은 `gpt6-patterns.md`로 옮김
 - Codex 설정에 `features.omit_skill_descriptions = false` 추가. Codex 0.176.0부터 기본값이 모델에 주는 스킬 목록에서 `description`을 빼 이름과 경로만 싣기 때문. `cowork-set`의 `peer.sh`가 Codex 입력창 위아래의 테두리 줄 때문에 유휴인 창을 작업 중으로 판정하던 것 수정

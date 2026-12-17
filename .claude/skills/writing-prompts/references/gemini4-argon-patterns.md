@@ -21,7 +21,7 @@
 
 목표와 성공 조건, 검증 수단, 되돌릴 수 없는 단계 앞 확인의 세 항목은 Argon·Carbon에만 적용한다. Hydrogen은 나머지 항목에 [§1.2](#12-hydrogen-차이-체크리스트)를, Neon은 [§1.3](#13-neon-차이-체크리스트)을 더해 적용한다.
 
-- [ ] **ID·서비스·API 방식 확정**: `gemini-4-argon`·`gemini-4-carbon`·`gemini-4-hydrogen`·`gemini-4-neon` 가운데 대상과 실제 서비스·API 경로를 확인한다. agy의 `-low`·`-medium`·`-high`·`-xhigh` 변형을 API 모델 ID로 쓰지 않는다
+- [ ] **ID·서비스·API 방식 확정**: `gemini-4-argon`·`gemini-4-carbon`·`gemini-4-hydrogen`·`gemini-4-neon` 가운데 대상과 실제 서비스·API 경로를 확인한다. Developer API의 `gemini-4-argon`은 2026-12-15부터 Carbon이 Carbon 요율로 응답하고 새 프로젝트는 호출할 수 없으므로 Carbon(빠른 응답은 Neon)으로 바꾼다. Cloud에서는 계속 제공한다. agy의 `-low`·`-medium`·`-high`·`-xhigh` 변형을 API 모델 ID로 쓰지 않는다
 - [ ] **목표와 성공 조건을 먼저**: 장시간 실행 전에 측정 가능한 목표·성공 조건·이정표를 정한다. 시작 전에 경계 사례·성공 조건 질문과 도구 접근 확인을 하게 한다
 - [ ] **검증 수단 제공**: 테스트·로그·스크린샷처럼 기존 검증 수단을 주고, 부족하면 재현 가능한 검사와 기준 결과를 마련한다. 잴 것이 아예 없으면 기준 측정부터 만들게 한다
 - [ ] **되돌릴 수 없는 단계 앞 확인**: 끝까지 자율 실행하게 하되 되돌릴 수 없는 단계에서는 멈춰 확인받게 한다
@@ -30,6 +30,11 @@
   - 세션 중간에 `thinking_level`을 바꾸지 않는다(접두부 전체 무효)
   - 지연 로딩하지 않는 도구의 목록과 배열 순서를 고정한다. 직렬화된 도구 선언이 달라지면 `system_instruction`과 이력까지 무효다. 지연 로딩 도구는 이름순으로 직렬화돼 배열 순서가 캐시에 영향을 주지 않는다
   - 타임스탬프·UUID·세션 ID는 `system_instruction`이 아니라 마지막 user 메시지에 넣는다
+- [ ] **대화 중간의 지시 변경은 `system_input`**(Developer API Interactions `v1beta`, Preview): `system_instruction`이나 `tools`를 고치면 캐시가 무효가 된다
+  - Carbon·Neon·Hydrogen의 `model` 요청만 지원한다. `content`에는 텍스트만 넣고, 도구를 더하거나 뺄 때만 텍스트를 생략할 수 있다
+  - `user_input` 바로 앞에 턴당 하나만 두고, `function_result`와 같은 요청에는 넣지 않는다(400)
+  - 앞선 지시는 지워지지 않으므로 무엇이 바뀌었는지 함께 적는다
+  - 사용자 함수는 `added_tools`·`removed_tools`로 바꾸고 최상위 `tools`는 처음 목록을 매 턴 그대로 보낸다
 - [ ] **`previous_interaction_id`는 대화 턴만 저장**: `tools`·`system_instruction`·`generation_config`는 매 턴 같은 값을 다시 보낸다. 값이 달라지면 접두부가 바뀌고, `tools`를 빼면 모델은 이미 호출한 도구만 안다
 - [ ] **도구 직전 텍스트**: 도구 호출 앞에 구조 없는 텍스트를 두지 않고 지시는 `\n\n`으로 구분한다. 중간 메모는 `update`(`previous_step`·`plan`·`next_step`) 같은 전용 함수로
 - [ ] **제거**: `temperature`·`top_p`·`top_k`·`candidate_count`, `thinking_budget`·`minimal`, 미리 채운 model 턴. Cloud면 `frequency_penalty`·`presence_penalty`도
@@ -46,7 +51,7 @@
 | Cloud 사이버 변형 | `gemini-4-argon-cyber-permissive`, 기본 `HIGH` | `gemini-4-carbon-cyber-permissive`, 기본 `HIGH` | 문서에 없음 | `gemini-4-neon-cyber-permissive`, 기본 `HIGH` |
 | 선택 기준 | 대부분의 고급 개발·지식 작업, 빠른 반복. 현행 권장 구성에는 없음 | 장시간 비동기 작업과 깊은 검증. Neon `high`·`xhigh`로 막힌 문제를 넘길 모델 | 일상 코딩, 도구를 쓰는 에이전트, 멀티모달 문서 작업, 병렬 서브에이전트 실행. 3.8 Flash의 권장 업그레이드이자 새 프로젝트의 기본 출발점 | 개발자나 코딩 에이전트가 답을 기다리는 복잡한 대화형 소프트웨어·지식·과학 작업. 3.1 Pro Preview에서 하던 작업과 Argon의 일반 코딩·기업 추론 작업을 옮길 모델 |
 | Developer API 일반 입력 / 출력 | 11-30까지 `$2 / $10`, 12-01부터 `$4 / $20` | 11-30까지 `$2 / $10`, 12-01부터 `$4 / $20` | `$1.50 / $7.50` | `$3 / $15` |
-| 제공 경로 | 유료 Gemini API·AI Studio, Cloud, Antigravity | 유료 Gemini API·AI Studio, Cloud, Antigravity | 무료·유료 Gemini API·AI Studio, Cloud, Antigravity | 유료 Gemini API, AI Studio(Google AI Pro·Ultra 구독), Cloud(검증된 기업 고객), Antigravity |
+| 제공 경로 | Cloud, Antigravity(Enterprise). Developer API는 2026-12-15 지원 중단 | 유료 Gemini API·AI Studio, Cloud, Antigravity | 무료·유료 Gemini API·AI Studio, Cloud, Antigravity | 유료 Gemini API, AI Studio(Google AI Pro·Ultra 구독), Cloud(검증된 기업 고객), Antigravity |
 | Antigravity 자격 | Enterprise만(Free·Plus·Pro·Ultra 미지원) | 유료 Pro·적격 프리미엄 기기 체험판, Ultra, Enterprise; ADC는 프로젝트 접근 권한 필요 | 모든 요금제(Free·Plus 포함) | 유료 Pro·적격 프리미엄 기기 체험판, Ultra, Enterprise |
 
 사이버 변형은 별도 승인 조건을 따른다. 아래 API 계약은 Argon·Carbon 공통이며, 서비스별 차이는 그대로 구분한다. Hydrogen이 다른 항목은 §1.2, Neon은 §1.3에 있다.
@@ -57,17 +62,30 @@
 | 출력 한도 | 총 출력 예산 기본 65,536. 두 API의 포그라운드 한 구간은 직접 비스트리밍 HTTP 32,768·스트리밍 65,536. 최신 SDK는 자동 이어 쓰기로 전체 결과를 합침. 최대 1,048,576 − 입력 토큰 |
 | 사고 수준 | `low`·`medium`·`high` (기본 `medium`). `minimal` 없음 |
 | `thinking_budget` | Gemini API GenerateContent: 가까운 수준으로 바뀌고 경고 / Cloud: 400 |
-| 캐싱 | 암시 캐싱만, 적중 95% 할인. Gemini API·Cloud 모두 최소 4,096토큰. Cloud는 지속형 캐싱(durable caching) 기본 |
+| 캐싱 | 암시 캐싱만, 적중 95% 할인. Gemini API·Cloud 모두 최소 4,096토큰. 보존과 쓰기 요금은 표 아래 |
 | 입력·출력 | 텍스트·이미지·영상·음성·PDF → 텍스트. 이미지·음성 생성, Live API 미지원 |
 | 도구 | 함수 호출·코드 실행·구조화 출력·검색·지도·URL·파일 검색. 컴퓨터 사용은 2026-10-30 GA |
 | 캐시 읽기 | Developer API 일반 요율은 11-30까지 `$0.10`, 12-01부터 `$0.20`. 무료 API 등급 미지원. Cloud 가격은 별도 확인 |
+
+**캐시 보존**
+
+- **Cloud**: 지속형 캐싱(durable caching)이 기본이다
+- **Developer API**: 메모리에서 밀려난 접두부를 디스크에 최대 12시간 더 둘 수 있다. 보존을 보장하지는 않는다. 데이터 무보존(ZDR) 예외를 승인받은 프로젝트는 메모리만 쓴다
+
+**캐시 쓰기 요금(2027-01-12부터)**
+
+- **Developer API**: Gemini 4 전 모델에 서비스 등급별 기본 입력 요율의 1.25배. Batch는 제외
+- **Cloud**: Hydrogen 이후 모델에 표준 입력 요율의 1.25배. 보존 시간을 늘리면 더 올라간다
+- **쓰기 끄기**: Developer API에서 접두부를 다시 쓰지 않는 요청에 지정한다. 이미 있는 캐시는 계속 읽는다
+  - Interactions: `"cache_control": {"mode": "off"}`. 다음 턴으로 이어지지 않으므로 매 턴 지정한다
+  - GenerateContent(REST): `"cacheControl": {"mode": "OFF"}`
 
 ### 1.1 Carbon 차이 체크리스트
 
 - [ ] **Argon 기반의 같은 계열**: 요청 스키마는 유지한다. 공통 계약을 서로 다르게 복제하지 않는다
 - [ ] **사고량·비용 재평가**: 복잡한 과제에서 Argon보다 사고·검증에 더 많은 토큰과 시간을 쓴다. 단가가 같다고 작업 비용이 같지는 않다
 - [ ] **속도가 필요하면 Neon·Hydrogen**: Carbon은 어려운 원인 분석·설계·감사·수학·과학 작업부터 평가하고, 속도가 필요한 작업은 Neon이나 Hydrogen에 둔다
-- [ ] **역할 분담은 선택지**: 필요하면 Carbon `medium`·`high`가 설계·조율·검증을, Argon·3.8 Flash가 독립적인 구현을 맡는다. `/swarm`은 미리보기이며 위임 의무가 아니다
+- [ ] **역할 분담은 선택지**: 필요하면 Carbon `medium`·`high`가 설계·조율·검증을, Argon·3.8 Flash가 독립적인 구현을 맡는다. Argon은 직접 고를 수 있는 Cloud·Antigravity(Enterprise)에서만 쓴다. `/swarm`은 미리보기이며 위임 의무가 아니다
 - [ ] **추가 스킬·회고는 제안으로**: 공식 `gemini-frontend-design` 스킬과 회고 후 시각 설명을 검토하되, 기존 디자인 체계를 무시하거나 지침 파일을 자동 수정하지 않는다
 
 ### 1.2 Hydrogen 차이 체크리스트

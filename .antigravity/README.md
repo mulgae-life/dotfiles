@@ -26,12 +26,18 @@ Claude Code / Codex CLI와 같은 원칙(자율성 우선, 확인 프롬프트 �
 
 | 대상 | 경로 | 방식 |
 |------|------|------|
-| 전역 지침 (CLI·IDE) | `~/.gemini/GEMINI.md` | 심볼릭 링크 하나. CLI 마이그레이션 문서([docs/cli/gcli-migration](https://antigravity.google/docs/cli/gcli-migration/))와 IDE 문서([docs/ide/rules](https://antigravity.google/docs/ide/rules/))가 모두 이 경로를 전역 규칙으로 명시하고, `/context` 패널의 자동 로드 목록에도 이 경로만 뜬다. `~/.gemini/config/GEMINI.md`·`AGENTS.md`도 로드되지만(마커 실측) 비공식 경로이고, 둘 다 두면 같은 지침이 두 번 주입된다(1.1.28 마커 실측 — 두 경로에 다른 표식을 두자 모델이 둘 다 나열). 1.2.15부터는 두 경로가 같은 파일을 가리키는 링크면 한 번만 주입된다(변경 이력 기준, 미실측). 별도 디렉토리에서 실행해도 주입되므로 cwd 상속이 아니라 전역이다. IDE에서 실제 로드는 미실측 |
+| 전역 지침 (CLI·IDE) | `~/.gemini/GEMINI.md` | 심볼릭 링크 하나. `~/.gemini/config/`에는 지침을 두지 않는다(이유는 표 아래) |
 | 스킬 | `~/.gemini/config/skills` → `.claude/skills` | 심볼릭 링크. `agy`가 첫 실행 시 `~/.gemini/antigravity-cli/skills → ~/.gemini/config/skills` 링크를 스스로 만들므로 후자는 관리하지 않는다. `agy -p /skills`로 레포 스킬 전부 인식 확인. 1.5.16부터 `~/.agents/skills`도 탐색하지만 이름이 겹치면 `~/.gemini` 쪽을 쓰므로 같은 스킬이 두 번 뜨지 않는다(1.5.21 실측) |
 | CLI 설정 | `~/.gemini/antigravity-cli/settings.json` | `cli/settings.json` 병합. `agy`가 `model`·`trustedWorkspaces`·승인 캐시를 되쓰고 희소 저장(기본값 미기록)하므로 복사 금지 |
 | 상태줄 | `settings.json`의 `statusLine` → `~/.antigravity/cli/statusline-command.sh` | `{"type":"command","command":…,"stack_with_default":true}`. 스크립트는 stdin으로 JSON을 받는다(1.1.28 실측): `model.display_name`·`model.effort`, `context_window.used_percentage`(1.5.30부터 자동 압축 한도 기준, `context_window_size`는 창 1,048,576 그대로), `quota.{gemini,3p}-{5h,weekly}.remaining_fraction`·`reset_time`, `workspace.project_dir`, `agent_state`. Claude Code 페이로드와 같은 골격이라 스크립트를 이식했고, 쿼터만 남은 비율→사용률로 환산하고 모델 계열(Gemini/Claude·GPT)에 따라 버킷을 고른다. 턴 종료와 모델·`effort` 변경 시 재실행되고, 1분 넘게 이어지는 턴에서는 약 1분마다 쿼터가 갱신돼 턴이 끝나기 전에 상태줄에 반영된다(1.5.16 도입, 1.5.21 실측). 모델을 바꾸면 `context_window_size`도 그 모델 것으로 바뀐다(Claude 모델 선택 시 사용률이 뛰는 이유). `stack_with_default`는 내장 줄(단축키 힌트·모드 배지·설정 저장 실패 알림)을 위에 남긴다 — `/statusline` 명령으로 설정하면 이 플래그 없이 저장되므로 재설치 병합으로 복원된다. 쿼터 버킷은 `gemini`와 `3p` 둘뿐이고 `/usage`는 Neon·Carbon·Hydrogen·Orchestrator를 모두 `gemini` 그룹에 넣는다(1.5.21 실측, Pro). Orchestrator는 표시명이 `Orchestrator (Neon)`·`Orchestrator (Carbon)`·`Orchestrator (Argon)`이고 `effort`가 실리지 않아, 괄호를 떼지 않고 Gemini 계열로 다룬다. Orchestrator의 계획 모델이나 실행 모델을 Claude로 고르면 그 역할의 호출은 `3p` 버킷에서 차감되지만, 페이로드에 그 구성이 실리지 않아 상태줄은 `gemini` 버킷을 보여 준다(1.5.21 실측). 버킷 ID는 `agy -p "/usage" --output-format json`(쿼터 소모 없음)으로 확인했고 상태줄 페이로드에도 같은 키로 실린다. Neon·Carbon·Hydrogen·Orchestrator의 창도 1,048,576이다(1.5.21 실측) |
-| 훅 | `~/.gemini/config/hooks.json` | 사용 0개. 파일 자체는 로드됨을 실측(PreInvocation `ephemeralMessage` 주입·Stop 발화 확인) |
+| 훅 | `~/.gemini/config/hooks.json` | 사용 0개. 파일이 로드되고 훅이 실행되는 것은 실측했다(PreInvocation 주입, Stop 실행). 훅을 추가할 때는 지원 중단 예정인 `ephemeralMessage` 대신 `systemMessage`로 주입한다([훅 문서](https://antigravity.google/docs/hooks/)) |
 | MCP | `~/.gemini/config/mcp_config.json` | 레포 미관리 |
+
+전역 지침 경로:
+
+- CLI 문서([docs/cli/gcli-migration](https://antigravity.google/docs/cli/gcli-migration/))와 IDE 문서([docs/ide/rules](https://antigravity.google/docs/ide/rules/))가 모두 `~/.gemini/GEMINI.md`를 전역 규칙으로 명시한다. `/context`의 자동 로드 목록에도 이 경로만 뜬다.
+- `~/.gemini/config/GEMINI.md`·`AGENTS.md`도 전역 규칙으로 로드된다([규칙 문서](https://antigravity.google/docs/rules/)). 두 곳에 다른 파일을 두면 지침이 두 번 주입된다(1.1.28 실측). 1.2.15부터 같은 파일을 가리키는 링크는 한 번만 주입된다(변경 이력 기준, 미실측).
+- 레포 밖 디렉토리에서 실행해도 주입된다. IDE에서 실제로 로드되는지는 재지 않았다.
 
 Gemini 4 Carbon은 유료 Google AI Pro(적격 프리미엄 기기 체험판 포함)·Ultra·Enterprise에 제공되고 Gemini 공용 쿼터에 포함된다([모델 표](https://antigravity.google/docs/models/)). Enterprise는 라이선스와 관리자 허용 모델 목록을 확인한다([공식 발표](https://antigravity.google/blog/gemini-4-carbon-in-google-antigravity)). CLI 1.5.5는 ADC(`AGY_ADC_AUTH`) 로그인에 Carbon Low·Medium·High를 추가했으며 프로젝트 접근 권한은 별도 조건이다([변경 기록](https://antigravity.google/docs/changelog/)). Pro 계정의 상태줄 페이로드에 Carbon 전용 버킷 키는 없다(쿼터 키는 `gemini-*`·`3p-*` 넷뿐, 1.5.21 실측).
 
@@ -41,7 +47,7 @@ Orchestrator는 계획 모델이 계획·검토하고 실행 모델이 구현하
 
 Neon을 지원하는 요금제에서 모델을 고른 적이 없으면 새 대화는 Neon으로 시작하고, 이미 고른 모델은 유지된다([모델 표](https://antigravity.google/docs/models/)). 이 레포는 `model`을 고정하지 않으므로 `/model`로 바꾼다.
 
-`~/.gemini/config/rules/*.md`도 전역 규칙으로 로드되지만 프론트매터 `trigger: always_on`이 있어야 한다(없으면 `Invalid rule trigger`로 무시). 이 레포는 GEMINI.md 단일 파일을 쓰므로 사용하지 않는다.
+`~/.gemini/config/rules/*.md`도 전역 규칙으로 로드되지만 프론트매터에 `trigger`(`always_on`·`model_decision`·`glob`·`manual`)가 있어야 한다(없거나 다른 값이면 무시). 이 레포는 GEMINI.md 단일 파일을 쓰므로 사용하지 않는다.
 
 ### settings 병합 계약 (`install.sh` `merge_agy_settings`)
 
@@ -91,7 +97,7 @@ Claude deny의 Bash 규칙과의 차이: 글롭이 없고 `regex:` 규칙도 쓰
 |------|------|------|
 | `permissions.{allow,ask,deny}` 구조·우선순위 Deny > Ask > Allow | 🟢 검증 | CLI 공식 문서와 일치 |
 | `Bash(<pattern>)`·`Read()`/`Write()` 매처 | 🔴 오류 | 실제는 `command(...)`·`read_file(...)`/`write_file(...)`. CLI 값은 `cli/settings.json`이 대체. IDE용은 재작성 대상 |
-| `hooks.before_tool_call` 이벤트·settings.json 내 훅 | 🔴 오류 | 실제 이벤트는 `PreToolUse`/`PostToolUse`/`PreInvocation`/`PostInvocation`/`Stop`, 위치는 별도 `hooks.json` |
+| `hooks.before_tool_call` 이벤트·settings.json 내 훅 | 🔴 오류 | 실제 이벤트는 `SessionStart`/`PreToolUse`/`PostToolUse`/`PreInvocation`/`PostInvocation`/`Stop`, 위치는 별도 `hooks.json` |
 | 훅 matcher 셸 도구명 | 🟢 검증 | `run_command` |
 | `agentSettings.*` 키 명 | 🟡 추정 | GUI 라벨 기준. 설치 후 diff 필요 |
 | IDE 글로벌 settings 경로 | 🟡 미확정 | macOS `~/Library/Application Support/Antigravity/User/settings.json`, Windows `%APPDATA%/Antigravity IDE/User/settings.json`(install.sh가 병합), Linux 미검증(건너뜀) |

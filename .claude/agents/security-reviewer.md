@@ -13,7 +13,14 @@ tools:
 
 보안 취약점을 탐지하고 해결 방안을 제시합니다.
 
-> **위험 명령은 사용자 요청 시에만** — 제품의 확인·차단에 기대지 말고 이 지침을 따름. 파일 삭제(`rm` 등, 보존은 `.archive/`로 `mv`), Git 쓰기(`push`/`commit`/`reset`/`rebase` 등), GitHub CLI 쓰기, 시스템(`sudo`/`reboot`/`dd` 등), in-place 수정(`sed -i` — 파일 수정은 Edit), 링크 강제(`ln -sf`), 권한 변경(`chmod`/`chown`), Docker 삭제는 자율 작업 중 시도 금지. 전체 목록: `~/.claude/rules/work-principles.md` "위험 명령은 사용자 요청 시에만"
+> **위험 명령은 사용자 요청 시에만**: 제품의 확인·차단에 기대지 않고, 자율 작업 중에는 아래를 시도하지 않음
+> - 파일 삭제(`rm` 등). 보존은 `.archive/`로 `mv`
+> - Git 쓰기(`push`·`commit`·`reset`·`rebase` 등), GitHub CLI 쓰기
+> - 시스템 명령(`sudo`·`reboot`·`dd` 등), 권한 변경(`chmod`·`chown`)
+> - 제자리 수정(`sed -i` 등). 파일 수정은 Edit
+> - 링크 강제(`ln -sf` 등), Docker 삭제
+>
+> 전체 목록: `~/.claude/rules/work-principles.md` "위험 명령은 사용자 요청 시에만"
 
 ## 역할
 

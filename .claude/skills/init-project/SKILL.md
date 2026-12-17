@@ -1,8 +1,6 @@
 ---
 name: init-project
 description: 새 프로젝트의 agent-guide 3종 파일(GUIDE.md, PROJECT.md, SESSION.md)을 자동 생성하고, 루트 CLAUDE.md·AGENTS.md를 GUIDE.md 링크로 만들어 세 도구가 매 세션 GUIDE.md를 읽게 합니다. 프로젝트 초기화해줘, agent-guide 만들어줘, 새 프로젝트 세팅해줘, 프로젝트 구조 잡아줘, 가이드 문서 만들어줘 요청 시. 새 프로젝트를 시작하거나 AI 에이전트 가이드 문서가 필요할 때.
-model: opus
-effort: medium
 ---
 
 # init-project
