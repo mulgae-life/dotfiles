@@ -28,13 +28,12 @@ git clone --depth 1 https://github.com/mulgae-life/dotfiles.git ~/dotfiles
                                     → 레포에서 고친 뒤 재설치
 ```
 
-- 재설치하면 런타임에서 바꾼 모델·effort 같은 값은 레포 기본으로 돌아온다.
+- 재설치하면 Claude Code와 Codex는 런타임에서 바꾼 모델·effort 같은 값이 레포 기본으로 돌아온다. Antigravity CLI는 레포가 관리하는 키만 바뀌고 고른 모델은 남는다.
 - `jq`가 없으면 자동 설치를 시도한다.
 - 스킬 의존성도 함께 설치한다.
   - 사용자 권한: `visual-check`(Playwright·Chromium), `office-docs`(파이썬 가상환경·npm 패키지·나눔고딕)
   - 관리자 권한(LibreOffice·poppler): `sudo apt-get`을 시도하고, 실패하면 수동 명령을 안내한다.
   - 링크만 다시 걸 때는 `--skip-deps`.
-- `install.sh`의 Antigravity IDE 설정 동기화는 macOS와 Windows(Git Bash로 실행할 때)에서만 한다.
 
 ### Windows (PowerShell · CMD, WSL 없이)
 
@@ -50,7 +49,7 @@ git clone --depth 1 https://github.com/mulgae-life/dotfiles.git "$HOME\dotfiles"
 - 개발자 모드를 켜 둔다(설정 앱에서 "개발자용" 검색). 꺼져 있으면 `init-project`가 루트 `CLAUDE.md`·`AGENTS.md` 링크를 만들지 못한다.
 - 데스크톱 앱에서 확인 없이 실행하려면 Settings → Claude Code의 "Allow bypass permissions mode"를 켠다.
 - `jq`가 없으면 `winget`으로 설치를 시도한다.
-- 스킬 의존성 설치와 Antigravity IDE 설정 동기화는 하지 않는다.
+- 스킬 의존성 설치는 하지 않는다.
 - agy는 레포 상태줄을 설치하지 않고, deny 규칙도 Windows에서는 거의 걸리지 않는다(정적 분석 결과이며 실측 전). 근거는 [.antigravity/README.md](.antigravity/README.md).
 
 Linux와 다르게 설치하는 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)에 있다.
@@ -63,7 +62,7 @@ Linux와 다르게 설치하는 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)
 | 무프롬프트 실행 | 확인 없이 실행. 기본은 파국형 명령(루트·홈 삭제, 디스크 파괴, 전원 조작 등)만 차단하고, Claude는 절대경로나 `./`·`../`로 시작하는 경로의 재귀 삭제(`rm -rf`)도 차단 |
 | 에이전트 자동 위임(Claude Code) | 보안 민감 코드 작성·수정 → `security-reviewer`, 아키텍처 결정이 필요한 복잡한 작업 → `planner` |
 | 데스크톱 알림 | 입력 대기·턴 완료 시 `notify-send` |
-| 상태줄 | 입력창 아래에 프로젝트 · 모델 · effort · 컨텍스트 사용률 · 5시간/주간 한도를 세 도구 모두 표시 |
+| 상태줄 | 입력창 아래에 프로젝트 · 모델 · effort · 컨텍스트 · 사용 한도를 세 도구 모두 표시. 한도는 5시간·주간이고 Codex는 주간만 |
 | compact 리마인더 | 컨텍스트 압축 뒤 "요약을 믿지 말고 파일을 다시 읽으라, 새 요청이 있으면 그것부터"를 주입 |
 
 ## 🎯 사용법
@@ -150,7 +149,6 @@ Linux와 다르게 설치하는 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)
 | 도구 | 이벤트 | 동작 |
 |------|--------|------|
 | Claude Code | PreToolUse(`mcp__.*`) | MCP 자동 승인 |
-| | PreToolUse(`Agent`) | 서브에이전트 effort `high` 지정 |
 | | Notification | 알림 |
 | | SessionStart(compact) | 리마인더 |
 | Codex | Stop | 알림 |
@@ -165,9 +163,9 @@ Linux와 다르게 설치하는 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)
 | 설정 | `settings.json` (복사) | `config.toml` (복사) | `cli/settings.json` (관리 키 병합) |
 | 권한 | `bypassPermissions` + deny 90건 (Bash 52 · PowerShell 38) | `approval_policy="never"` + Starlark 규칙 | `always-proceed` + deny 66건 |
 | 스킬 | `.claude/skills/` | `~/.agents/skills` 링크 | `~/.gemini/config/skills` 링크 |
-| 모델·effort | 기본값 추종(서브에이전트만 Opus·`high` 강제) | 기본값 추종 | 기본값 추종 |
+| 모델·effort | 기본값 추종(서브에이전트만 모델은 Opus 강제, effort 기본값은 `high`) | 기본값 추종 | 기본값 추종 |
 | 상태줄 | `statusline-command.sh` | `[tui].status_line` 내장 항목 | `cli/statusline-command.sh` |
-| 검증 버전 | 2.1.351 | 0.178.0 | `agy` 1.5.32 (IDE 층 미검증) |
+| 검증 버전 | 2.1.353 | 0.179.0 | `agy` 1.6.1 |
 
 ## 📁 디렉토리 구조
 
@@ -175,7 +173,7 @@ Linux와 다르게 설치하는 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)
 dotfiles/
 ├── .claude/          CLAUDE.md · rules/ · agents/ · skills/ · settings.json · statusline-command.sh
 ├── .codex/           AGENTS.md · config.toml · rules/ (Starlark 차단 규칙) · hooks/ · skills → ../.claude/skills
-├── .antigravity/     GEMINI.md · cli/settings.json · cli/statusline-command.sh · README.md (실측·병합 계약) · IDE용 settings·hooks (미검증)
+├── .antigravity/     GEMINI.md · cli/settings.json · cli/statusline-command.sh · README.md (실측·병합 계약)
 ├── scripts/          verify-policies.sh (정책 회귀) · agy-live-check.sh (agy 실측) · windows-live-check.cmd (Windows 차단 실측) · publish-release.sh (공개 릴리즈) · policy-cases.tsv · setup-apparmor.sh
 ├── docs/             DECISIONS.md(설계 원칙·결정 기록) · SKILL-SOURCES.md(스킬 출처·상류 갱신 절차)
 ├── install.sh        Linux·macOS·WSL 설치기

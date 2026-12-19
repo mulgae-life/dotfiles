@@ -235,7 +235,9 @@ function Write-Verified([string]$text, [string]$dst) {
 
 function Merge-AgySettings([string]$src, [string]$dst) {
   if (-not (Get-Command jq -ErrorAction SilentlyContinue)) { err "jq 없음 — $dst 병합 불가 (대상 무변경)"; return $false }
-  if (-not (Invoke-Jq @('-e', 'objects|true', $src)).Ok) { err "레포 파일이 JSON 객체가 아님: $src"; return $false }
+  # 객체 하나만 든 파일이어야 한다 — 객체가 둘 이어진 파일은 아래 병합 식이 둘째 객체를 레포 설정으로 읽는다
+  $oneObject = 'if length == 1 then (.[0] | objects | true) else false end'
+  if (-not (Invoke-Jq @('-s', '-e', $oneObject, $src)).Ok) { err "레포 파일이 JSON 객체가 아님: $src"; return $false }
   # Windows의 agy는 상태줄을 cmd /c로 실행해 레포의 bash 명령($HOME 확장)이 동작하지 않으므로 statusLine은 빼고 적용한다
   $repoFilter = 'del(._doc)'
   if ($IsWin) { $repoFilter = 'del(._doc, .statusLine)' }
@@ -254,7 +256,7 @@ function Merge-AgySettings([string]$src, [string]$dst) {
     ok "[COPY]   $dst ← $src"
     return $true
   }
-  if (-not (Invoke-Jq @('-e', 'objects|true', $dst)).Ok) {
+  if (-not (Invoke-Jq @('-s', '-e', $oneObject, $dst)).Ok) {
     err "기존 파일이 유효한 JSON 객체가 아님 — 수동 확인 필요 (대상 무변경): $dst"; return $false
   }
 

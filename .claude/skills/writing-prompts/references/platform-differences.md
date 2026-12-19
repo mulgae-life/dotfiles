@@ -15,7 +15,7 @@ OpenAI GPT, Anthropic Claude, Google Gemini의 프롬프트 엔지니어링 주�
 | **XML Tags** | ✅ 권장 | ✅ 권장 | 구조 표기(XML 또는 Markdown) 하나로 일관 | 구분자 일관성 |
 | **Extended Thinking** | 같은 이름의 기능 없음. 추론 모델은 추론 강도 파라미터로 조절 → 6절 | Claude 5 세대는 기본 켜짐(Opus 5.5·Fable은 끌 수 없음, Sonnet 5.5는 `between_tools`까지, Haiku 5.5는 effort `high` 이하에서 `disabled`), Opus 4.8·Sonnet 4.6은 기본 꺼짐, Haiku 4.5는 확장 사고만 | 끌 수 없음. `minimal`도 끄기가 아님 | - |
 
-Gemini 열은 3.x 기준입니다. Gemini 4(Argon·Carbon·Hydrogen·Neon)는 창이 입력·사고·출력 통합 1,048,576이고, 출력이 64K를 넘으면 API 방식별 장문 출력을 따로 씁니다(Argon·Carbon의 GenerateContent 직접 비스트리밍 REST는 요청당 32K). 명시 캐싱도 없습니다. 이 열의 3.x 처방을 옮겨 쓰지 말고 [gemini4-argon-patterns.md](gemini4-argon-patterns.md)를 봅니다.
+Gemini 열은 3.x 기준입니다. Gemini 4(Argon·Carbon·Hydrogen·Neon·Helium)는 창이 입력·사고·출력 통합 1,048,576이고, 출력이 64K를 넘으면 API 방식별 장문 출력을 따로 씁니다(Argon·Carbon의 포그라운드 직접 비스트리밍 HTTP는 Interactions·GenerateContent 모두 한 구간 32K). 명시 캐싱도 없습니다. 이 열의 3.x 처방을 옮겨 쓰지 말고 [gemini4-argon-patterns.md](gemini4-argon-patterns.md)를 봅니다.
 
 ## 상세 비교
 
@@ -164,12 +164,12 @@ interaction = client.interactions.create(
     generation_config={"thinking_level": "low"}  # 모델이 받는 값만
 )
 ```
-- 사고는 끌 수 없고 `minimal`도 끄기가 아닙니다. 허용 값과 기본값은 모델마다 다릅니다(3.8·3.7 Flash는 `low`·`medium`·`high`, Flash-Lite는 `minimal` 포함)
+- 사고는 끌 수 없고 `minimal`도 끄기가 아닙니다. 허용 값과 기본값은 모델마다 다릅니다(3.8 Flash는 `low`·`medium`·`high`, Flash-Lite는 `minimal` 포함)
 - `max_output_tokens`에 사고 토큰이 포함됩니다
 - 사고 서명·블록은 받은 그대로 이력에 유지합니다 → [gemini3-patterns.md](gemini3-patterns.md)
 
-#### Google Gemini 4 (Argon·Carbon·Hydrogen·Neon)
-- Argon·Carbon은 `low`·`medium`(기본)·`high`만 받고, Hydrogen·Neon은 `low`·`medium`·`high`(기본)·`xhigh`를 받습니다. 네 모델 모두 `minimal`은 없습니다(Cloud의 `-cyber-permissive` 변형은 `HIGH`가 기본인 별도 ID). Carbon은 같은 수준에서도 턴당 사고 토큰을 더 씁니다. `thinking_budget`은 Gemini API의 GenerateContent에서는 경고 후 가까운 수준으로 바뀌고, Cloud에서는 400입니다 → [gemini4-argon-patterns.md](gemini4-argon-patterns.md)
+#### Google Gemini 4 (Argon·Carbon·Hydrogen·Neon·Helium)
+- Argon·Carbon은 `low`·`medium`(기본)·`high`만 받고, Hydrogen·Neon은 `low`·`medium`·`high`(기본)·`xhigh`를 받습니다. Helium은 여기에 `minimal`을 더해 받고, 나머지 네 모델에 `minimal`은 없습니다(Cloud의 `-cyber-permissive` 변형은 `HIGH`가 기본인 별도 ID). Carbon은 같은 수준에서도 턴당 사고 토큰을 더 씁니다. `thinking_budget`은 Gemini API의 GenerateContent에서 단독으로 보내면 경고 후 가까운 수준으로 바뀌고, `thinking_level`과 함께 보내거나 Gemini API의 Interactions·Cloud로 보내면 400입니다 → [gemini4-argon-patterns.md](gemini4-argon-patterns.md)
 
 ### 6. GPT-5.x / 6 특화 파라미터
 
@@ -317,5 +317,6 @@ interaction = client.interactions.create(
 | **공통 기법** | ✅ XML, Few-shot, CoT | ✅ XML, Multishot, CoT | ✅ 일관된 구조 표기, 예시, 간결한 직접 지시 |
 
 **추천**:
-- 두 플랫폼의 **공통 기법**(XML, Examples, CoT, 명확한 지시)을 먼저 적용
+- 세 플랫폼의 **공통 기법**(일관된 구조 표기, 명확한 지시)을 먼저 적용
+- 예시와 CoT는 맨 위 표의 모델별 기준에 따라 적용
 - 각 플랫폼 **특화 기능**은 필요 시 추가

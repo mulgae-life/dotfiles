@@ -1,7 +1,7 @@
 # ─────────────────────────────────────────────
 # Codex 실행 정책 (Execution Policy)
 # approval_policy = "never" + sandbox_mode = "danger-full-access" 조합에서 파국형 명령만 차단
-# (--full-auto는 0.147.0에서 제거됨. 우리는 permission profiles 대신 본 Starlark DSL로 직접 통제)
+# (permission profiles 대신 본 Starlark DSL로 직접 통제)
 # 그 밖의 위험 명령(삭제, sudo, 권한 변경, 링크 강제, in-place 수정, Docker 삭제, Git·GitHub 쓰기)은
 # Claude·Antigravity와 같이 AGENTS.md 지침으로 통제한다 — 사용자가 요청할 때만 실행한다.
 # 규칙으로 막으면 사용자가 요청해도 실행하지 못하므로 파국형에만 쓴다.
@@ -99,12 +99,13 @@ prefix_rule(
 prefix_rule(pattern = ["rm"], decision = "allow")
 
 # ── 프로세스 종료: allow ──
-# 재시작 가능한 조작이라 파일 삭제와 위험 등급이 다름 (v2.2에서 ask 해제)
+# 재시작 가능한 조작이라 파일 삭제와 위험 등급이 다름
 prefix_rule(pattern = ["kill"],    decision = "allow")
 prefix_rule(pattern = ["pkill"],   decision = "allow")
 prefix_rule(pattern = ["killall"], decision = "allow")
 
-# ── Git 읽기 명령은 허용 ──
+# ── Git 조회용 하위 명령: allow ──
+# 하위 명령 뒤의 인자는 가리지 않는다. `branch`·`tag`·`remote`의 생성·삭제·변경도 이 규칙에 맞아 실행되므로 쓰기는 지침이 통제한다
 prefix_rule(
     pattern = ["git", ["status", "diff", "log", "show", "blame", "fetch", "remote", "branch", "tag"]],
     decision = "allow"

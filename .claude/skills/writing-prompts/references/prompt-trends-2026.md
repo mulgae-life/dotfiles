@@ -156,11 +156,11 @@ npx promptfoo@latest eval  # https://github.com/promptfoo/promptfoo
 
 ## 프롬프트 캐싱 전략
 
-| 제공자 | 접근 방식 | 비용 절감 | 레이턴시 절감 |
-|--------|----------|----------|-------------|
-| **Anthropic (Claude)** | 수동 제어 (캐시 시점/기간 결정) | 최대 90% | 최대 85% |
-| **OpenAI (GPT)** | 자동 캐싱 (기본 활성화) | 약 50% | 상당 |
-| **Google (Gemini)** | 토큰 저장 기간/수량 기반 과금 | 상당 | 상당 |
+| 제공자 | 접근 방식 | 캐시 읽기 요율 |
+|--------|----------|----------|
+| **Anthropic (Claude)** | 경계는 자동 또는 블록별 지정, 기간은 5분·1시간 중 선택 | 모델마다 다름. Fable 5.2·5.1은 입력의 2.5%, Opus 5.5는 5% |
+| **OpenAI (GPT)** | 자동 캐싱. GPT-5.6부터 명시 경계도 지원 | GPT-6.3 Astra·6.2 Sol은 입력의 5% |
+| **Google (Gemini)** | 암시 캐싱. Gemini 4는 명시 캐싱이 없고, 3.x의 명시 캐시는 저장한 토큰 수와 시간만큼 과금 | Gemini 4는 입력의 5% |
 
 **핵심 원칙**: Prefix를 안정적으로 유지하고, 변경 데이터를 Suffix로 밀어내세요.
 
@@ -189,7 +189,7 @@ npx promptfoo@latest eval  # https://github.com/promptfoo/promptfoo
 | Adaptive Thinking | **기본 켜짐** | Opus 5.5·Fable 5.1·5.2는 끌 수 없음. `output_config.effort`로 깊이 제어. thinking이 켜져 있으면 일반 지시 우선, 내부 추론 재현 지시는 제거. 끈 경우의 대안과 Opus 5 예외는 [reasoning-params.md](reasoning-params.md) |
 | 공격적 언어 | **비권장** | "CRITICAL!", ALL-CAPS 등은 출력 품질 저하 |
 | 차분하고 직접적 | **권장** | 침착하고 직접적인 요청이 최적 성능 |
-| 프롬프트 캐싱 | **적극 활용** | 캐시 읽기 토큰이 기본 입력의 0.1배 가격 |
+| 프롬프트 캐싱 | **적극 활용** | 캐시 읽기는 기본 입력의 0.1배 이하. 모델별 요율은 아래 표 |
 
 ### Claude 5 세대 (Opus 5.5 · Fable 5.2 · Fable 5.1 · Opus 5)
 
@@ -205,23 +205,24 @@ npx promptfoo@latest eval  # https://github.com/promptfoo/promptfoo
 
 | 기법 | 상태 | 비고 |
 |------|------|------|
-| Few-shot 예시 | **항상 포함** | Zero-shot보다 Few-shot이 항상 선호됨 |
-| 짧고 직접적 | **권장** | Claude/GPT보다 더 짧은 프롬프트 선호 |
+| Few-shot 예시 | **과제별 평가** | 필요 여부와 개수는 과제별로 평가. 일반 프롬프팅 문서는 "항상 포함"을 권하지만 그 문서의 예시는 Gemini 2.5로 만든 것 |
+| 짧고 직접적 | **권장** | 간결하고 직접적인 지시. 구모델용 복잡한 기법은 과잉 분석을 부를 수 있음 |
 | 질문 배치 | **중요** | 데이터 컨텍스트 **뒤에** 구체적 질문 배치 |
 
-### Gemini 4 Argon · Carbon · Hydrogen · Neon (Google)
+### Gemini 4 Argon · Carbon · Hydrogen · Neon · Helium (Google)
 
 위 3.x 처방을 승계하지 않습니다. 공식 문서가 따로 강조하는 것만 적습니다 → [gemini4-argon-patterns.md](gemini4-argon-patterns.md)
 
 | 기법 | 상태 | 비고 |
 |------|------|------|
-| 모델 고르기 | **과제별** | 권장 구성은 Hydrogen(일상 작업의 기본 출발점)·Neon(답을 기다리는 복잡한 대화형 작업)·Carbon(장시간 비동기 작업과 깊은 검증). Neon `high`·`xhigh`로 막히면 Carbon으로 넘김. Argon의 일반 코딩·기업 추론 작업이 옮겨 갈 모델은 Neon. Carbon은 같은 사고 수준에서도 턴당 사고를 더 써 단가만으로 작업 비용을 비교할 수 없음 |
-| Hydrogen에 실행 맡기기 | **선택지** | 일상 코딩과 도구 사용, 병렬 서브에이전트 실행용. 계획과 검증은 Neon이나 Carbon이 맡는 구성이 공식 예시. Hydrogen·Neon은 기본 사고 수준이 `high`이고 `xhigh`는 `high`로 부족할 때만. 도구는 함수 호출로 선언 |
+| 모델 고르기 | **과제별** | 권장 구성은 Helium(일상 작업의 기본 출발점, Hydrogen의 후속 모델)·Neon(답을 기다리는 복잡한 대화형 작업)·Carbon(장시간 비동기 작업과 깊은 검증). Neon `high`·`xhigh`로 막히면 Carbon으로 넘김. Argon의 일반 코딩·기업 추론 작업이 옮겨 갈 모델은 Neon. Carbon은 같은 사고 수준에서도 턴당 사고를 더 써 단가만으로 작업 비용을 비교할 수 없음 |
+| Helium·Hydrogen에 실행 맡기기 | **선택지** | 일상 코딩과 도구 사용, 병렬 서브에이전트 실행용. 계획과 검증은 Neon이나 Carbon이 맡는 구성이 공식 예시. Hydrogen·Neon·Helium은 기본 사고 수준이 `high`이고 `xhigh`는 `high`로 부족할 때만. 도구는 함수 호출로 선언 |
+| Helium으로 옮기기 | **확인** | 지원 SDK에서 영상 처리 기본이 `auto`(Interactions 백그라운드 요청은 고정 추출), PDF는 쪽 이미지만 읽음, `medium` 재평가. `minimal`은 Helium만 받고 낮은 수준일수록 품질 확인 |
 | 착수 전 목표·성공 조건 합의 | **권장** | Argon·Carbon 대상. 장시간 자율 작업 전제. 질문과 도구 접근 확인을 먼저 |
 | 검증 수단 제공 | **권장** | Argon·Carbon 대상. 테스트·로그·스크린샷·검증 스크립트와 기준 점수 |
 | 길이 목표 지시 | **효과 없음** | "The model does not follow length targets." 깊이는 `thinking_level`로 |
 | 명시 캐싱 | **미지원** | 암시 캐싱만. 고정 내용을 프롬프트 앞에 |
-| 대화 중간 지시 변경 | **`system_input`** | Developer API Interactions의 Carbon·Hydrogen·Neon `model` 요청 전용(Preview). 앞 턴의 캐시를 유지한 채 지시와 사용자 함수를 바꿈 |
+| 대화 중간 지시 변경 | **`system_input`** | Developer API Interactions의 Carbon·Hydrogen·Neon·Helium `model` 요청 전용(Preview). 앞 턴의 캐시를 유지한 채 지시와 사용자 함수를 바꿈 |
 
 ---
 

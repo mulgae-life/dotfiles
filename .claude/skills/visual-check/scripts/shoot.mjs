@@ -3,6 +3,7 @@
 // 사용: node shoot.mjs <url|파일> [--out DIR] [--widths 1440,768,390] [--no-full]
 //       [--selector CSS] [--wait MS] [--dark] [--name PREFIX]
 //       node shoot.mjs --browser-path   (촬영 없이 Chromium 실행 파일 경로만 출력)
+//       node shoot.mjs --check-launch   (촬영 없이 브라우저가 뜨는지만 확인)
 
 import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
@@ -108,9 +109,20 @@ function printBrowserPath() {
   console.log(path);
 }
 
+// 촬영과 같은 방식으로 브라우저를 띄워 본다. 촬영용 실행 파일은 --browser-path가 알려 주는 Chromium과 따로 설치된다.
+async function checkLaunch() {
+  const { chromium } = loadPlaywright();
+  const browser = await chromium.launch();
+  await browser.close();
+}
+
 async function main() {
   if (process.argv.slice(2).includes("--browser-path")) {
     printBrowserPath();
+    return;
+  }
+  if (process.argv.slice(2).includes("--check-launch")) {
+    await checkLaunch();
     return;
   }
   const opts = parseArgs(process.argv.slice(2));

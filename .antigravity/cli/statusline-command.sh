@@ -17,7 +17,7 @@ model=$(echo "$input" | jq -r '.model.display_name // empty')
 # 노력 수준(effort)
 effort=$(echo "$input" | jq -r '.model.effort // empty')
 
-# effort가 따로 오면 표시명의 괄호 접미사를 뗀다: "Gemini 4 Neon (High)" → "Gemini 4 Neon".
+# effort가 따로 오면 표시명의 괄호 접미사를 뗀다: "Gemini Neon (High)" → "Gemini Neon".
 # Orchestrator는 effort가 실리지 않아 표시명을 그대로 둔다: "Orchestrator (Neon)"
 [ -n "$effort" ] && model=$(printf '%s' "$model" | sed 's/ *(.*//')
 
@@ -61,7 +61,7 @@ rate_color() {
   fi
 }
 
-# 버킷 선택: Gemini 모델과 Orchestrator(기본 구성은 Neon이 계획하고 Hydrogen이 실행)는 gemini-*, Claude·GPT 모델은 3p-*
+# 버킷 선택: Gemini 모델과 Orchestrator는 gemini-*, Claude·GPT 모델은 3p-*
 # Orchestrator의 계획·실행 모델은 페이로드에 없어 Claude로 구성해도 gemini-*를 표시한다
 case "$model" in
   Gemini*|Orchestrator*) bucket="gemini" ;;
@@ -84,7 +84,7 @@ quota_segment() {
     pct_int=$(printf "%.0f" "$seven_d")
     [ -n "$five_h" ] && out="$out \033[0;90m·\033[00m "
     out="${out}$(rate_color "$pct_int")7d ${pct_int}%\033[00m"
-    # 7일 한도 초기화 일시 (KST). 초기화 예정이 없으면(reset_time이 유닉스 시간 0) 날짜를 생략한다
+    # 7일 한도 초기화 일시 (KST). 초기화 예정이 없으면(reset_time이 없거나 유닉스 시간 0) 날짜를 생략한다
     if [ -n "$seven_d_reset" ] && [ "$seven_d_reset" != "1970-01-01T00:00:00Z" ]; then
       reset_kst=$(TZ=Asia/Seoul date -d "$seven_d_reset" '+%-m/%-d %H:%M' 2>/dev/null)
       [ -n "$reset_kst" ] && out="${out} \033[0;90m→${reset_kst}\033[00m"

@@ -33,10 +33,12 @@
 ### 모델과 effort는 고정하지 않는다
 
 - 세 도구 모두 기본값을 따른다. 세대가 바뀌어도 설정이 낡지 않게 하기 위해서다.
-- 런타임에 고른 값(`/model`·`/effort`)은 재설치하면 레포 값으로 돌아간다.
+- 재설치하면 Claude Code와 Codex는 런타임에 고른 값(`/model`·`/effort`)이 레포 값으로 돌아간다. Antigravity CLI는 병합 방식이라 고른 모델이 남는다.
 - 예외는 Claude 서브에이전트의 두 설정이다.
   - 모델은 Opus로 강제한다(`CLAUDE_CODE_SUBAGENT_MODEL=opus` + `_FORCE=1`). Fable 계열은 구독 한도를 다른 Claude 모델보다 빨리 쓰고 주간 사용 상한도 따로 있어, 서브에이전트가 Fable을 상속하며 사용량이 늘어나는 것을 막기 위해서다.
-  - effort는 `high`로 고정한다(§4의 훅). Claude Code 2.1.317부터 메인과 모델이 다른 서브에이전트는 세션 effort를 이어받지 않아 medium에서 xhigh까지 갈렸기 때문이다.
+  - effort는 기본값을 `high`로 둔다(`CLAUDE_CODE_SUBAGENT_EFFORT=high`). Claude Code 2.1.317부터 메인과 모델이 다른 서브에이전트는 세션 effort를 이어받지 않아 medium에서 xhigh까지 갈렸기 때문이다.
+    - 워크플로 에이전트에도 적용되고, fork(fork로 도는 스킬 포함)와 에이전트 팀원에는 적용되지 않는다.
+    - 기본값이라 다른 지정이 있으면 그 값이 우선한다. 에이전트 정의·호출·스킬에 적은 effort, 부모 서브에이전트의 effort, `CLAUDE_CODE_EFFORT_LEVEL`이 그렇다.
 
 ### Claude 층이 정본이다
 
@@ -68,14 +70,21 @@
 | 링크 | `CLAUDE.md`, `rules/`, `agents/`, `skills/`, `hooks/`, `AGENTS.md`, `GEMINI.md` 등 | 도구가 읽기만 한다 |
 | 복사 | `.claude/settings.json`, `.codex/config.toml` | 도구가 되쓴다(`/model`·`/effort`, 신뢰 폴더, 훅 신뢰 해시). 레포가 정본이라 재설치가 런타임 값을 덮어쓴다. Codex는 훅 신뢰가 풀리면 `/hooks`에서 한 번 다시 승인한다 |
 | 병합 | `~/.gemini/antigravity-cli/settings.json` | `agy`가 모델·신뢰 폴더·승인 캐시를 같은 파일에 되쓴다. 레포의 관리 키만 적용하고 나머지는 보존한다. 실패하면 파일을 건드리지 않고 종료 코드 1로 끝난다. 상세는 [.antigravity/README.md](../.antigravity/README.md) |
-| 병합(IDE) | Antigravity IDE 전역 settings | 런타임 필드를 보존하는 깊은 병합. macOS·Windows만 하고, Linux는 경로를 확인하지 못해 안내만 출력한다 |
 
 - 런타임 데이터(`projects/` 등)는 건드리지 않는다. `jq`가 없으면 자동 설치를 시도한다.
 - 스킬 공유 경로
   - Codex는 `~/.agents/skills → ~/.claude/skills`로 받는다.
-  - Antigravity는 CLI용 `~/.gemini/config/skills`와 IDE용 `~/.gemini/antigravity/skills`로 따로 연결한다. `~/.gemini/antigravity-cli/skills`는 `agy`가 스스로 만드는 링크라 관리하지 않는다.
+  - Antigravity는 `~/.gemini/config/skills`로 받는다. `~/.gemini/antigravity-cli/skills`는 `agy`가 스스로 만드는 링크라 관리하지 않는다.
   - 은퇴한 Gemini CLI가 `~/.gemini` 바로 아래 남긴 링크는 설치 때 정리한다.
-- 레포에서 없앤 항목의 링크(`~/.claude/hooks`, `~/.codex/AGENTS.references.md`)도 설치 때 정리한다.
+- 레포에서 없앤 항목의 링크(`~/.claude/hooks`, `~/.claude/commands`, `~/.codex/AGENTS.references.md`, `~/.gemini/antigravity/skills`, `~/.gemini/antigravity/global_workflows`)도 설치 때 정리한다.
+- 정리 대상은 이전 설치가 만든 링크뿐이다. 같은 이름으로 다른 곳에 건 링크는 둔다. 워크플로 링크는 원본 폴더가 남아 있으면 둔다.
+- Antigravity IDE 전용 설정은 두지 않는다.
+  - IDE 없이 추정해 쓴 설정과 훅이 실제 문법과 달랐는데, 설치기가 그 설정을 IDE 설정 파일에 병합하고 있었다.
+  - IDE는 전역 지침(`~/.gemini/GEMINI.md`)과 스킬(`~/.gemini/config/skills`)을 CLI와 같은 경로에서 읽는다(공식 문서 기준, IDE에서 확인하지는 않았다).
+  - 이전 설치가 IDE 설정 파일에 병합한 키는 지우지 않는다. 사용자가 넣은 키와 가릴 수 없다. 그 안에는 없어진 훅 경로가 남아 있을 수 있다.
+- agy 상태줄 스크립트는 `~/.gemini/antigravity-cli/`에 파일 하나만 연결한다. `~/.antigravity`는 구버전 Antigravity IDE가 데이터 폴더로 쓰던 이름이라 레포 폴더를 그 자리에 연결하지 않는다.
+  - 이전 설치의 `~/.antigravity` 링크는 설치된 agy 설정의 상태줄 명령이 레포와 같고 옛 경로를 부르는 값이 없을 때 정리한다. 옛 경로가 남아 있는 동안에는 켜 둔 agy가 그 링크로 스크립트를 부른다.
+  - 링크를 정리한 뒤에도 옛 설정으로 켜져 있는 agy는 다시 띄워야 상태줄이 나온다.
 
 ### Windows 네이티브 설치 (`install.cmd`)
 
@@ -88,8 +97,8 @@ WSL 없이 Claude 데스크톱 앱이나 Windows 터미널을 쓰는 경우를 �
 - **진짜 링크 강제**: Git Bash의 `ln -s`는 개발자 모드에서도 기본이 사본이라, `init-project`의 루트 `CLAUDE.md`·`AGENTS.md`가 `GUIDE.md`와 어긋난다. 그래서 사용자 환경 변수 `MSYS=winsymlinks:nativestrict`를 넣는다. git의 `core.symlinks`는 개발자 모드일 때만 켠다. 링크를 만들 수 없는데 켜 두면 클론이 실패한다.
 - **Codex 훅**: Windows에서는 훅이 PowerShell로 돌아 `command_windows`에 대체 명령을 둔다. 한글이 깨지지 않게 비ASCII 문자는 `\uXXXX`로 내보낸다.
 - **상태줄 `jq`**: Git Bash의 `jq.exe`는 줄 끝을 CRLF로 내므로 `-b`를 붙인다.
-- **agy**: Windows에서는 상태줄을 `cmd /c`로 돌려 레포 `statusLine`을 빼고 병합한다. `~/.antigravity`는 Windows에서 구버전 Antigravity의 확장 폴더라 연결하지 않는다.
-- **하지 않는 것**: 스킬 의존성 설치(Linux 가상환경 경로를 전제), Antigravity IDE 층, 이전 설치가 남긴 링크·사본 정리.
+- **agy**: Windows에서는 상태줄을 `cmd /c`로 돌려 레포 `statusLine`을 빼고 병합한다.
+- **하지 않는 것**: 스킬 의존성 설치(Linux 가상환경 경로를 전제), 이전 설치가 남긴 링크·사본 정리.
 
 ### 레포 안에서 작업할 때
 
@@ -144,7 +153,7 @@ WSL 없이 Claude 데스크톱 앱이나 Windows 터미널을 쓰는 경우를 �
 |------|------|------|
 | Claude | Bash 자동승인 훅 은퇴, `permissions.ask` 전면 해제 (v2.10) | 텍스트 매칭이 따옴표 속 문구를 명령으로 오인하는 오탐이 쌓였고, ask 규칙은 bypass 모드에서도 떠서 작업 흐름을 끊었다 |
 | Claude | MCP 자동승인 훅(PreToolUse `mcp__.*`) 유지 | 의도된 정책이다. 보안 리뷰에서 취약점으로 다루지 않는다 |
-| Claude | 서브에이전트 effort 훅(PreToolUse `Agent`) 추가 (v2.67) | 서브에이전트에만 적용되는 effort 설정이 없다. 세션 effort 설정은 메인 대화까지 묶고, 에이전트 정의의 `effort`는 내장 에이전트에 닿지 않는다. effort를 직접 넘긴 호출과 fork는 건드리지 않는다. 워크플로 에이전트와 에이전트 팀은 실측하지 않았다 |
+| Claude | 서브에이전트 effort 훅(PreToolUse `Agent`) 은퇴 | 서브에이전트의 기본 effort를 정하는 환경 변수 `CLAUDE_CODE_SUBAGENT_EFFORT`로 바꿨다(§1) |
 | Claude | 실패 조언 훅(PostToolUseFailure) 은퇴 (v2.73) | 명령 문자열만 보고 분류해, 검색 명령에 `tsc`·`pytest` 같은 글자만 있어도 빌드·테스트 실패 조언을 넣었다. 조언도 강제가 아닌 일반 권고였다 |
 | Claude·Codex | compact 리마인더를 SessionStart(`compact`)에 둠 (v2.21) | PostCompact 출력은 모델에 전달되지 않는다 |
 | Claude·Codex | 리마인더가 이전 작업 재개를 재촉하지 않음 (v2.40) | 압축 직후의 새 요청이 이전 작업 재개로 흡수된 사례가 있었다. 새 메시지가 있으면 그것이 이번 턴의 작업임을 못 박는다 |
@@ -160,7 +169,6 @@ WSL 없이 Claude 데스크톱 앱이나 Windows 터미널을 쓰는 경우를 �
 | 에이전트 | `agents/*.md` 3개 | 없음(`AGENTS.md`의 역할 트리거로 대응) | 정의 없음 |
 | 지시 파일 경로 | `~/.claude/CLAUDE.md` | `~/.codex/AGENTS.md` | `~/.gemini/GEMINI.md` |
 | 교훈 파일 | 자동 메모리 `lessons_*.md` | `<프로젝트 루트>/.codex/lessons.md` | `<프로젝트 루트>/.antigravity/lessons.md` |
-| IDE 층 | — | — | `.antigravity/settings.json`·`hooks/` 추정치, 미검증 |
 
 - **agy 스킬 본문 한도**: 본문을 미리 넣는 경로(preload)에서는 `SKILL.md` 본문의 24,000바이트 뒤가 잘린다. 모델이 고르거나 `/이름`으로 부르면 파일을 읽으므로 한 번에 800줄 또는 46,080바이트까지 들어간다. `verify-policies.sh`는 좁은 쪽인 24,000바이트를 기준으로 막고, 영문 원문을 유지하는 이식 스킬 `skill-creator`만 예외로 둔다. 이 스킬에서 잘릴 수 있는 뒷부분은 `description` 최적화 절차의 후반부, 패키징, Claude.ai·Cowork 전용 안내, 참고 파일 목록이다.
 - **agy 지시 파일**: `~/.gemini/GEMINI.md` 하나만 쓴다. `~/.gemini/config/GEMINI.md`도 전역 경로로 읽혀, 두 곳에 다른 파일을 두면 두 번 주입된다. 규칙 파일 하나가 24,000바이트를 넘으면 잘리므로 `verify-policies.sh`가 `GEMINI.md` 크기도 검사한다. 프로젝트의 `GUIDE.md`도 같은 자리에서 잘리므로 `update-docs`가 24,000바이트를 넘기지 않게 한다.
@@ -248,7 +256,8 @@ WSL 없이 Claude 데스크톱 앱이나 Windows 터미널을 쓰는 경우를 �
 ### `writing-prompts`는 계열별 최근 세 세대를 지원한다 (v2.48)
 
 - 계열은 Claude(Opus, Sonnet, Fable, Haiku), GPT, Gemini(Argon·Carbon·Neon, Flash, Flash-Lite, Pro)로 나눈다. 공급자가 은퇴시킨 모델은 뺀다. Gemma와 Qwen은 최신 세대만 둔다.
-- Gemini 4 Hydrogen은 Flash 계열의 최신 세대로 센다. 공식 문서가 3.8 Flash의 권장 업그레이드로 소개하기 때문이다. 문서는 요청 스키마가 같은 Gemini 4 가이드에 둔다.
+- Gemini 4 Hydrogen은 3.8 Flash 다음의 Flash 계열 세대로 센다. 공식 문서가 3.8 Flash의 권장 업그레이드로 소개했기 때문이다. 문서는 요청 스키마가 같은 Gemini 4 가이드에 둔다.
+- Gemini Helium은 Hydrogen 다음의 Flash 계열 세대로 센다. 공식 문서가 Hydrogen과 3.8 Flash의 권장 업그레이드로 소개하기 때문이다. 문서는 같은 Gemini 4 가이드에 둔다.
 - Gemini 4 Neon은 Argon·Carbon과 한 세대로 센다. Carbon에서 파생한 Gemini 4 모델이고 요청 스키마가 같기 때문이다. 공식 문서는 3.1 Pro Preview에서 하던 작업과 Argon의 일반 코딩·기업 추론 작업을 Neon으로 옮기도록 안내한다. Argon은 Developer API에서 지원이 중단됐지만 Cloud에서는 계속 제공하므로(종료는 2027-10-13 이후) 현행으로 둔다.
 - GPT-6.2는 6·6.1과 다른 세대로 센다. 공식 프롬프팅 가이드가 새로 쓰였고 6·6.1 가이드는 고정 주소로 따로 남았기 때문이다. 6.1 Sol은 6 가이드를 그대로 쓰므로 6과 한 세대로 둔다. 6.2에 Terra·Luna가 없어 6.1 Terra·6 Luna는 6 세대 문서가 현행이다.
 - GPT-6.3은 6.2와 다른 세대로 센다. 같은 기준이다. 공식 가이드가 새로 쓰였고 6.2 가이드는 고정 주소로 따로 남았다. 6.3은 Astra뿐이라 6.2 Sol은 6.2 세대 문서가 현행이다.
@@ -308,5 +317,7 @@ WSL 없이 Claude 데스크톱 앱이나 Windows 터미널을 쓰는 경우를 �
 | Claude 실패 조언 훅, Codex `AGENTS.references.md` | 2026-11-14 |
 | Claude `build-resolver` 에이전트 | 2026-12-03 |
 | Claude `context-management.md` 규칙 | 2026-12-03 |
+| Claude 서브에이전트 effort 훅 (환경 변수로 전환) | 2026-12-18 |
+| Antigravity IDE 전용 설정·훅과 설치 절차 | 2026-12-19 |
 
 지원 범위 밖 모델 자료는 `reference/archive/`에 있고(v2.20, v2.48), 모델·도구 조사 원문은 `reference/research/`에 있다. 둘 다 작업 레포에만 있다.

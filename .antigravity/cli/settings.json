@@ -5,7 +5,7 @@
   "notifications": true,
   "statusLine": {
     "type": "command",
-    "command": "bash $HOME/.antigravity/cli/statusline-command.sh",
+    "command": "bash \"$HOME/.gemini/antigravity-cli/statusline-command.sh\"",
     "stack_with_default": true
   },
   "permissions": {

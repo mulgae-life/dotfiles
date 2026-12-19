@@ -2,6 +2,11 @@
 
 버전마다 무엇이 바뀌었는지 적는다. 결정의 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)에 있고, 공개 레포의 [릴리즈 노트](https://github.com/mulgae-life/dotfiles/releases)는 같은 버전 절의 내용이다.
 
+## v2.86 — Gemini Helium을 더하고 Antigravity IDE 전용 설정을 없앰
+- `writing-prompts`의 Gemini 4 패턴 문서에 Gemini Helium 추가(Hydrogen의 후속 모델, `minimal` 수준, 영상 처리 기본 `auto`, PDF는 쪽 이미지만 읽음, `medium` 재평가, 낮은 사고 수준의 품질 확인). Helium을 Flash 계열의 새 세대로 세어 3.7 Flash를 3.x 패턴 문서에서 빼고, agy 차단 실측 스크립트의 기본 모델을 `gemini-helium-low`로 변경
+- Antigravity IDE 전용 설정·훅과 설치 절차 삭제. IDE 없이 추정해 쓴 설정이 실제 문법과 달랐기 때문. agy 상태줄 스크립트는 `~/.gemini/antigravity-cli/`의 파일 링크로 옮기고, 이전 설치가 만든 링크는 당시 원본을 가리킬 때만 정리. 서브에이전트 effort 훅을 환경 변수 `CLAUDE_CODE_SUBAGENT_EFFORT=high`로 교체
+- 설치기와 스킬 설치 스크립트 수정. agy 설정 병합이 객체가 둘 이어진 파일을 거부하고, 설치 확인이 끊긴 링크를 오류로 알림. `visual-check`는 Chromium이 실제로 뜨는지로 판정하고 `office-docs`는 받다 끊긴 글꼴 파일을 남기지 않음. `setup-apparmor.sh`는 작동하는 sysctl 설정만 남김. 검증 버전을 Claude Code 2.1.353, Codex 0.179.0, agy 1.6.1로 갱신
+
 ## v2.85 — `work-verify`가 찾은 문제를 고치는 것까지 맡고 스킬의 모델 지정을 없앰
 - `work-verify` 개편. "점검해줘"를 받으면 이번 작업의 변경분을 직접 읽고 점검한 뒤, 문체 문제까지 고치고 다시 확인함. 산문체, TMI, 스파게티 코드, 중복, 구조를 독립 항목으로 두고, 동작이 바뀐 코드는 수정 전 동작이면 실패하는 테스트가 있는지도 봄. 본문과 문체 대조표를 개조식으로 줄이고 `verifier`를 같은 기준으로 맞춤. Codex는 직접 한 작업을 점검할 때만 고치고, 검토만 맡으면 보고만 함. 세 도구 보안 지침의 "점검만 맡은 경우"도 "검토만 맡은 경우"로 변경
 - `work-verify`·`update-docs`·`init-project`·`harness-evolve`에서 `model`과 `effort` 지정 삭제. 스킬을 불러도 대화에서 쓰던 모델과 추론 수준이 그대로 유지됨

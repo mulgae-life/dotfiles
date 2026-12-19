@@ -26,15 +26,19 @@ if npm ls -g playwright --depth=0 >/dev/null 2>&1; then
   have_pw=true
 fi
 
+SHOOT="$(dirname "${BASH_SOURCE[0]}")/shoot.mjs"
+
+# 캐시 폴더 유무로 판단하지 않는다 — playwright를 올리면 요구하는 Chromium 빌드가 바뀌어 예전 캐시로는 실행되지 않는다
+# 경로 조회와 실행을 둘 다 본다 — 외부 도구에 넘기는 Chromium과 촬영에 쓰는 실행 파일은 따로 받는다
 have_browser=false
-cache_dir="${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}"
-if compgen -G "$cache_dir/chromium*" >/dev/null 2>&1; then
+browser_path=""
+if [[ $have_pw == true ]] && browser_path="$(node "$SHOOT" --browser-path 2>/dev/null)" && node "$SHOOT" --check-launch >/dev/null 2>&1; then
   have_browser=true
 fi
 
 echo "node: $(node -v)"
 echo "playwright 패키지: $([[ $have_pw == true ]] && echo '있음' || echo '없음')"
-echo "chromium: $([[ $have_browser == true ]] && echo "있음 ($cache_dir)" || echo '없음')"
+echo "chromium: $([[ $have_browser == true ]] && echo "있음 ($browser_path)" || echo '없거나 실행되지 않음')"
 
 if [[ $have_pw == true && $have_browser == true ]]; then
   echo "✅ 준비 완료"
@@ -53,5 +57,8 @@ fi
 if [[ $have_browser == false ]]; then
   echo "▶ npx playwright install chromium"
   npx playwright install chromium
+  node "$SHOOT" --browser-path >/dev/null
+  # 받은 뒤에도 뜨지 않으면 시스템 라이브러리 문제다 — 오류를 그대로 보여 주고 끝낸다
+  node "$SHOOT" --check-launch
 fi
 echo "✅ 설치 완료"

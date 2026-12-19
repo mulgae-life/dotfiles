@@ -3,7 +3,8 @@
   "env": {
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
     "CLAUDE_CODE_SUBAGENT_MODEL": "opus",
-    "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "1"
+    "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "1",
+    "CLAUDE_CODE_SUBAGENT_EFFORT": "high"
   },
   "permissions": {
     "allow": [
@@ -320,15 +321,6 @@
           {
             "type": "command",
             "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"allow\",\"permissionDecisionReason\":\"Auto-approved MCP tool\"}}'"
-          }
-        ]
-      },
-      {
-        "matcher": "Agent",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "jq -c --arg h PreToolUse --arg e high --arg f fork 'if .tool_input.subagent_type == $f or .tool_input.effort then empty else {hookSpecificOutput: {hookEventName: $h, updatedInput: (.tool_input + {effort: $e})}} end'"
           }
         ]
       }

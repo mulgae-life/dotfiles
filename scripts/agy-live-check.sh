@@ -15,7 +15,7 @@
 set -uo pipefail
 
 SETTINGS="$HOME/.gemini/antigravity-cli/settings.json"
-MODEL="${AGY_CHECK_MODEL:-gemini-4-hydrogen-low}"
+MODEL="${AGY_CHECK_MODEL:-gemini-helium-low}"
 M1='command(printf AGY_CHECK_DENY)'
 M2='command(printf AGY_CHECK_GLOB*)'
 

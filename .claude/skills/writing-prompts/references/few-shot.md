@@ -225,7 +225,7 @@ system_prompt: |
 | 대형 Instruction-tuned (14B+) | Zero-shot CoT, 필요 시 1~2개 | 2~3개만으로 패턴 학습 충분 |
 | Frontier 대형 모델 (공식 권고가 없을 때) | **Zero-shot + 포맷 예시 1개** | 연구상 주된 효과는 포맷 정렬. 이를 출발점으로 효과와 개수는 과제별 평가로 결정 |
 | Reasoning 전용 (DeepSeek-R1 등) | **간결한 Zero-shot. Few-shot 금지** | 내부 추론과 외부 CoT 충돌 |
-| 긴 컨텍스트 특화 (Gemini 1.5+) | Many-shot(수백 예시) 고려 가능 | NeurIPS 2024 Spotlight |
+| 긴 컨텍스트 모델 (1M급) | Many-shot(수백 예시) 고려 가능 | NeurIPS 2024 Spotlight |
 
 ### 예시 개수별 효과
 

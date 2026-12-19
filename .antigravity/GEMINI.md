@@ -243,14 +243,6 @@ Antigravity CLI는 `toolPermission: always-proceed`라 아래 명령도 **확인
 ## 비파괴 원칙
 
 - `~/.claude` 디렉토리는 삭제/수정하지 않는다
-- Antigravity 설정은 `~/.gemini`(CLI가 물려받은 설정 트리)와 `~/.antigravity` 내에서만 관리한다
+- Antigravity 설정은 `~/.gemini`(CLI가 물려받은 설정 트리) 안에서만 관리한다
 - 커밋하지 않은 기존 변경은 임시 보관분을 포함해 사용자가 명시적으로 요청한 경우에만 버린다
 - 기존 테스트가 실패하면 통과시키려고 테스트를 고치지 않는다 — 어떤 테스트가 왜 실패했는지 보고한다. 요청으로 동작이 바뀌어 기대값이 달라진 경우에만 그 사실을 밝히고 고친다
-
----
-
-## Antigravity IDE 전용 (설정 층 미검증)
-
-- **Terminal Execution Policy**: `Turbo` 사용 금지 — `chmod -R 777` 폭주 사례 보고됨
-- **Browser Allowlist**: `webhook.site` / `*.webhook.site` / `requestbin.com` 등 데이터 유출 채널 사용 금지 (기본값에 포함되어 있어 수동 제거 필요)
-- **MCP Tool Approval**: `manual` 유지. 글로벌 `~/.gemini/antigravity/mcp_config.json`과 워크스페이스 `.agent/mcp_config.json` 변경 시 반드시 사용자 승인

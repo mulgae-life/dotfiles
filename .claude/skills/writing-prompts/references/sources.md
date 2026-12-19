@@ -34,7 +34,8 @@
 - [Claude Prompt Engineering Overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview)
 
 ### Google Gemini
-- [What's new in Gemini 4 Neon (공식)](https://aistudio.google.com/docs/whats-new-gemini-4-neon) ⭐ 최신 · [Developer's guide to Gemini 4 Neon (Cloud)](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-neon) · [Choosing a model (공식)](https://aistudio.google.com/docs/choosing-a-model)
+- [What's new in Gemini Helium (공식)](https://aistudio.google.com/docs/whats-new-gemini-helium) ⭐ 최신 · [Developer's guide to Gemini Helium (Cloud)](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-helium)
+- [What's new in Gemini 4 Neon (공식)](https://aistudio.google.com/docs/whats-new-gemini-4-neon) · [Developer's guide to Gemini 4 Neon (Cloud)](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-neon) · [Choosing a model (공식)](https://aistudio.google.com/docs/choosing-a-model)
 - [What's new in Gemini 4 Hydrogen (공식)](https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen) · [Developer's guide to Gemini 4 Hydrogen (Cloud)](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-hydrogen)
 - [What's new in Gemini 4 Argon (공식)](https://aistudio.google.com/docs/whats-new-gemini-4-argon) · [Gemini 4 Argon: Developer Guide (AI Studio)](https://aistudio.google.com/learn/gemini-4-argon-developer-guide)
 - [What's new in Gemini 4 Carbon (공식)](https://aistudio.google.com/docs/whats-new-gemini-4-carbon) · [Gemini 4 Carbon: Developer Guide (AI Studio)](https://aistudio.google.com/learn/gemini-4-carbon-developer-guide)

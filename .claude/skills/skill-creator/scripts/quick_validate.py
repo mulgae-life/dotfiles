@@ -42,7 +42,7 @@ def validate_skill(skill_path):
     # 표준 필드: Agent Skills 공개 표준(agentskills.io/specification)이 정의하는 6종.
     # 확장 필드: Claude Code 프론트매터 레퍼런스(code.claude.com/docs/en/skills)에 문서화된
     #   도구별 확장(disallowed-tools 포함) — 타 도구는 무시하므로(실측) 크로스툴 스킬에도 안전.
-    #   누락 시 유효한 스킬이 거부됨. model/effort는 레포 스킬 3종이 사용 중.
+    #   누락 시 유효한 스킬이 거부됨.
     ALLOWED_PROPERTIES = {
         # Agent Skills 표준 필드
         'name', 'description', 'license', 'metadata', 'compatibility',

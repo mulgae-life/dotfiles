@@ -21,7 +21,6 @@ apt_pkgs_for() {
     pdftoppm|pdftotext) echo "poppler-utils" ;;
     pandoc)    echo "pandoc" ;;
     qpdf)      echo "qpdf" ;;
-    tesseract) echo "tesseract-ocr tesseract-ocr-kor" ;;
   esac
 }
 
@@ -68,7 +67,7 @@ for t in "${OPT_TOOLS[@]}"; do command -v "$t" >/dev/null 2>&1 || missing_opt+=(
 FONT_DIR="$HOME/.local/share/fonts"
 KO_TTF="$FONT_DIR/NanumGothic-Regular.ttf"
 have_ko_ttf=false
-[[ -f "$KO_TTF" ]] && have_ko_ttf=true
+[[ -f "$KO_TTF" && -f "$FONT_DIR/NanumGothic-Bold.ttf" ]] && have_ko_ttf=true
 
 echo "python venv: $([[ -x "$VENV/bin/python" ]] && echo "있음 ($VENV)" || echo '없음')"
 echo "python 패키지 누락: $([[ ${#missing_py[@]} -eq 0 ]] && echo '없음' || echo "${missing_py[*]}")"
@@ -112,7 +111,11 @@ if [[ $have_ko_ttf == false ]]; then
   echo "→ 나눔고딕 TrueType 설치: $FONT_DIR"
   mkdir -p "$FONT_DIR"
   for w in Regular Bold; do
-    curl -sSL -o "$FONT_DIR/NanumGothic-$w.ttf" "https://github.com/google/fonts/raw/main/ofl/nanumgothic/NanumGothic-$w.ttf"
+    ttf="$FONT_DIR/NanumGothic-$w.ttf"
+    [[ -f "$ttf" ]] && continue
+    # 받다가 끊긴 파일이 글꼴 자리에 남지 않게 다 받은 뒤에 옮긴다
+    curl -fsSL -o "$ttf.part" "https://github.com/google/fonts/raw/main/ofl/nanumgothic/NanumGothic-$w.ttf"
+    mv "$ttf.part" "$ttf"
   done
   command -v fc-cache >/dev/null 2>&1 && fc-cache -f >/dev/null
 fi

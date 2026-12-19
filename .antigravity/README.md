@@ -1,6 +1,6 @@
 # .antigravity/ — Google Antigravity 지침·안전 정책
 
-Claude Code / Codex CLI와 같은 원칙(자율성 우선, 확인 프롬프트 없음, 위험 명령은 지침이 금지하고 파국형만 기계 차단)을 Antigravity에 적용한다. 대상은 Antigravity CLI(`agy`)이며, IDE 층은 추정치로 남아 있다.
+Claude Code / Codex CLI와 같은 원칙(자율성 우선, 확인 프롬프트 없음, 위험 명령은 지침이 금지하고 파국형만 기계 차단)을 Antigravity에 적용한다. 대상은 Antigravity CLI(`agy`)다. IDE 전용 설정은 두지 않는다(`docs/DECISIONS.md` §2).
 
 ## 구조
 
@@ -8,17 +8,12 @@ Claude Code / Codex CLI와 같은 원칙(자율성 우선, 확인 프롬프트 �
 .antigravity/
 ├── README.md                       # 이 문서
 ├── GEMINI.md                       # 전역 작업 지침 → ~/.gemini/GEMINI.md (CLI·IDE 공용)
-├── cli/
-│   ├── settings.json               # agy 관리 키 (toolPermission·artifactReviewPolicy·notifications·statusLine·permissions)
-│   └── statusline-command.sh       # 상태줄 스크립트 (.claude/statusline-command.sh와 같은 배치)
-├── settings.json                   # IDE 워크스페이스 설정 (추정치, 미검증)
-├── hooks/
-│   └── mcp-config-guard.sh         # IDE용 .agent/mcp_config.json 백도어 차단 (미검증)
-├── global_workflows/               # IDE 글로벌 워크플로우 (링크 대상)
-└── policies/                       # (예약)
+└── cli/
+    ├── settings.json               # agy 관리 키 (toolPermission·artifactReviewPolicy·notifications·statusLine·permissions)
+    └── statusline-command.sh       # 상태줄 스크립트 (.claude/statusline-command.sh와 같은 배치)
 ```
 
-`GEMINI.md`·`global_workflows/`는 Gemini CLI 층 은퇴(2026-09-07)로 `.gemini/`에서 이관됐다. `agy`가 `~/.gemini` 설정 트리를 물려받으므로 설치 경로는 `~/.gemini/` 아래에 그대로 둔다. 함께 이관됐던 `AGENTS.md`는 `GEMINI.md`로 통합했다 — 공식 문서는 CLI·IDE 모두 `GEMINI.md`를 전역 규칙 파일로 명시하고, `AGENTS.md`는 CLI가 워크스페이스 규칙의 대체 이름으로 받아주는 것뿐이다.
+`GEMINI.md`는 Gemini CLI 층 은퇴(2026-09-07)로 `.gemini/`에서 이관됐다. `agy`가 `~/.gemini` 설정 트리를 물려받으므로 설치 경로는 `~/.gemini/` 아래에 그대로 둔다. 함께 이관됐던 `AGENTS.md`는 `GEMINI.md`로 통합했다 — 공식 문서는 CLI·IDE 모두 `GEMINI.md`를 전역 규칙 파일로 명시하고, `AGENTS.md`는 CLI가 워크스페이스 규칙의 대체 이름으로 받아주는 것뿐이다.
 
 ## CLI(`agy`) — 실측 기준 (1.1.27, Linux, 2026-09-07)
 
@@ -29,7 +24,7 @@ Claude Code / Codex CLI와 같은 원칙(자율성 우선, 확인 프롬프트 �
 | 전역 지침 (CLI·IDE) | `~/.gemini/GEMINI.md` | 심볼릭 링크 하나. `~/.gemini/config/`에는 지침을 두지 않는다(이유는 표 아래) |
 | 스킬 | `~/.gemini/config/skills` → `.claude/skills` | 심볼릭 링크. `agy`가 첫 실행 시 `~/.gemini/antigravity-cli/skills → ~/.gemini/config/skills` 링크를 스스로 만들므로 후자는 관리하지 않는다. `agy -p /skills`로 레포 스킬 전부 인식 확인. 1.5.16부터 `~/.agents/skills`도 탐색하지만 이름이 겹치면 `~/.gemini` 쪽을 쓰므로 같은 스킬이 두 번 뜨지 않는다(1.5.21 실측) |
 | CLI 설정 | `~/.gemini/antigravity-cli/settings.json` | `cli/settings.json` 병합. `agy`가 `model`·`trustedWorkspaces`·승인 캐시를 되쓰고 희소 저장(기본값 미기록)하므로 복사 금지 |
-| 상태줄 | `settings.json`의 `statusLine` → `~/.antigravity/cli/statusline-command.sh` | `{"type":"command","command":…,"stack_with_default":true}`. 스크립트는 stdin으로 JSON을 받는다(1.1.28 실측): `model.display_name`·`model.effort`, `context_window.used_percentage`(1.5.30부터 자동 압축 한도 기준, `context_window_size`는 창 1,048,576 그대로), `quota.{gemini,3p}-{5h,weekly}.remaining_fraction`·`reset_time`, `workspace.project_dir`, `agent_state`. Claude Code 페이로드와 같은 골격이라 스크립트를 이식했고, 쿼터만 남은 비율→사용률로 환산하고 모델 계열(Gemini/Claude·GPT)에 따라 버킷을 고른다. 턴 종료와 모델·`effort` 변경 시 재실행되고, 1분 넘게 이어지는 턴에서는 약 1분마다 쿼터가 갱신돼 턴이 끝나기 전에 상태줄에 반영된다(1.5.16 도입, 1.5.21 실측). 모델을 바꾸면 `context_window_size`도 그 모델 것으로 바뀐다(Claude 모델 선택 시 사용률이 뛰는 이유). `stack_with_default`는 내장 줄(단축키 힌트·모드 배지·설정 저장 실패 알림)을 위에 남긴다 — `/statusline` 명령으로 설정하면 이 플래그 없이 저장되므로 재설치 병합으로 복원된다. 쿼터 버킷은 `gemini`와 `3p` 둘뿐이고 `/usage`는 Neon·Carbon·Hydrogen·Orchestrator를 모두 `gemini` 그룹에 넣는다(1.5.21 실측, Pro). Orchestrator는 표시명이 `Orchestrator (Neon)`·`Orchestrator (Carbon)`·`Orchestrator (Argon)`이고 `effort`가 실리지 않아, 괄호를 떼지 않고 Gemini 계열로 다룬다. Orchestrator의 계획 모델이나 실행 모델을 Claude로 고르면 그 역할의 호출은 `3p` 버킷에서 차감되지만, 페이로드에 그 구성이 실리지 않아 상태줄은 `gemini` 버킷을 보여 준다(1.5.21 실측). 버킷 ID는 `agy -p "/usage" --output-format json`(쿼터 소모 없음)으로 확인했고 상태줄 페이로드에도 같은 키로 실린다. Neon·Carbon·Hydrogen·Orchestrator의 창도 1,048,576이다(1.5.21 실측) |
+| 상태줄 | `settings.json`의 `statusLine` → `~/.gemini/antigravity-cli/statusline-command.sh`(`cli/statusline-command.sh`의 심볼릭 링크) | `{"type":"command","command":…,"stack_with_default":true}`. 스크립트는 stdin으로 JSON을 받는다(1.1.28 실측): `model.display_name`·`model.effort`, `context_window.used_percentage`(1.5.30부터 자동 압축 한도 기준, `context_window_size`는 창 1,048,576 그대로), `quota.{gemini,3p}-{5h,weekly}.remaining_fraction`·`reset_time`, `workspace.project_dir`, `agent_state`. Claude Code 페이로드와 같은 골격이라 스크립트를 이식했고, 쿼터만 남은 비율→사용률로 환산하고 모델 계열(Gemini/Claude·GPT)에 따라 버킷을 고른다. 턴 종료와 모델·`effort` 변경 시 재실행되고, 1분 넘게 이어지는 턴에서는 약 1분마다 쿼터가 갱신돼 턴이 끝나기 전에 상태줄에 반영된다(1.5.16 도입, 1.5.21 실측). 모델을 바꾸면 `context_window_size`도 그 모델 것으로 바뀐다(Claude 모델 선택 시 사용률이 뛰는 이유). `stack_with_default`는 내장 줄(단축키 힌트·모드 배지·설정 저장 실패 알림)을 위에 남긴다 — `/statusline` 명령으로 설정하면 이 플래그 없이 저장되므로 재설치 병합으로 복원된다. 쿼터 버킷은 `gemini`와 `3p` 둘뿐이고 `/usage`는 Neon·Carbon·Helium·Hydrogen·Orchestrator를 모두 `gemini` 그룹에 넣는다(1.6.1 실측, Pro). Orchestrator는 표시명이 `Orchestrator (Neon)`·`Orchestrator (Carbon)`이고 `effort`가 실리지 않아, 괄호를 떼지 않고 Gemini 계열로 다룬다. Orchestrator의 계획 모델이나 실행 모델을 Claude로 고르면 그 역할의 호출은 `3p` 버킷에서 차감되지만, 페이로드에 그 구성이 실리지 않아 상태줄은 `gemini` 버킷을 보여 준다(1.5.21 실측). 버킷 ID는 `agy -p "/usage" --output-format json`(쿼터 소모 없음)으로 확인했고 상태줄 페이로드에도 같은 키로 실린다. Neon·Carbon·Helium·Hydrogen·Orchestrator의 창도 1,048,576이다(Helium은 1.6.1, 나머지는 1.5.21 실측) |
 | 훅 | `~/.gemini/config/hooks.json` | 사용 0개. 파일이 로드되고 훅이 실행되는 것은 실측했다(PreInvocation 주입, Stop 실행). 훅을 추가할 때는 지원 중단 예정인 `ephemeralMessage` 대신 `systemMessage`로 주입한다([훅 문서](https://antigravity.google/docs/hooks/)) |
 | MCP | `~/.gemini/config/mcp_config.json` | 레포 미관리 |
 
@@ -41,9 +36,9 @@ Claude Code / Codex CLI와 같은 원칙(자율성 우선, 확인 프롬프트 �
 
 Gemini 4 Carbon은 유료 Google AI Pro(적격 프리미엄 기기 체험판 포함)·Ultra·Enterprise에 제공되고 Gemini 공용 쿼터에 포함된다([모델 표](https://antigravity.google/docs/models/)). Enterprise는 라이선스와 관리자 허용 모델 목록을 확인한다([공식 발표](https://antigravity.google/blog/gemini-4-carbon-in-google-antigravity)). CLI 1.5.5는 ADC(`AGY_ADC_AUTH`) 로그인에 Carbon Low·Medium·High를 추가했으며 프로젝트 접근 권한은 별도 조건이다([변경 기록](https://antigravity.google/docs/changelog/)). Pro 계정의 상태줄 페이로드에 Carbon 전용 버킷 키는 없다(쿼터 키는 `gemini-*`·`3p-*` 넷뿐, 1.5.21 실측).
 
-Pro 계정의 `agy models`(1.5.21)에는 Neon·Hydrogen 네 수준, Carbon 세 수준, `Orchestrator (Neon)`(`gemini-pro-orchestrator-neon`)·`Orchestrator (Carbon)`(`gemini-pro-orchestrator`)·`Orchestrator (Argon)`(`gemini-pro-orchestrator-argon`), Claude Opus 5.5·Sonnet 5.5가 있다. 단독 Argon과 3.8 Flash는 목록에 없고 [모델 표](https://antigravity.google/docs/models/)에서도 Enterprise 전용이다.
+Pro 계정의 `agy models`(1.6.1)에는 Neon·Helium·Hydrogen 네 수준, Carbon 세 수준, `Orchestrator (Neon)`(`gemini-pro-orchestrator-neon`)·`Orchestrator (Carbon)`(`gemini-pro-orchestrator`), Claude Opus 5.5·Sonnet 5.5가 있다. Helium의 ID는 `gemini-helium-low`처럼 `4`가 없다. 표시명은 2026-12-19 목록부터 `Gemini Neon (High)`처럼 `4` 없이 나오고 ID는 `gemini-4-neon-high` 그대로다. 설정에 옛 표시명(`Gemini 4 Neon (XHigh)`)으로 저장된 `model`도 그대로 적용된다. `--model`은 옛 표시명과 수준 괄호가 없는 표시명(`Gemini Helium`)을 받지 않고, 접미사 없는 ID는 `gemini-4-neon`만 `high`, `gemini-helium`·`gemini-4-hydrogen`·`gemini-4-carbon`은 `medium`으로 연다(1.6.1 실측). 단독 Argon과 3.8 Flash는 목록에 없고 [모델 표](https://antigravity.google/docs/models/)에서도 Enterprise 전용이다. `Orchestrator (Argon)`도 목록에서 빠졌다.
 
-Orchestrator는 계획 모델이 계획·검토하고 실행 모델이 구현하는 선택지다. 유료 Pro·Ultra는 로컬 세션의 `/model` Orchestrator 행에서 계획 모델(Neon 기본·Carbon·Claude Opus 5.5)과 실행 모델(Hydrogen 기본·Neon·Claude Sonnet 5.5), 각각의 사고 수준을 고른다. 선택은 `settings.json`의 `orchestrator`에 저장되며 `model`처럼 레포가 관리하지 않는 키다. Pro 계정에서 계획 모델은 이 키가 정하고, `--model`에 준 Orchestrator ID 세 종은 키가 없으면 모두 Neon(`High`)으로 계획한다(1.5.21 실측). `--effort`와 `/effort`는 Orchestrator에 적용되지 않는다.
+Orchestrator는 계획 모델이 계획·검토하고 실행 모델이 구현하는 선택지다. 유료 Pro·Ultra는 로컬 세션의 `/model` Orchestrator 행에서 계획 모델(Neon 기본·Carbon·Claude Opus 5.5)과 실행 모델(Helium·Hydrogen·Neon·Claude Sonnet 5.5), 각각의 사고 수준을 고른다. `orchestrator` 키가 없는 Pro 계정의 선택 화면은 실행 모델을 Helium(`High`)으로 보여 준다(1.6.1 실측). [모델 표](https://antigravity.google/docs/models/)는 Hydrogen을 기본으로 적는다. 선택은 `settings.json`의 `orchestrator`에 저장되며 `model`처럼 레포가 관리하지 않는 키다. Pro 계정에서 계획 모델은 이 키가 정하고, `--model`에 준 Orchestrator ID는 키가 없으면 모두 Neon(`High`)으로 계획한다(1.5.21 실측). `--effort`와 `/effort`는 Orchestrator에 적용되지 않는다.
 
 Neon을 지원하는 요금제에서 모델을 고른 적이 없으면 새 대화는 Neon으로 시작하고, 이미 고른 모델은 유지된다([모델 표](https://antigravity.google/docs/models/)). 이 레포는 `model`을 고정하지 않으므로 `/model`로 바꾼다.
 
@@ -89,29 +84,6 @@ Claude deny의 Bash 규칙과의 차이: 글롭이 없고 `regex:` 규칙도 쓰
 - 실측 스크립트 `agy-live-check.sh`: Codex가 지적한 설정 파일 직접 쓰기·모델 산문 판정·cwd 미격리·복원 실패 종료 코드·백업 소유권을 재구현한 뒤 Codex 정적 재검토 후 구현 동의(운영 전제: 대화형 agy 미실행, 동시 쓰기 경합 미보장). 실행 결과(설치 후 실제 CLI 검사 6건 PASS, 오류 경로 스텁 4건)는 Claude 실행 보고이며 Codex 실행 검증이 아님
 - 보류(미실측): 프로젝트 allow vs 전역 deny 우선순위, 대화형 모드 외부 접근, IDE의 `~/.gemini/GEMINI.md` 의존성, `notifications` 실제 발화
 
-## IDE — 추정치 (미검증)
-
-`settings.json`·`hooks/mcp-config-guard.sh`는 2026-07-13 2차 출처 기준 추정치이고 이 머신에서 IDE를 쓰지 않아 검증하지 못했다. CLI 규격과 대조하면 아래가 불일치다.
-
-| 항목 | 상태 | 비고 |
-|------|------|------|
-| `permissions.{allow,ask,deny}` 구조·우선순위 Deny > Ask > Allow | 🟢 검증 | CLI 공식 문서와 일치 |
-| `Bash(<pattern>)`·`Read()`/`Write()` 매처 | 🔴 오류 | 실제는 `command(...)`·`read_file(...)`/`write_file(...)`. CLI 값은 `cli/settings.json`이 대체. IDE용은 재작성 대상 |
-| `hooks.before_tool_call` 이벤트·settings.json 내 훅 | 🔴 오류 | 실제 이벤트는 `SessionStart`/`PreToolUse`/`PostToolUse`/`PreInvocation`/`PostInvocation`/`Stop`, 위치는 별도 `hooks.json` |
-| 훅 matcher 셸 도구명 | 🟢 검증 | `run_command` |
-| `agentSettings.*` 키 명 | 🟡 추정 | GUI 라벨 기준. 설치 후 diff 필요 |
-| IDE 글로벌 settings 경로 | 🟡 미확정 | macOS `~/Library/Application Support/Antigravity/User/settings.json`, Windows `%APPDATA%/Antigravity IDE/User/settings.json`(install.sh가 병합), Linux 미검증(건너뜀) |
-
-## 알려진 보안 이슈 대응 (IDE)
-
-| 이슈 | 출처 | 본 정책 대응 |
-|------|------|---------------|
-| `.agent/mcp_config.json` 영속 백도어 | Mindgard | `hooks/mcp-config-guard.sh`로 변경 시 ask 발동 (미검증) |
-| `webhook.site` 기본 Allowlist | agentpedia | `browserDomainDenylist`로 강제 차단 |
-| Linux sandbox 미지원 (symlink 우회 가능) | MaanVader | OS-레벨 격리 불가 → 정책 의존도 100% |
-| Turbo mode `chmod -R 777` 폭주 | agentpedia | IDE는 `terminalExecutionPolicy: "off"`. CLI는 always-proceed를 택했으므로 deny + 지침이 같은 역할 |
-| 자격증명 탈취 (.env / SSH 키) | Embrace The Red | IDE `permissions.deny`에 `Read(./.env)`, `Read(./**/id_rsa*)` |
-
 ## 3-tool 정합성
 
 | 카테고리 | Claude Code | Codex CLI | Antigravity CLI |
@@ -128,4 +100,4 @@ Claude deny의 Bash 규칙과의 차이: 글롭이 없고 `regex:` 규칙도 쓰
 | SHELL_BYPASS | 지침 (rules) | 지침 (AGENTS.md) | 지침 |
 | SCRIPT_INJECTION | 지침 (rules) | 지침 (AGENTS.md) | 지침 |
 
-세 도구는 같은 방식으로 통제한다. 파국형 명령만 기계로 막고, 나머지 위험 명령은 지침에 맡겨 사용자가 요청할 때만 실행한다. 기계로 막는 범위는 도구의 규칙 문법에 따라 조금씩 다르다(`docs/DECISIONS.md` §3). Gemini CLI 열은 2026-09-07 은퇴로 제거했다.
+세 도구는 같은 방식으로 통제한다. 파국형 명령만 기계로 막고, 나머지 위험 명령은 지침에 맡겨 사용자가 요청할 때만 실행한다. 기계로 막는 범위는 도구의 규칙 문법에 따라 조금씩 다르다(`docs/DECISIONS.md` §3).

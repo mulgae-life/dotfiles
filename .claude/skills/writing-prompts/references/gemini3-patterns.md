@@ -1,6 +1,6 @@
 # Gemini 3.x 프롬프트 패턴
 
-대상 모델: `gemini-3.8-flash` · `gemini-3.7-flash` · `gemini-3.5-flash-lite` · `gemini-3.1-flash-lite` · `gemini-3.1-pro-preview`
+대상 모델: `gemini-3.8-flash` · `gemini-3.5-flash-lite` · `gemini-3.1-flash-lite` · `gemini-3.1-pro-preview`
 
 ## 목차
 - [작성 체크리스트](#작성-체크리스트)
@@ -13,9 +13,9 @@
 - [7. 주의](#7-주의)
 - [참고](#참고)
 
-> 다섯 모델은 공통 프롬프팅 원칙을 공유하지만 사고 수준·기본값·일부 도구 지원이 모델마다 다르고, 같은 모델도 API 방식(Interactions·GenerateContent·OpenAI 호환)에 따라 필드 경로와 이력 처리가 다르다. 공통 절과 대상 모델의 행만 적용한다. Gemma(오픈웨이트)는 별개 제품군이므로 [gemma4-patterns.md](gemma4-patterns.md)를 쓴다.
+> 네 모델은 공통 프롬프팅 원칙을 공유하지만 사고 수준·기본값·일부 도구 지원이 모델마다 다르고, 같은 모델도 API 방식(Interactions·GenerateContent·OpenAI 호환)에 따라 필드 경로와 이력 처리가 다르다. 공통 절과 대상 모델의 행만 적용한다. Gemma(오픈웨이트)는 별개 제품군이므로 [gemma4-patterns.md](gemma4-patterns.md)를 쓴다.
 >
-> `gemini-4-argon`·`gemini-4-carbon`·`gemini-4-hydrogen`·`gemini-4-neon`은 [Gemini 4 (Argon·Carbon·Hydrogen·Neon) 패턴](gemini4-argon-patterns.md)을 본다. 아래 3.x 처방을 네 모델에 자동 적용하지 않는다.
+> `gemini-4-argon`·`gemini-4-carbon`·`gemini-4-hydrogen`·`gemini-4-neon`·`gemini-helium`은 [Gemini 4 (Argon·Carbon·Hydrogen·Neon·Helium) 패턴](gemini4-argon-patterns.md)을 본다. 아래 3.x 처방을 다섯 모델에 자동 적용하지 않는다.
 
 ---
 
@@ -42,13 +42,12 @@
 
 | 모델 ID | 상태 | 사고 수준 (기본값) | 특이사항 |
 |------|------|------|------|
-| `gemini-3.8-flash` | Stable | `low`·`medium`·`high` (`medium`) | 길고 복잡한 작업에서 설계상 토큰을 더 씀(작은 추론 단계·반복 도구 호출·중간 검증). 일상 작업은 사고 수준을 낮춘다. 컴퓨터 사용 Preview |
-| `gemini-3.7-flash` | Gemini API: 폐기(2026-10-08), 요청은 3.8로 자동 연결 / Cloud: 2027-01-28 종료 예정 | `low`·`medium`·`high` (`medium`) | `minimal`은 오류. 일반 API에서는 독립 모델로 고를 수 없으므로 새 대상으로 권하지 않는다 |
-| `gemini-3.5-flash-lite` | Stable | `minimal`·`low`·`medium`·`high` (`minimal`) | 서브에이전트·문서 파싱·단순 추출 등 대량 저지연 작업. 컴퓨터 사용 Preview |
+| `gemini-3.8-flash` | Stable | `low`·`medium`·`high` (`medium`) | 길고 복잡한 작업에서 설계상 토큰을 더 씀(작은 추론 단계·반복 도구 호출·중간 검증). 일상 작업은 사고 수준을 낮춘다. 컴퓨터 사용 지원 |
+| `gemini-3.5-flash-lite` | Stable | `minimal`·`low`·`medium`·`high` (`minimal`) | 서브에이전트·문서 파싱·단순 추출 등 대량 저지연 작업. 컴퓨터 사용 지원 |
 | `gemini-3.1-flash-lite` | Stable (Gemini API: 2027-05-07 종료 예정) | `minimal`·`low`·`medium`·`high` (`minimal`) | 고급 추론이 필요 없는 저비용 대량 작업. 컴퓨터 사용 미지원 |
 | `gemini-3.1-pro-preview` | Preview | `low`·`medium`·`high` (`high`) | 기본 사고 수준이 Flash와 다름. 파일 검색은 AI Studio 전용. `-customtools` 변형은 별도 ID |
 
-이 범위 밖의 `gemini-3.6-flash`는 Gemini API에서 계속 제공되고 Cloud에서는 2026-11-19에 종료될 예정이다. `gemini-3.5-flash`는 Gemini API에서 2026-10-08에 폐기됐고 요청은 3.6 Flash로 자동 연결된다. 범위 안의 `gemini-3.5-flash-lite`(Flash-Lite)와 혼동하지 않는다. 폐기·종료 일정은 Gemini API와 Cloud가 따로 정하므로 서비스를 밝혀 쓴다.
+이 범위 밖의 `gemini-3.7-flash`는 Gemini API에서 2026-10-08에 폐기돼 요청이 3.8 Flash로 자동 연결되고, Cloud에서는 2027-01-28에 종료될 예정이다. `gemini-3.6-flash`는 Gemini API에서 계속 제공되고 Cloud에서는 2027-01-28에 종료될 예정이다. `gemini-3.5-flash`는 Gemini API에서 2026-10-08에 폐기됐고 요청은 3.6 Flash로 자동 연결된다. 범위 안의 `gemini-3.5-flash-lite`(Flash-Lite)와 혼동하지 않는다. 폐기·종료 일정은 Gemini API와 Cloud가 따로 정하므로 서비스를 밝혀 쓴다.
 
 ---
 
@@ -95,7 +94,7 @@
 | 구조화 출력 | `response_format` | `response_mime_type` + `response_json_schema` |
 
 - 3.8 체크리스트는 멀티턴을 서버 측 `previous_interaction_id`로 표준화하고 미리 채운 model 턴을 지우라고 요구한다
-- OpenAI 호환 계층: `reasoning_effort` 대응표의 3.x 열은 3.1 Flash-Lite·3 Flash뿐이다(같은 이름으로 대응, `xhigh` 미지원). 3.1 Pro·3.7·3.8 Flash의 대응은 추측하지 않고, `extra_body`의 `google.thinking_config.thinking_level`로 보낸다. `reasoning_effort`와 함께 쓰지 않는다
+- OpenAI 호환 계층: `reasoning_effort` 대응표의 3.x 열은 3.1 Flash-Lite·3 Flash뿐이다(같은 이름으로 대응, `xhigh` 미지원). 3.1 Pro·3.8 Flash의 대응은 추측하지 않고, `extra_body`의 `google.thinking_config.thinking_level`로 보낸다. `reasoning_effort`와 함께 쓰지 않는다
 
 ---
 

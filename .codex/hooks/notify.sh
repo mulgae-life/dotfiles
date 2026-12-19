@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Codex Stop 훅: 턴 완료 시 데스크톱 알림
-# Claude Code의 Notification 훅(claude.ai)과 대응
+# Claude Code의 Notification 훅과 대응
 # 작업 중단 없음 — 알림만 발화하고 즉시 종료
 
 set -euo pipefail

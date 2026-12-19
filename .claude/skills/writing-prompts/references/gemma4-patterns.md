@@ -327,7 +327,7 @@ LM Studio에서 31B 모델이 출시 직후 chat template 파싱 깨짐으로 `"
 4. [ ] Thinking 워크로드: 시스템 프롬프트 맨 앞에 `<|think|>` 추가
 5. [ ] Thinking 비활성화 시: 빈 `<|channel>thought ... <channel|>` 블록 strip 후처리 추가 (E2B/E4B 제외 전부)
 6. [ ] **Multi-turn 히스토리에서 직전 model 턴의 thought 블록 제거** (함수 호출 중에는 유지 — template은 `preserve_thinking=True`)
-7. [ ] 장기 에이전트: thought 요약본을 일반 텍스트로 주입 (reasoning loop 방지)
+7. [ ] 장기 에이전트: thought 요약본을 일반 텍스트로 주입
 8. [ ] Multimodal 입력 순서: image → text, text → audio
 9. [ ] Vision token budget을 작업 유형별로 명시 (분류 70-140, OCR 1120; `max_soft_tokens`)
 10. [ ] Function calling: `<|"|>` delimiter 포맷 채택, `tool_responses` 구조 사용, 히스토리 `arguments`는 JSON 객체
