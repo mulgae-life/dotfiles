@@ -1,7 +1,7 @@
 # Density Zone — 슬라이드 하단 채움 룰
 
 > **문제**: 콘텐츠 슬라이드의 y=840–1010 영역이 비어 있으면 슬라이드가 얕아 보인다.
-> **해결**: 본문을 **지지하되 중복하지 않는** 콘텐츠로 채운다. 슬라이드당 패턴 하나만 선택.
+> **해결**: 본문을 **지지하되 중복하지 않는** 콘텐츠로 채운다. 아키타입이 하단 구성을 정했으면 그대로 따르고, 아니면 패턴 하나만 선택.
 
 ## 6개 패턴
 
@@ -10,7 +10,7 @@
 **3–4개 보조 수치를 균등 간격으로 배치.**
 
 - 각 수치: `Bold 40 px` (`--hw-orange` or `--hw-ink`) + 그 아래 `Light 13 px` 라벨 (`--hw-graphite`)
-- 위치: y = 840 (수치) / y = 905 (라벨)
+- 위치: y = 840 (수치) / y = 905 (라벨). HTML은 라벨을 수치 아래 8 px에 둔다
 - 컬럼 간격: (1920 - 좌우 마진) ÷ N
 
 **예시**:
@@ -61,7 +61,7 @@
 ```css
 .density-takeaway {
   position: absolute; left: 80px; right: 80px; top: 860px;
-  padding: 24px 32px; background: var(--hw-orange-tint);
+  padding: 24px; background: var(--hw-orange-tint);
   border-radius: 8px; border-left: 4px solid var(--hw-orange);
   font-weight: 400; font-size: 18px; color: var(--hw-ink);
 }

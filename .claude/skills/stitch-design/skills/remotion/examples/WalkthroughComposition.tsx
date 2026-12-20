@@ -6,29 +6,28 @@ import {TransitionSeries, linearTiming} from '@remotion/transitions';
 import {ScreenSlide} from './ScreenSlide';
 import screensManifest from '../screens.json';
 
-// Each transition overlaps the two adjacent sequences by this many frames.
-const TRANSITION_DURATION_IN_FRAMES = 20;
+const TRANSITION_FRAMES = 20;
 
-// Calculate total duration in frames.
-// In a TransitionSeries the outgoing and incoming sequences overlap for the
-// duration of each transition, so the timeline length is the sum of sequence
-// durations MINUS the sum of transition durations.
+// Calculate total duration in frames. Each transition overlaps the two
+// screens around it, so it shortens the video by TRANSITION_FRAMES.
 const calculateDuration = () => {
   const totalSeconds = screensManifest.screens.reduce(
     (sum, screen) => sum + screen.duration,
     0
   );
-  const totalSequenceFrames = totalSeconds * screensManifest.videoConfig.fps;
   const transitionCount = Math.max(screensManifest.screens.length - 1, 0);
-  return totalSequenceFrames - transitionCount * TRANSITION_DURATION_IN_FRAMES;
+  return (
+    totalSeconds * screensManifest.videoConfig.fps -
+    transitionCount * TRANSITION_FRAMES
+  );
 };
 
 export const WalkthroughComposition: React.FC = () => {
-  const {fps, width, height} = screensManifest.videoConfig;
+  const {fps} = screensManifest.videoConfig;
 
   return (
     <TransitionSeries>
-      {screensManifest.screens.flatMap((screen, index) => {
+      {screensManifest.screens.map((screen, index) => {
         const durationInFrames = screen.duration * fps;
 
         // Select transition based on screen config
@@ -39,35 +38,29 @@ export const WalkthroughComposition: React.FC = () => {
             ? fade() // Can customize with zoom effect
             : fade();
 
-        // TransitionSeries.Transition must be a direct child of TransitionSeries,
-        // placed between two Sequences (not nested inside one), and its `timing`
-        // requires a timing function such as linearTiming()/springTiming().
-        const elements = [
-          <TransitionSeries.Sequence
-            key={`${screen.id}-sequence`}
-            durationInFrames={durationInFrames}
-          >
-            <ScreenSlide
-              imageSrc={staticFile(screen.imagePath)}
-              title={screen.title}
-              description={screen.description}
-              width={screen.width}
-              height={screen.height}
-            />
-          </TransitionSeries.Sequence>,
-        ];
-
-        if (index < screensManifest.screens.length - 1) {
-          elements.push(
-            <TransitionSeries.Transition
-              key={`${screen.id}-transition`}
-              presentation={transition}
-              timing={linearTiming({durationInFrames: TRANSITION_DURATION_IN_FRAMES})}
-            />
-          );
-        }
-
-        return elements;
+        // Sequence and Transition must be siblings directly under
+        // TransitionSeries (fragments are fine). A Transition nested inside
+        // a Sequence is ignored. imagePath is relative to public/, so it is
+        // resolved with staticFile().
+        return (
+          <React.Fragment key={screen.id}>
+            <TransitionSeries.Sequence durationInFrames={durationInFrames}>
+              <ScreenSlide
+                imageSrc={staticFile(screen.imagePath)}
+                title={screen.title}
+                description={screen.description}
+                width={screen.width}
+                height={screen.height}
+              />
+            </TransitionSeries.Sequence>
+            {index < screensManifest.screens.length - 1 && (
+              <TransitionSeries.Transition
+                presentation={transition}
+                timing={linearTiming({durationInFrames: TRANSITION_FRAMES})}
+              />
+            )}
+          </React.Fragment>
+        );
       })}
     </TransitionSeries>
   );

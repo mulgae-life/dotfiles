@@ -102,7 +102,7 @@ node token-audit.mjs
 ```bash
 node token-audit.mjs --format json     # CI 파이프에 물릴 때
 node token-audit.mjs --strict          # warning 도 exit 1 처리
-node token-audit.mjs src/components    # 특정 폴더만
+node token-audit.mjs src/components    # 특정 폴더·파일만 (열 수 없는 경로면 exit 2)
 ```
 
 ### 4) 외부 공유용 단일 HTML 빌드 (디자인 프로토타입 공유)
@@ -124,9 +124,9 @@ node build-standalone.mjs index.html out.html  # 입력/출력 경로 지정
 
 > ⚠️ CLI default 는 `core` (사이즈 우선) 지만, **외부 디자인 시안 공유 워크플로우는 `--fonts all` (mirror) 가 표준**이다. 숫자 폰트(IBM Plex)·한글 폴백(AtoZ)이 빠지면 두 파일 렌더가 미묘하게 달라지기 때문.
 
-출력 파일은 같은 폴더의 `standalone.html` (또는 두 번째 인자로 지정한 경로). 외부 참조가 남아 있으면 종료 코드 1.
+출력 파일은 같은 폴더의 `standalone.html` (또는 두 번째 인자로 지정한 경로). 외부 참조(인라인하지 못한 파일, 원격에서 불러오는 CSS·스크립트·이미지)가 남거나 요청한 폰트를 넣지 못하면 종료 코드 1.
 
-## 디자인 산출 후 안내 (MUST)
+## 디자인 산출 후 안내 (필수)
 
 `/hw-design`을 활용해 UI/페이지/컴포넌트/대시보드를 만든 직후, 응답 마지막에 **"적용된 결정 + 변경 옵션"** 섹션을 반드시 덧붙인다. 기본 동작은 자동 결정 그대로 두되, 사용자가 결과물을 보고 자연어로 손쉽게 변경 요청할 수 있도록 안내하는 것이 목적이다.
 
@@ -149,7 +149,7 @@ node build-standalone.mjs index.html out.html  # 입력/출력 경로 지정
 ---
 ```
 
-### 데모·프로토타입 산출 시 standalone.html 도 함께 빌드 (MUST)
+### 데모·프로토타입 산출 시 standalone.html 도 함께 빌드 (필수)
 
 단일 페이지 데모·프로토타입·시안(`.archive/<태그>/index.html` 등)을 만들었으면, **외부 공유 가능한 단일 HTML 파일도 같이 생성**한다. 디자인 프로토타입은 "파일 한 개 보내면 끝"이 표준 산출물이기 때문이다.
 
@@ -165,7 +165,7 @@ node build-standalone.mjs --fonts all
 ### 포함 규칙
 
 - **해당 작업에 실제로 결정된 항목만** 표에 포함 (예: 모달만 만들었으면 헤더 배경 행 생략, 다크모드 안 다뤘으면 그 행 생략)
-- 각 행은 **"적용 / 변경 요청 예시"** 두 컬럼. 변경 예시는 자연어 1~2개
+- 각 행은 **"항목 / 적용 / 변경 요청 예시"** 세 컬럼. 변경 예시는 자연어 1~2개
 - 표 끝에 `DESIGN.md` 참조 안내 1줄 포함
 - 사용자가 "안내 생략" 또는 "옵션 표 빼줘" 명시 요청 시에만 생략
 
@@ -182,7 +182,7 @@ LLM이 다음 결정을 내렸으면 표에 1행씩 추가한다:
 | 다크모드 | `[data-theme="dark"]` 활성화 / 비활성 |
 | 컨텐츠 폭 | 1280 (기본) / 1440 (대시보드 와이드) / 모바일 우선 단일 컬럼 |
 | Primary 강도 | 면적 ≤ 20% (기본) / Hero에만 / 절제(테두리만) |
-| 라운딩 키 | 버튼·인풋 `lg`(12) / 카드 `xl`(16, 기본) / CTA `2xl`(20) — 한 페이지 3종 이하 유지 |
+| 라운딩 키 | 버튼·인풋 `lg`(12) / 카드 `xl`(16, 기본) / CTA `2xl`(20) — 한 페이지 3종 이하 유지 (`none`·`full` 제외) |
 | 그림자 강도 | flat / `card` / `card-hover` / `modal` — 3단계 계층 |
 | 모션 속도 | `fast`(250) / `base`(350, 기본) / `slow`(550) |
 | 외부 공유 파일 | `standalone.html` (`--fonts all` mirror, ~12MB, 데모 표준) / `--fonts core` (~1.5MB, 사이즈 절약) / `--fonts none` (~200KB, 가벼운 미리보기) |
@@ -208,18 +208,18 @@ npx @google/design.md export --format dtcg ./DESIGN.md > tokens.hw.dtcg.json
 | **Surface** | `#FFFFFF` / `#F7F9FC` (secondary) / `#EEF2F7` (tertiary) |
 | **State** | success `#16A34A` · warning `#B45309` · danger `#DC2626` · info `#3B82F6` |
 | **Font (Display·로고)** | 한화체 3w (L/R/B) → 한화고딕 → AtoZ |
-| **Font (한글 본문)** | 한화고딕 5w (T/EL/L/R/B) → AtoZ → Pretendard fallback |
+| **Font (한글 본문)** | 한화고딕 5w (T/EL/L/R/B) → AtoZ → Pretendard 폴백 |
 | **Font (영문·숫자)** | IBM Plex Sans variable |
-| **라운딩** | chip `md(8)` / button·input `lg(12)` / card `xl(16)` / CTA `2xl(20)` |
+| **라운딩** | badge `md(8)` / button·input `lg(12)` / card `xl(16)` / CTA `2xl(20)` / chip·avatar `full` |
 | **간격** | 4 / 8 / 12 / 16 / 24 / 32 / 48 / 80 / 128 px |
-| **Motion** | fast 250 / base 350 / slow 550 ms — **3단계만** |
+| **Motion** | fast 250 / base 350 / slow 550 ms — 전환·등장은 **3단계만** (반복 `loop` 1500 · 진행 표시 `progress` 1200) |
 | **그림자 톤** | `rgba(26, 43, 74, x)` (네이비 기반) |
 
 > 전체 스펙: [`assets/DESIGN.md`](assets/DESIGN.md)
 > 브랜드 출처·검증: [`references/brand-identity.md`](references/brand-identity.md)
 > 폰트 라이선스: [`references/font-license.md`](references/font-license.md)
 
-## 브랜드 헤더 — 공식 로고 (MUST READ)
+## 브랜드 헤더 — 공식 로고 (필수)
 
 > **LLM 이 가장 자주 저지르는 실수 TOP 1**: SVG 로 원 3개 겹쳐서 트리서클을 자체 제작하는 것. 비율·색이 똑같아 보여도 **절대 금지**. CI 일관성과 법무 안전의 문제다.
 
@@ -249,7 +249,7 @@ npx @google/design.md export --format dtcg ./DESIGN.md > tokens.hw.dtcg.json
     └── 일반 페이지·푸터                       → hanwha-tricircle.png (원본)
 ```
 
-> 흰 박스 컨테이너 방식(이전 권장)은 변형이 모두 갖춰진 현재로선 사용하지 않는다. (필요하다면 fallback 으로만.)
+> 흰 박스 컨테이너는 배경에 맞는 변형 PNG 가 없을 때만 폴백으로 쓴다.
 
 #### on-navy — Top Nav 기본 (Variant A: 컬러 + 흰 wordmark)
 
@@ -261,7 +261,7 @@ npx @google/design.md export --format dtcg ./DESIGN.md > tokens.hw.dtcg.json
 
 ```css
 .brand {
-  display: flex; align-items: center; gap: var(--sp-sm);
+  display: flex; align-items: center; gap: var(--space-150);
 }
 .brand__logo {
   height: 56px;              /* Top Nav 104px 전제 */
@@ -297,6 +297,15 @@ npx @google/design.md export --format dtcg ./DESIGN.md > tokens.hw.dtcg.json
 <img src="/logo/hanwha-tricircle.png" alt="한화" class="brand__logo" />
 ```
 
+#### 푸터 — 어느 변형이든 높이만 줄인다
+
+```html
+<img src="/logo/hanwha-tricircle.png" alt="한화" class="brand__logo brand__logo--footer" />
+```
+```css
+.brand__logo--footer { height: 28px; }   /* 24–28px */
+```
+
 ### React / Next.js
 
 ```tsx
@@ -316,7 +325,7 @@ import logoSymbol  from "@/public/logo/tricircle-symbol-white.png";
 <Image src={logoSymbol}  alt="한화" height={32} priority className="brand__logo brand__logo--symbol" />
 
 // on-white 푸터
-<Image src={logoOnWhite} alt="한화" height={28} priority className="brand__logo" />
+<Image src={logoOnWhite} alt="한화" height={28} priority className="brand__logo brand__logo--footer" />
 ```
 
 ### 사이즈
@@ -353,7 +362,7 @@ grep -rn '<circle[^>]*fill="url(#' ./          # 원 3개 + 그래디언트 → 
 #    (네이비 배경 컨테이너 안에 검정 wordmark 원본이 있으면 묻힘 — 변형으로 교체)
 grep -rn 'hanwha-tricircle\.png' ./            # 푸터·on-white 페이지에만 있어야 정상
 
-# 4) (구버전 호환) `brand__logo-box` 래퍼가 남아 있다면 변형으로 마이그레이션 권장
+# 4) 흰 박스 래퍼(`brand__logo-box`)가 있으면 배경에 맞는 변형 PNG 로 교체
 grep -rn "brand__logo-box" ./
 ```
 
@@ -364,17 +373,17 @@ grep -rn "brand__logo-box" ./
 - Primary 는 포인트 — 화면 면적 ≤ 20%
 - 본문 `line-height ≥ 1.5`, 한글 최소 15px, `word-break: keep-all`
 - 그림자는 네이비 톤 (`rgba(26, 43, 74, x)`)
-- 모션은 `fast/base/slow` 3단계만
+- 전환·등장 모션은 `fast/base/slow` 3단계만 (반복은 `loop`, 진행 표시는 `progress`)
 - 터치 타겟 ≥ 44×44px, `focus-visible` 링 필수
 - **로고는 번들 PNG 만** (원본 + 4종 변형 — `public/logo/hanwha-tricircle*.png`, `tricircle-symbol-white.png`, `favicon.png`)
-- **on-navy 배경에선 변형 PNG 직접 사용** (`-on-navy` / `-mono-white` / `tricircle-symbol-white`) — 흰 박스 컨테이너 fallback 은 변형이 없을 때만
+- **on-navy 배경에선 변형 PNG 직접 사용** (`-on-navy` / `-mono-white` / `tricircle-symbol-white`) — 흰 박스 컨테이너는 변형이 없을 때만 쓰는 폴백
 
 **❌ Don't**
 - 오렌지 위에 오렌지 쌓기 (계층 붕괴)
 - 세컨더리 컬러 추가 (2색 대비축이 한화 DNA)
 - 그라디언트·네온 남용 (한화는 단색 기조)
 - 순검정 `#000000` 본문 텍스트 (디지털은 `#1A2B4A`)
-- 한 페이지 3종 이상 라운딩 혼용
+- 한 페이지에 라운딩 4종 이상 혼용 (`none`·`full` 제외)
 - 임의 duration (`0.4s` 같은 값)
 - 트리서클 로고 색·비율 변형
 - **트리서클을 SVG/Canvas/코드로 자체 제작** (원 3개 겹치기, 유사 오렌지 그래디언트 — 전부 금지)

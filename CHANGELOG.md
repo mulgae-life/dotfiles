@@ -2,6 +2,11 @@
 
 버전마다 무엇이 바뀌었는지 적는다. 결정의 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)에 있고, 공개 레포의 [릴리즈 노트](https://github.com/mulgae-life/dotfiles/releases)는 같은 버전 절의 내용이다.
 
+## v2.87 — 이식 스킬 6개를 상류 최신에 맞추고 스킬 문서와 코드의 불일치를 고침
+- 이식 스킬 6개를 상류 최신본에 맞춤. `office-docs`는 스크립트를 갱신하고 `slide_text.py`(슬라이드 내용 읽기)와 `apply_theme.js`(테마 색 적용)를 추가, 라이선스는 Apache 2.0. `stitch-design`은 하위 스킬 16종을 교체하고 Stitch MCP V1·V2를 도구 이름으로 가려 쓰는 규약을 진입 문서에 추가. `web-design-guidelines`는 규칙 사본을 갱신하고 리뷰 때 네트워크에서 규칙을 가져오지 않음. `react-best-practices`의 전체 가이드는 `REFERENCE.md`로 이름 변경. `code-review`는 컴파일·파싱이 깨지는 문제를 오탐 제외 목록에서 뺌. `skill-creator`는 라이선스 파일 갱신
+- `scripts/check-skill-upstream.sh` 추가. `scripts/skill-upstream.tsv`에 적은 스킬별 기준 커밋과 상류의 최신 커밋을 비교해 새 커밋이 생긴 스킬을 알림. `docs/SKILL-SOURCES.md`의 갱신 절차에 이 확인과 기준 커밋 기록 단계 추가
+- 스킬 문서와 코드의 불일치 수정. `hw-ppt`는 문서 순서대로 실행하면 깨지던 파이썬 예제와 문서끼리 어긋난 좌표·규칙을 고침. `hw-design`의 `build-standalone`은 원격 자산이나 넣지 못한 폰트가 남으면 종료 1, `token-audit`은 대상 경로를 열 수 없으면 종료 2. `init-project`는 기존 진입 파일을 링크로 바꾸기 전 보관 절차를 추가하고, `brief`·`work-plan`·`update-docs`는 템플릿과 어긋난 절 이름·파일 이름 표기와 낡은 도구 서술을 고침
+
 ## v2.86 — Gemini Helium을 더하고 Antigravity IDE 전용 설정을 없앰
 - `writing-prompts`의 Gemini 4 패턴 문서에 Gemini Helium 추가(Hydrogen의 후속 모델, `minimal` 수준, 영상 처리 기본 `auto`, PDF는 쪽 이미지만 읽음, `medium` 재평가, 낮은 사고 수준의 품질 확인). Helium을 Flash 계열의 새 세대로 세어 3.7 Flash를 3.x 패턴 문서에서 빼고, agy 차단 실측 스크립트의 기본 모델을 `gemini-helium-low`로 변경
 - Antigravity IDE 전용 설정·훅과 설치 절차 삭제. IDE 없이 추정해 쓴 설정이 실제 문법과 달랐기 때문. agy 상태줄 스크립트는 `~/.gemini/antigravity-cli/`의 파일 링크로 옮기고, 이전 설치가 만든 링크는 당시 원본을 가리킬 때만 정리. 서브에이전트 effort 훅을 환경 변수 `CLAUDE_CODE_SUBAGENT_EFFORT=high`로 교체

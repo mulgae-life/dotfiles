@@ -9,9 +9,8 @@ description: 기존 UI 코드의 웹 인터페이스 가이드라인 준수 여�
 
 ## 작동 방식
 
-1. **최신 가이드라인 fetch**: WebFetch로 아래 소스 URL에서 최신 규칙을 가져옴
-2. **fetch 실패 시 fallback**: `references/web-interface-guidelines.md` 로컬 스냅샷 사용
-3. **대상 파일 읽기 + 전체 규칙 적용**: 지정된 파일(또는 사용자 요청 파일)을 읽고 fetch/fallback 가이드라인의 모든 규칙 적용
+1. **가이드라인 읽기**: `references/web-interface-guidelines.md`를 읽음. 규칙을 네트워크에서 가져오지 않음
+2. **대상 파일 읽기 + 전체 규칙 적용**: 지정된 파일(또는 사용자 요청 파일)을 읽고 가이드라인의 모든 규칙 적용. 가이드라인의 `$ARGUMENTS`는 이 대상 파일이나 패턴을 뜻함
 
 ## 검토 카테고리
 
@@ -26,7 +25,7 @@ description: 기존 UI 코드의 웹 인터페이스 가이드라인 준수 여�
 | **이미지(Images)** | `width`/`height` 명시(CLS 방지), `loading="lazy"`, `fetchpriority` |
 | **성능(Performance)** | 50+ 항목 가상화, 렌더 중 레이아웃 읽기 금지, `preconnect`/`preload`, GIF 대신 `<video muted loop playsinline>` |
 | **내비게이션/상태(Navigation & State)** | URL에 상태 반영, `<a>`/`<Link>` 사용, 파괴적 액션 확인 |
-| **터치/인터랙션(Touch & Interaction)** | `touch-action: manipulation`, `overscroll-behavior: contain`, 드래그 중 선택 비활성화, 제스처에 탭·키보드 대안 |
+| **터치/인터랙션(Touch & Interaction)** | `touch-action: manipulation`, `overscroll-behavior: contain`, 페이지 바운스 억제는 `@media (pointer: fine)` 안에서만, 드래그 중 선택 비활성화, 제스처에 탭·키보드 대안 |
 | **Safe Area/레이아웃(Layout)** | `env(safe-area-inset-*)`, 불필요한 스크롤바 방지, flex/grid 우선 |
 | **다크 모드/테마(Dark Mode & Theming)** | `color-scheme: dark`, `theme-color` 메타, `<select>` 명시적 색상 |
 | **로케일/i18n(Locale & i18n)** | `Intl.DateTimeFormat`/`Intl.NumberFormat` 사용, IP 기반 언어 감지 금지, 브랜드/코드 토큰에 `translate="no"` |
@@ -37,7 +36,7 @@ description: 기존 UI 코드의 웹 인터페이스 가이드라인 준수 여�
 
 ## 출력 형식
 
-결과는 심각도 3단계로 분류하고, 파일별로 그룹화하여 출력합니다. 가이드라인 문서(원격/스냅샷)에 자체 Output Format 섹션이 있어도, 출력은 이 스킬의 심각도 형식을 우선합니다.
+결과는 심각도 3단계로 분류하고, 파일별로 그룹화하여 출력합니다. 가이드라인 문서에 자체 Output Format 섹션이 있어도, 출력은 이 스킬의 심각도 형식을 우선합니다.
 
 **심각도 기준:**
 
@@ -71,13 +70,3 @@ src/Button.tsx:67 | Animation | transition: all 사용 | 속성 명시적 나열
 2. **기능 오류** — 하이드레이션 mismatch, paste 차단, 빈 상태 미처리
 3. **UX 개선** — 포커스 상태, 터치 최적화, URL 상태 동기화
 4. **스타일** — 타이포그래피, 카피 컨벤션, 호버 상태
-
-## 가이드라인 소스
-
-리뷰 전 최신 가이드라인을 WebFetch로 가져옵니다:
-
-```
-https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md
-```
-
-가져오기 실패 시 로컬 스냅샷 `references/web-interface-guidelines.md`를 폴백(fallback)으로 사용합니다.

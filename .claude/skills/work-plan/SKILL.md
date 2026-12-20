@@ -115,7 +115,7 @@ master.md에는 다음 형식의 Phase 맵이 반드시 포함된다. **Part 기
 ### 작업 시 읽기 전략
 
 - **master.md**: 항상 로드 (전체 맥락 유지)
-- **part{N}.md**: 현재 진행 중인 Part만 로드 (그 part에 묶인 Phase들을 모두 다룸)
+- **part{N}-{name}.md**: 현재 진행 중인 Part만 로드 (그 part에 묶인 Phase들을 모두 다룸)
 - 다른 part는 선행/후속 참조 필요 시에만 읽기
 
 ### 일관성 유지

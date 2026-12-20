@@ -127,7 +127,7 @@ typography:
 rounded:
   none: 0px
   sm: 4px
-  md: 8px                           # chip, small badge
+  md: 8px                           # badge
   lg: 12px                          # button, input
   xl: 16px                          # card (기본)
   2xl: 20px                         # CTA 큰 버튼
@@ -279,12 +279,12 @@ components:
   # ────────────────────────────────────────────────────────────────
   brand-logo:
     # on-white 기본 (원본)
-    source: "assets/logo/hanwha-tricircle.png"                       # 707×353 · symbol(컬러) + wordmark(검정)
-    favicon: "assets/logo/favicon.png"                               # 154×140 · symbol only(컬러)
-    # on-navy 변형 (원본의 색상 변환 시안 — references/brand-identity.md)
-    source-on-navy: "assets/logo/hanwha-tricircle-on-navy.png"       # symbol(컬러) + wordmark(흰) — on-navy 헤더 기본
-    source-mono-white: "assets/logo/hanwha-tricircle-mono-white.png" # 전체 흰색 — on-navy 스플래시·히어로·풋터 inverse
-    source-symbol-white: "assets/logo/tricircle-symbol-white.png"    # 심볼만 흰색 — on-navy 모바일 축약
+    source: "public/logo/hanwha-tricircle.png"                       # 707×353 · symbol(컬러) + wordmark(검정)
+    favicon: "public/logo/favicon.png"                               # 154×140 · symbol only(컬러)
+    # on-navy 변형 (원본의 색상 변환 시안 — hw-design 스킬의 references/brand-identity.md)
+    source-on-navy: "public/logo/hanwha-tricircle-on-navy.png"       # symbol(컬러) + wordmark(흰) — on-navy 헤더 기본
+    source-mono-white: "public/logo/hanwha-tricircle-mono-white.png" # 전체 흰색 — on-navy 스플래시·히어로·풋터 inverse
+    source-symbol-white: "public/logo/tricircle-symbol-white.png"    # 심볼만 흰색 — on-navy 모바일 축약
     # 사이즈
     height-nav: 56px                              # Top Nav 104px 기준 (변형 PNG 직접 사용)
     height-hero: 96px                             # Hero 섹션 (96~128px 범위)
@@ -292,7 +292,7 @@ components:
     height-footer: 28px                           # 푸터 (on-white)
     safezone: "height / 2"
 
-  # DEPRECATED: 변형 PNG 도입으로 더 이상 권장되지 않음. 변형 PNG 미배포 환경에서만 fallback.
+  # 변형 PNG 가 없는 환경에서만 쓰는 폴백.
   brand-logo-box:
     backgroundColor: "{colors.surface}"
     rounded: "{rounded.md}"
@@ -332,10 +332,12 @@ gradients:
   page-bg-light: "linear-gradient(155deg, #F8FAFC 0%, #EBF0F7 50%, #E3EBF5 100%)"
 
 motion:
-  # 단 3단계 duration (임의 값 금지)
+  # 전환·등장은 단 3단계 duration (임의 값 금지)
   fast: 250ms        # 메시지/버블
   base: 350ms        # 카드/일반 전환
   slow: 550ms        # 페이지/스플래시
+  loop: 1500ms       # 반복 (스피너, 스켈레톤, pulse-ring)
+  progress: 1200ms   # 진행 표시 (프로그레스바)
   ease: cubic-bezier(0.4, 0, 0.2, 1)
   spring: cubic-bezier(0.175, 0.885, 0.32, 1.275)
   stagger: 70ms      # 리스트 index * 이 값
@@ -359,7 +361,7 @@ motion:
 1. **2색 대비축**: Primary(Hanwha Orange) + Neutral(Hanwha Navy) **만**으로 전체 UI를 구성. 세컨더리 컬러를 추가하지 않는다 — 브랜드가 시끄러워지는 순간 신뢰감이 깎인다.
 2. **토큰만 쓴다**: 인라인 hex/px 금지. 재브랜딩이나 다크모드 확장이 토큰 한 곳 수정으로 끝나야 한다.
 3. **그래디언트·그림자도 브랜드 톤**: 그림자는 검정 대신 `rgba(26, 43, 74, x)` (네이비). 색의 일관성이 품격을 만든다.
-4. **모션은 3단계**: 250/350/550ms 세 구간만. 임의 duration 생성 금지.
+4. **모션은 3단계**: 전환·등장은 250/350/550ms 세 구간만. 반복(스피너, 스켈레톤)은 `motion.loop`, 진행 표시(프로그레스바)는 `motion.progress`. 임의 duration 생성 금지.
 5. **한글 가독성이 품격을 만든다**: 본문 최소 15px, `word-break: keep-all`, 양의 자간 금지.
 6. **터치 우선 설계**: 터치 타겟 ≥ 44×44px. `:hover`에만 의존하지 않는다 — `:active` 와 `focus-visible` 병행.
 7. **3단계 계층감**: 배경 → 카드(`shadow.card`) → 플로팅(`shadow.modal`) 세 레이어로만 깊이 표현.
@@ -399,13 +401,13 @@ motion:
 
 ### 폰트 페어링
 
-- **Hanwha (한화체)** — 한화 로고 DNA를 잇는 **Display·헤딩 전용** 서체. 3-weight (Light 300 / Regular 400 / Bold 700). `assets/fonts/Hanwha/` 에 번들 (woff2 + woff + ttf). 한화그룹 공식 BI 폰트.
-- **HanwhaGothic (한화고딕)** — **본문·UI 전용**. 5-weight (Thin 100 / ExtraLight 200 / Light 300 / Regular 400 / Bold 700). `assets/fonts/HanwhaGothic/` 에 번들 (woff2). 한화그룹 공식 본문 서체.
+- **Hanwha (한화체)** — 한화 로고 DNA를 잇는 **Display·헤딩 전용** 서체. 3-weight (Light 300 / Regular 400 / Bold 700). `public/fonts/Hanwha/` 에 번들 (woff2 + woff + ttf). 한화그룹 공식 BI 폰트.
+- **HanwhaGothic (한화고딕)** — **본문·UI 전용**. 5-weight (Thin 100 / ExtraLight 200 / Light 300 / Regular 400 / Bold 700). `public/fonts/HanwhaGothic/` 에 번들 (woff2). 한화그룹 공식 본문 서체.
 - **IBM Plex Sans** — 영문·숫자 강조. 대시보드 지표, 평점, 라벨(uppercase)에 사용. Variable font 번들. `tabular-nums`·`lining-nums` 기본.
 - **AtoZ (에이투지체)** — 한화 폰트 로드 실패 시 폴백. 9-weight 번들 유지.
 - **Pretendard** — 마지막 한글 폴백.
 
-> 한화체와 한화고딕의 라이선스 출처·사용 권한은 [`references/font-license.md`](../references/font-license.md) 참조. 한화그룹 IP — 외부 재배포 금지.
+> 한화체와 한화고딕의 라이선스 출처·사용 권한은 hw-design 스킬의 `references/font-license.md` 참조. 한화그룹 IP — 외부 재배포 금지.
 
 ### 스케일 요약 (rem 기반, 루트 16px 가정)
 
@@ -542,14 +544,14 @@ box-shadow: var(--shadow-glass);
 |------|-----|------|
 | `rounded.none` | 0 | 테이블 셀, 풀블리드 배너 |
 | `rounded.sm` | 4px | 인라인 태그 |
-| `rounded.md` | 8px | **배지·칩**, small badge |
+| `rounded.md` | 8px | **배지** |
 | `rounded.lg` | 12px | **버튼·인풋** |
 | `rounded.xl` | 16px | **카드 기본** |
 | `rounded.2xl` | 20px | CTA 큰 버튼 |
 | `rounded.3xl` | 24px | hero 모달 |
-| `rounded.full` | 9999px | pill, avatar, nav indicator |
+| `rounded.full` | 9999px | chip·pill, avatar, nav indicator |
 
-**원칙**: 한 페이지에 3종 이상 라운딩 섞지 않는다. 버튼과 인풋은 동일 라운딩(`lg`)으로 리듬을 맞춘다.
+**원칙**: 한 페이지의 라운딩은 3종까지 (`none`·`full` 제외). 버튼과 인풋은 동일 라운딩(`lg`)으로 리듬을 맞춘다.
 
 ## Components
 
@@ -568,7 +570,7 @@ box-shadow: var(--shadow-glass);
 - `focus-visible`: 외부 2px `primary` 링 (outline-offset 2px) — 접근성 필수
 - `disabled`: `opacity: 0.4`, `cursor: not-allowed`
 
-**사이즈**: sm (h 36, pad `xs md`) / md (h 44, pad `sm lg`) / lg (h 52, pad `md xl`)
+**사이즈**: sm (h 36, pad `xs md`) / md (h 44, pad `sm lg`) / lg (h 52, pad `md xl`). sm 은 보이는 높이 36px 을 유지하고 터치 타겟은 44×44px 이상으로 넓힌다.
 
 ### Card
 
@@ -593,7 +595,7 @@ box-shadow: var(--shadow-glass);
 
 ### Brand Header (로고)
 
-**MUST**: 번들 PNG 5종(`assets/logo/`) 만 사용한다. SVG/Canvas/코드로 트리서클을 재현하지 않는다 — 원 3개 겹치기, 유사 오렌지 그래디언트 전부 금지. CI 일관성 + 법무 안전.
+**필수**: 번들 PNG 5종(`public/logo/`) 만 사용한다. SVG/Canvas/코드로 트리서클을 재현하지 않는다 — 원 3개 겹치기, 유사 오렌지 그래디언트 전부 금지. CI 일관성 + 법무 안전.
 
 **번들 5종**:
 
@@ -621,7 +623,7 @@ box-shadow: var(--shadow-glass);
     └── 일반 페이지·푸터                       → hanwha-tricircle.png (원본)
 ```
 
-> 이전 권장이던 흰 박스 컨테이너(`brand-logo-box`)는 변형 PNG 가 모두 갖춰진 현재로선 사용하지 않는다 (필요 시 fallback 으로만).
+> 흰 박스 컨테이너(`brand-logo-box`)는 배경에 맞는 변형 PNG 가 없을 때만 폴백으로 쓴다.
 
 #### on-navy — Top Nav 기본 (Variant A)
 
@@ -632,7 +634,7 @@ box-shadow: var(--shadow-glass);
 ```
 ```css
 .brand {
-  display: flex; align-items: center; gap: var(--sp-sm);
+  display: flex; align-items: center; gap: var(--space-150);
 }
 .brand__logo {
   height: 56px;             /* brand-logo.height-nav — Top Nav 104px 전제 */
@@ -662,6 +664,15 @@ box-shadow: var(--shadow-glass);
 
 ```html
 <img src="/logo/hanwha-tricircle.png" alt="한화" class="brand__logo"/>
+```
+
+#### 푸터 — 어느 변형이든 높이만 줄인다
+
+```html
+<img src="/logo/hanwha-tricircle.png" alt="한화" class="brand__logo brand__logo--footer"/>
+```
+```css
+.brand__logo--footer { height: 28px; }  /* brand-logo.height-footer — 24–28px */
 ```
 
 #### 사이즈
@@ -727,7 +738,7 @@ border-radius: 0 2px 2px 0;
 
 ### ✅ Do
 
-- **토큰만 쓴다**. `var(--color-*)`, `{colors.*}`, `theme.colors.*` — 인라인 hex/px은 audit 스크립트가 잡아낸다.
+- **토큰만 쓴다**. `var(--color-*)`, `{colors.*}`, `theme.colors.*` — 인라인 hex와 간격·라운딩·크기의 px, 임의 duration은 audit 스크립트가 잡아낸다.
 - **Primary는 포인트**. 화면 면적 ≤ 20%. CTA 하나, 강조 하나.
 - **그림자는 네이비 톤**. 검정 그림자는 브랜드 일관성을 깬다.
 - **본문은 15px 이상**, `line-height ≥ 1.5`, `keep-all` 줄바꿈.
@@ -740,11 +751,11 @@ border-radius: 0 2px 2px 0;
 - **그라디언트·네온 남용**. 한화는 단색 기조가 기본. 그라디언트는 히어로·아바타·프로그레스 등 제한된 포인트에만.
 - **순검정 `#000000`을 본문 텍스트에** 사용. 디지털에선 `text-primary (#1A2B4A)`.
 - **한글에 양의 자간**. 한글 자형이 훼손된다.
-- **3종 이상 라운딩 혼용**. 페이지가 어수선해진다.
+- **라운딩 4종 이상 혼용** (`none`·`full` 제외). 페이지가 어수선해진다.
 - **트리서클 로고 색·비율 변형**. CI 가이드 준수.
-- **트리서클을 SVG/Canvas/코드로 자체 제작** — 원 3개 겹치기, 유사 오렌지 그래디언트, 비율이 같아 보여도 전부 금지. 번들 PNG 5종(`assets/logo/`)만 사용.
+- **트리서클을 SVG/Canvas/코드로 자체 제작** — 원 3개 겹치기, 유사 오렌지 그래디언트, 비율이 같아 보여도 전부 금지. 번들 PNG 5종(`public/logo/`)만 사용.
 - **on-navy 배경에 원본(`hanwha-tricircle.png`) 단독 배치** — 검은 wordmark 가 묻힌다. on-navy 변형(`-on-navy` / `-mono-white` / `tricircle-symbol-white`)으로 교체 (배경별 결정 트리는 §Brand Header 참조).
-- **임의 duration 생성** (예: `0.4s`, `600ms`). `motion.fast/base/slow` 중 하나만 선택.
+- **임의 duration 생성** (예: `0.4s`, `600ms`). 전환·등장은 `motion.fast/base/slow` 중 하나만 선택.
 - **세컨더리 컬러 추가**. 2색 체계(오렌지+네이비)가 한화 DNA의 핵심.
 
 ---

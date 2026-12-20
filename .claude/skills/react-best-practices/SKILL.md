@@ -134,4 +134,4 @@ rules/_sections.md
 
 ## 전체 문서
 
-모든 룰이 포함된 완전한 가이드: `AGENTS.md`
+모든 룰이 포함된 완전한 가이드: `REFERENCE.md`

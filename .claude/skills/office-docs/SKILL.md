@@ -22,7 +22,7 @@ PDF·Word·PowerPoint·Excel 파일을 다루는 방법은 포맷마다 다르�
 | PDF 폼 채우기 | `references/pdf-forms.md` (먼저 `pdf.md`) | pypdf · reportlab | `check_fillable_fields.py` `extract_form_*.py` `fill_*.py` `check_bounding_boxes.py` `create_validation_image.py` |
 | PDF 심화(pypdfium2, pdf-lib, 문제 해결) | `references/pdf-reference.md` | | |
 | `.docx` `.dotx` `.doc` | `references/docx.md` | docx-js(생성) · OOXML 편집 · pandoc(읽기) | `merge_runs.py` `comment.py` `accept_changes.py` |
-| `.pptx` `.potx` `.ppt` | `references/pptx.md` | pptxgenjs(생성) · OOXML 편집 · markitdown(읽기) | `add_slide.py` `clean.py` `thumbnail.py` |
+| `.pptx` `.potx` `.ppt` | `references/pptx.md` | pptxgenjs(생성) · OOXML 편집 · `slide_text.py`(읽기) | `slide_text.py` `apply_theme.js` `add_slide.py` `clean.py` `thumbnail.py` |
 | `.xlsx` `.xlsm` `.csv` `.tsv` | `references/xlsx.md` | openpyxl · pandas · markitdown(읽기) | `recalc.py` |
 | docx·pptx 공통 검증 | 각 참조의 검증 절 | | `office/validate.py` `office/soffice.py` |
 
@@ -48,19 +48,15 @@ LibreOffice·poppler·pandoc·qpdf 같은 시스템 도구는 관리자 권한�
 | `markitdown file` | `~/.local/share/office-docs/venv/bin/markitdown file` |
 | 임시 파이썬 스크립트 실행 | 같은 venv의 `python`으로. 시스템 `python3`에는 라이브러리가 없다 |
 | `node script.js` (`require('pptxgenjs')` 등) | `NODE_PATH=$(npm root -g) node script.js` |
-| `unzip … ` / `find … -delete` | `python scripts/unpack.py file.docx unpacked/` — 심볼릭 링크 항목과 경로 탈출을 거부하며 푼다 |
-| `(cd unpacked && rm -f ../out.docx && zip -Xr ../out.docx .)` | `python scripts/pack.py unpacked/ out.docx` — 매번 새 아카이브를 쓰므로 삭제가 필요 없다 |
-| `rm -f slide-*.jpg` 뒤 `pdftoppm` | 렌더마다 새 디렉토리에 출력한다 (`pdftoppm -jpeg -r 150 out.pdf render-2/slide`) |
-
-참조 본문의 `rm`·`find -delete`는 실행하지 않습니다. 위 대체 명령이 같은 목적을 삭제 없이 달성합니다.
+| `require("<this skill's directory>/scripts/apply_theme.js")` | `require(process.env.HOME + "/.claude/skills/office-docs/scripts/apply_theme.js")` |
 
 ## 3. 공통 규칙
 
-- **우선순위**: 사용자 지시 → 프로젝트 디자인 스킬(`hw-ppt`·`hw-design`의 토큰·아키타입) → 참조 파일의 디자인 지침. 참조 `pptx.md`의 팔레트 표와 "디자인 아이디어" 절은 브랜드가 정해지지 않은 덱에만 적용합니다.
+- **우선순위**: 사용자 지시 → 프로젝트 디자인 스킬(`hw-ppt`·`hw-design`의 토큰·아키타입) → 참조 파일의 디자인 지침. 참조 `pptx.md`의 팔레트 표와 "Design Ideas" 절은 브랜드가 정해지지 않은 덱에만 적용합니다. 디자인 스킬이 좌표와 생성 코드까지 정한 덱은 그 방식대로 만들고, `pptx.md`의 "Structured decks" 절은 적용하지 않습니다.
 - **한국어 문서**:
   - reportlab 기본 폰트에는 한글 글리프가 없어 네모로 찍힙니다. `setup.sh`가 받아 두는 `~/.local/share/fonts/NanumGothic-Regular.ttf`(굵게는 `-Bold.ttf`)를 `pdfmetrics.registerFont(TTFont("Nanum", 경로))`로 등록하고 그 폰트를 지정합니다. 배포판의 Noto Sans CJK는 `.ttc`(CFF 아웃라인)라 reportlab이 거부합니다.
   - pptxgenjs·docx-js·openpyxl은 폰트 이름만 기록하므로 수신자 환경에 있는 폰트를 씁니다. 지정이 없으면 `맑은 고딕`을 기본으로 하고, LibreOffice 렌더링 검수에서는 대체 폰트로 그려져 폭이 달라질 수 있음을 감안합니다.
   - `xlsx.md`의 재무 모델 절은 미국 관행(`$`, Arial)입니다. 한국어 시트는 통화 `₩#,##0` 또는 `#,##0`과 한글 폰트로 바꾸고, 입력·수식·링크의 색 규약은 그대로 따릅니다.
-- **검수**: 만든 파일은 LibreOffice로 PDF로 바꾸고 `pdftoppm`으로 이미지를 만들어 Read로 **직접 봅니다**. 넘침·겹침·잘림·빈 자리표시자를 확인하고 고친 뒤 바뀐 페이지만 다시 봅니다. 엑셀은 `recalc.py`가 `errors_found`를 내면 출하하지 않습니다.
+- **검수**: 만든 파일은 LibreOffice로 PDF로 바꾸고 `pdftoppm`으로 이미지를 만들어 Read로 **직접 봅니다**. 넘침·겹침·잘림·빈 자리표시자를 확인하고 고친 뒤 바뀐 페이지만 다시 봅니다. 엑셀은 `recalc.py` 결과를 `xlsx.md`의 "Recalculate" 절 기준으로 판정합니다. `errors_found`면 내보내지 않되, `not_computed`에 든 셀에 의존해 생긴 `#NAME?`는 수식을 그대로 두고 사용자에게 알립니다. `success`여도 `not_computed` 목록을 확인합니다.
 - **입력 파일 보호**: 사용자의 원본을 덮어쓰지 않습니다. 산출물은 새 이름으로 프로젝트에 두고, 풀어 놓은 디렉토리·중간 렌더 이미지는 스크래치패드에 만듭니다. 작업이 끝나면 산출물 정리 원칙(`.archive/`로 이동)을 따릅니다.
 - **외부에서 받은 파일**은 신뢰하지 않습니다. `unpack.py`로만 풀고, XML은 `defusedxml`로 파싱합니다.

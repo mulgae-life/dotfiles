@@ -43,11 +43,14 @@ pip install python-pptx
 ### 기본 셋업
 
 ```python
+import math
+from lxml import etree
 from pptx import Presentation
-from pptx.util import Inches, Pt, Emu
+from pptx.util import Pt, Emu
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+from pptx.oxml.ns import qn
 from pathlib import Path
 
 # Color tokens (design-tokens.md 참조)
@@ -76,8 +79,43 @@ def px(n):
 # 디자인 좌표 1920×1080 는 "144dpi Full HD 디자이너 관행" 으로, 이 슬라이드에
 # 정확히 매핑하려면 1 디자인 px = 6,350 EMU (=12,192,000/1920) 비율 사용.
 prs = Presentation()
-prs.slide_width  = Inches(13.333)  # = 12,192,000 EMU = 1920 px @144dpi
-prs.slide_height = Inches(7.5)     # =  6,858,000 EMU = 1080 px @144dpi
+prs.slide_width  = px(1920)  # = 12,192,000 EMU = 13.333"
+prs.slide_height = px(1080)  # =  6,858,000 EMU = 7.5"
+
+def set_font_with_korean(run, font_name: str = "Hanwha", bold: bool = False, size_pt: float = 15):
+    """한글이 한화체로 렌더링되도록 run에 latin + eastAsia typeface를 모두 설정한다 (이유는 §4)."""
+    run.font.name = font_name        # latin typeface
+    run.font.bold = bold
+    run.font.size = Pt(size_pt)
+
+    # eastAsia typeface 직접 XML 삽입
+    rPr = run._r.get_or_add_rPr()
+    # 기존 ea 요소 제거 (중복 방지)
+    for existing in rPr.findall(qn('a:ea')):
+        rPr.remove(existing)
+    ea = etree.SubElement(rPr, qn('a:ea'))
+    ea.set('typeface', font_name)
+
+_ALIGN = {"left": PP_ALIGN.LEFT, "center": PP_ALIGN.CENTER, "right": PP_ALIGN.RIGHT}
+
+def add_text(slide, text, x, y, w, h, size_px, bold=False, color=HW_GRAPHITE,
+             align="left", line_height=None, anchor=None):
+    """텍스트 박스 하나. 좌표·크기는 디자인 px, 폰트는 px × 0.75 pt (§6).
+    한글이 한화체로 나오도록 set_font_with_korean으로 eastAsia typeface까지 지정한다."""
+    box = slide.shapes.add_textbox(px(x), px(y), px(w), px(h))
+    tf = box.text_frame
+    tf.word_wrap = True
+    if anchor is not None:
+        tf.vertical_anchor = anchor
+    p = tf.paragraphs[0]
+    p.alignment = _ALIGN[align]
+    if line_height is not None:
+        p.line_spacing = line_height
+    run = p.add_run()
+    run.text = text
+    set_font_with_korean(run, FONT_NAME, bold=bold, size_pt=size_px * 0.75)
+    run.font.color.rgb = color
+    return box
 ```
 
 ### 헤더 strip (모든 콘텐츠 슬라이드)
@@ -115,17 +153,9 @@ def add_header(slide, chapter_label: str, signature_path: str):
     bottom_line.fill.fore_color.rgb = HW_ORANGE
     bottom_line.line.fill.background()
 
-    # 3. Chapter label (left, 40px inset)
-    lbl = slide.shapes.add_textbox(
-        left=px(40), top=px(0),
-        width=px(800), height=px(HEADER_H),
-    )
-    p = lbl.text_frame.paragraphs[0]
-    p.text = chapter_label
-    p.font.name = FONT_NAME
-    p.font.size = Pt(10.5)  # 14px ≈ 10.5pt @72dpi
-    p.font.color.rgb = HW_GRAPHITE
-    lbl.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+    # 3. Chapter label (left, 40px inset, strip 세로 중앙)
+    add_text(slide, chapter_label, x=40, y=0, w=800, h=HEADER_H,
+             size_px=14, color=HW_GRAPHITE, anchor=MSO_ANCHOR.MIDDLE)
 
     # 4. Signature — hanwha-signature-ink.png 합본 이미지 한 장 (텍스트 ink 재페인트 버전)
     # 비율 2:1 → height 64 px → width 128 px. 우측 40px inset.
@@ -142,38 +172,47 @@ def add_header(slide, chapter_label: str, signature_path: str):
 
 ### Title band (모든 콘텐츠 슬라이드)
 
-> **타이틀 박스 height + subtitle gap**: font 크기 기준 계산(`font_size + 여유`)은 한글 descender + 두 줄 wrap 포함 시 부족 → 타이틀-부제 겹침. **title 박스 height = `font_px × 1.6`**, **subtitle y = `title 박스 끝 + 24`**로 확정.
+> **타이틀 박스 height + subtitle gap**: font 크기 기준 계산(`font_size + 여유`)은 한글 descender 포함 시 부족 → 타이틀-부제 겹침. **title 박스 height = `font_px × 1.6`** (한 줄 기준), **subtitle y = `title 박스 끝 + 24`**로 확정.
 
 ```python
 def add_title_band(slide, title: str, subtitle: str = "",
                    chapter_cue: str = "", title_color=HW_INK, title_size_px=40,
-                   align="left", band_x=80):
+                   align="left", band_x=80, band_w=1760) -> int:
     """타이틀 밴드 y=130–270 (헤더 80에 맞춰 시작 130).
-    좌측 정렬 기본.
+    좌측 정렬 기본. 본문이 시작할 y를 돌려준다 (부제 없으면 300, 있으면 부제 박스 끝 + 30).
+
+    타이틀은 한 줄 전제 — 한글 한 자의 폭이 약 title_size_px × 1.5 (§6 폰트 변환)이므로
+    타이틀 폭이 band_w를 넘으면 문구를 줄인다.
 
     Args:
-        title_size_px: 디자인 px 단위 (40=기본 슬라이드, 48=섹션 hero, 72=Cover Display)
+        title_size_px: 디자인 px 단위 (40=기본 슬라이드, 48=섹션 hero, 72=Cover Display).
+            72는 박스가 y=281에서 끝나 밴드(270)를 넘지만 본문 300과 19 px 떨어진다
+        band_x, band_w: 타이틀 영역. Cover 좌측 절반은 band_w=800 (72px이면 한글 7자까지).
+            Two-column처럼 타이틀·부제 서식이 다른 아키타입은 archetypes.md 좌표로 add_text를 직접 쓴다
     """
     y = 130
 
     if chapter_cue:
-        add_text(slide, chapter_cue, x=band_x, y=y, w=1760, h=28,
+        add_text(slide, chapter_cue, x=band_x, y=y, w=band_w, h=28,
                  size_px=16, bold=True, color=HW_ORANGE, align=align)
         y = 165  # title 시작 y (chapter cue 있을 때)
     else:
         y = 165  # chapter cue 없어도 동일 위치 (밴드 간 정렬)
 
-    # title 박스 height = font_px × 1.6 (descender + 두 줄 wrap 안전 마진)
-    title_h = int(title_size_px * 1.6)
-    add_text(slide, title, x=band_x, y=y, w=1760, h=title_h,
+    # title 박스 height = font_px × 1.6 이상 (descender 여유, 한 줄 기준)
+    title_h = math.ceil(title_size_px * 1.6)
+    add_text(slide, title, x=band_x, y=y, w=band_w, h=title_h,
              size_px=title_size_px, bold=True, color=title_color,
              align=align, line_height=1.1)
 
-    if subtitle:
-        # subtitle y = title 박스 끝 + 24 (font_px 기준 계산은 부정확, +8 이하는 시각상 붙음)
-        sub_y = y + title_h + 24
-        add_text(slide, subtitle, x=band_x, y=sub_y, w=1760, h=50,
-                 size_px=24, bold=True, color=HW_INK, align=align)
+    if not subtitle:
+        return 300
+
+    # subtitle y = title 박스 끝 + 24 (font_px 기준 계산은 부정확, +8 이하는 시각상 붙음)
+    sub_y = y + title_h + 24
+    add_text(slide, subtitle, x=band_x, y=sub_y, w=band_w, h=50,
+             size_px=24, bold=True, color=HW_INK, align=align)
+    return sub_y + 50 + 30  # 부제-본문 gap 30
 ```
 
 ### Density Zone — Stat strip 예시
@@ -185,25 +224,11 @@ def add_density_stat_strip(slide, stats: list[tuple[str, str]]):
     col_w = (1920 - 160) // n  # 좌우 마진 80*2
     for i, (val, lbl) in enumerate(stats):
         x = 80 + i * col_w
-        # Value
-        v = slide.shapes.add_textbox(
-            left=px(x), top=px(840), width=px(col_w), height=px(56),
-        )
-        p = v.text_frame.paragraphs[0]
-        p.text = val
-        p.font.name = FONT_NAME
-        p.font.size = Pt(30)  # 40px
-        p.font.bold = True
-        p.font.color.rgb = HW_ORANGE
-        # Label
-        l = slide.shapes.add_textbox(
-            left=px(x), top=px(905), width=px(col_w), height=px(20),
-        )
-        p = l.text_frame.paragraphs[0]
-        p.text = lbl
-        p.font.name = FONT_NAME
-        p.font.size = Pt(9.75)  # 13px
-        p.font.color.rgb = HW_GRAPHITE
+        v = add_text(slide, val, x=x, y=840, w=col_w, h=56,
+                     size_px=40, bold=True, color=HW_ORANGE)   # Value
+        v.text_frame.margin_top = 0  # 쉼표 꼬리와 라벨 글자 사이에 간격을 확보한다
+        add_text(slide, lbl, x=x, y=905, w=col_w, h=20,
+                 size_px=13, color=HW_GRAPHITE)             # Label
 ```
 
 ### 전체 데크 생성 흐름
@@ -211,20 +236,21 @@ def add_density_stat_strip(slide, stats: list[tuple[str, str]]):
 ```python
 def build_deck(output_path: str, signature_path: str):
     prs = Presentation()
-    prs.slide_width  = Inches(13.333)
-    prs.slide_height = Inches(7.5)
+    prs.slide_width  = px(1920)
+    prs.slide_height = px(1080)
 
-    # 1. Cover
+    # 1. Cover — 타이틀은 좌측 절반(x=80–880)
     slide1 = prs.slides.add_slide(prs.slide_layouts[6])  # blank
     add_header(slide1, "신상품 소개", signature_path)
-    add_title_band(slide1, "운전자 보험 리뉴얼", chapter_cue="2026 신상품", title_size_px=72)
-    # ... cover의 우측 hero image, 좌측 intro body 추가 ...
+    body_y = add_title_band(slide1, "운전자 보험", chapter_cue="2026 리뉴얼",
+                            title_size_px=72, band_w=800)
+    # ... cover의 우측 hero image, 좌측 intro body(y=body_y부터) 추가 ...
 
-    # 2. Two-column
+    # 2. 콘텐츠 슬라이드 골격 — 타이틀 밴드 + 본문 + Density Zone (아키타입별 배치는 archetypes.md)
     slide2 = prs.slides.add_slide(prs.slide_layouts[6])
     add_header(slide2, "신상품 소개", signature_path)
-    add_title_band(slide2, "안녕하세요", subtitle="한화손해보험입니다", title_size_px=56)
-    # ... 좌측 이미지, 우측 본문 ...
+    body_y = add_title_band(slide2, "가입 현황", subtitle="2025년 1분기 기준")
+    # ... 본문(y=body_y부터 820까지) ...
     add_density_stat_strip(slide2, [
         ("1,234", "가입 고객"),
         ("23.4%", "YoY 성장"),
@@ -234,6 +260,12 @@ def build_deck(output_path: str, signature_path: str):
 
     # ... 나머지 슬라이드 ...
 
+    # 페이지 인디케이터 — Cover 포함 모든 슬라이드, 우측 40px inset · y=1040
+    total = len(prs.slides)
+    for n, slide in enumerate(prs.slides, start=1):
+        add_text(slide, f"{n} / {total}", x=1480, y=1040, w=400, h=24,
+                 size_px=13, color=HW_MUTE, align="right")
+
     prs.save(output_path)
 
 if __name__ == "__main__":
@@ -241,6 +273,7 @@ if __name__ == "__main__":
         "out.pptx",
         signature_path=str(Path.home() / ".claude/skills/hw-ppt/assets/logo/hanwha-signature-ink.png"),
     )
+    # 저장한 뒤 §4의 embed_fonts_subset으로 한화체를 subset 임베드한다
 ```
 
 ---
@@ -256,9 +289,9 @@ if __name__ == "__main__":
 <meta charset="UTF-8" />
 <title>한화손해보험 — [덱 제목]</title>
 <style>
-  @font-face { font-family: "Hanwha"; src: url("HanwhaL.ttf") format("truetype"); font-weight: 300; }
-  @font-face { font-family: "Hanwha"; src: url("HanwhaR.ttf") format("truetype"); font-weight: 400; }
-  @font-face { font-family: "Hanwha"; src: url("HanwhaB.ttf") format("truetype"); font-weight: 700; }
+  @font-face { font-family: "Hanwha"; src: url("fonts/HanwhaL.ttf") format("truetype"); font-weight: 300; }
+  @font-face { font-family: "Hanwha"; src: url("fonts/HanwhaR.ttf") format("truetype"); font-weight: 400; }
+  @font-face { font-family: "Hanwha"; src: url("fonts/HanwhaB.ttf") format("truetype"); font-weight: 700; }
 
   :root {
     --hw-orange: #ED6F1F; --hw-orange-deep: #D85A0E;
@@ -303,16 +336,20 @@ if __name__ == "__main__":
     margin: 0; line-height: 1.1;
   }
   h1 { font-weight: 700; font-size: 40px; color: var(--hw-ink); }
+  .cover h1 { font-size: 72px; width: 800px; }  /* Display — 표지 전용, 좌측 절반 */
   .section-title { font-weight: 700; font-size: 48px; color: var(--hw-orange); }
-  /* subtitle y = title 박스 끝(165 + font_px × 1.6) + 24. font 40 → top 253 */
+  /* subtitle y = title 박스 끝(165 + font_px × 1.6) + 24. font 40 → top 253, font 48 → top 266 */
   .subtitle {
     position: absolute; left: 80px; top: 253px;
     font-weight: 700; font-size: 24px; color: var(--hw-ink); margin: 0;
   }
+  .section-title + .subtitle { top: 266px; }
 
-  /* Body zone — y = 300–820 */
-  .body { position: absolute; left: 80px; right: 80px; top: 300px;
+  /* Body zone — y = 300–820. 부제가 있으면 부제 박스 끝(top + 50) + 30 에서 시작 */
+  .body { position: absolute; left: 80px; right: 80px; top: 300px; margin: 0;
     font-weight: 400; font-size: 15px; color: var(--hw-graphite); line-height: 1.6; }
+  .subtitle + .body { top: 333px; }
+  .section-title + .subtitle + .body { top: 346px; }
 
   /* Density Zone — y = 840–1010 */
   .density-stat-strip {
@@ -336,7 +373,7 @@ if __name__ == "__main__":
 <body>
 
 <!-- Slide 1: Cover -->
-<section class="slide">
+<section class="slide cover">
   <header class="hw-header">
     <span class="hw-chapter-label">신상품 소개</span>
     <div class="hw-signature">
@@ -346,13 +383,14 @@ if __name__ == "__main__":
   <p class="chapter-cue">2026 신상품</p>
   <h1>운전자 보험 리뉴얼</h1>
   <!-- ... -->
+  <span class="page-ind">1 / 4</span>
 </section>
 
-<!-- Slide 2: Two-column -->
+<!-- Slide 2: 콘텐츠 슬라이드 골격 — 타이틀 밴드 + 본문 + Density Zone (아키타입별 배치는 archetypes.md) -->
 <section class="slide">
   <header class="hw-header">...</header>
-  <h1>안녕하세요</h1>
-  <p class="subtitle">한화손해보험입니다</p>
+  <h1>가입 현황</h1>
+  <p class="subtitle">2025년 1분기 기준</p>
   <p class="body">...</p>
   <div class="density-stat-strip" style="--cols: 4">
     <div class="stat"><b>1,234</b><span>가입 고객</span></div>
@@ -385,7 +423,7 @@ cp $SRC/HanwhaR.ttf $DST/
 cp $SRC/HanwhaL.ttf $DST/
 ```
 
-PPTX는 .ttf를 직접 사용 (별도 임베드 불필요 — `python-pptx`의 `font.name = "Hanwha"`로 참조).
+PPTX는 폰트를 이름(`font.name = "Hanwha"`)으로 참조한다. 받는 쪽 PC에 한화체가 없으면 다른 폰트로 바뀌므로 아래 subset 임베드를 적용한다.
 
 HTML deck은 `@font-face` + 상대 경로 (또는 base64 인라인).
 
@@ -398,26 +436,24 @@ HTML deck은 `@font-face` + 상대 경로 (또는 base64 인라인).
 ```python
 def embed_fonts_subset(pptx_path: Path, font_map: list):
     """font_map = [(family, style, ttf_path), ...]; style ∈ {regular, bold, italic, boldItalic}
-    PPTX 내 모든 텍스트의 unicode만 남겨 subset → ppt/fonts/*.fntdata로 임베드.
+    슬라이드 XML 텍스트(표 셀·그룹 포함, 네이티브 차트 제외)의 unicode만 남겨 subset → ppt/fonts/*.fntdata로 임베드.
 
     효과 (5장 데크 기준):
       - 원본 .ttf 1.27MB × 2 (R/B) = 2.5MB
-      - subset 후 37KB × 2 = 74KB (3% 수준, 라이센스 fsType=4 호환)
+      - subset 후 37KB × 2 = 74KB (3% 수준, 라이선스 fsType=4 호환)
     """
     import os, tempfile, zipfile, shutil
     from lxml import etree as ET
     from fontTools import subset
     from fontTools.ttLib import TTFont
+    from pptx.oxml.ns import qn
 
-    # 1. PPTX 내부 텍스트의 unicode 집합 추출
+    # 1. PPTX 내부 텍스트의 unicode 집합 추출 — 슬라이드 XML의 모든 <a:t> (표 셀·그룹 안 텍스트 포함)
     prs = Presentation(str(pptx_path))
     codepoints = set(range(0x20, 0x7F))  # ASCII printable 보강
     for slide in prs.slides:
-        for shape in slide.shapes:
-            if not shape.has_text_frame: continue
-            for p in shape.text_frame.paragraphs:
-                for r in p.runs:
-                    codepoints.update(ord(c) for c in r.text)
+        for t in slide.element.iter(qn("a:t")):
+            codepoints.update(ord(c) for c in (t.text or ""))
 
     # 2. ZIP 풀기 — 스테이징은 /tmp 하위 (산출물 디렉토리 오염·전역 삭제 규칙 회피)
     tmp = Path(tempfile.mkdtemp(prefix="hwppt-fontsubset-"))
@@ -502,33 +538,18 @@ embed_fonts_subset(Path("out.pptx"), [
 ])
 ```
 
-> **라이센스 주의**: 한화체 .ttf의 `OS/2.fsType=4` (preview/print only). subset 처리로 PPT 표시 전용 임베드는 허용 범위. **편집용 임베드(fsType=0/8)는 라이센스 위반 가능**, subset 권장.
+> PPTX는 Regular·Bold 두 굵기만 임베드한다. 타입 스케일의 Light 텍스트(Body small, Caption, Stat 라벨)는 PPTX에서 Regular로 쓴다. HTML deck은 Light 300을 그대로 쓴다.
+
+> **라이선스 주의**: 한화체 .ttf의 `OS/2.fsType=4` (preview/print only). subset 처리로 PPT 표시 전용 임베드는 허용 범위. **편집용 임베드(fsType=0/8)는 라이선스 위반 가능**, subset 권장.
 
 ### ⚠️ 한글 렌더링: eastAsia typeface 설정
 
 `python-pptx`의 `run.font.name = "Hanwha"`는 **latin typeface만** 설정한다. 한글 글자는 PowerPoint가 fallback 폰트로 렌더링하여 한화체가 아닌 시스템 한글 폰트(예: 맑은 고딕)로 보일 수 있다.
 
-해결: `<a:ea typeface="Hanwha"/>` XML을 직접 삽입.
+해결: §2의 `set_font_with_korean`으로 `<a:ea typeface="Hanwha"/>` XML을 직접 삽입한다.
 
 ```python
-from lxml import etree
-from pptx.oxml.ns import qn
-
-def set_font_with_korean(run, font_name: str = "Hanwha", bold: bool = False, size_pt: int = 15):
-    """run에 latin + eastAsia typeface 모두 설정. 한글이 한화체로 렌더링되도록."""
-    run.font.name = font_name        # latin typeface
-    run.font.bold = bold
-    run.font.size = Pt(size_pt)
-
-    # eastAsia typeface 직접 XML 삽입
-    rPr = run._r.get_or_add_rPr()
-    # 기존 ea 요소 제거 (중복 방지)
-    for existing in rPr.findall(qn('a:ea')):
-        rPr.remove(existing)
-    ea = etree.SubElement(rPr, qn('a:ea'))
-    ea.set('typeface', font_name)
-
-# 사용
+# 사용 (정의는 §2)
 p = textbox.text_frame.paragraphs[0]
 run = p.add_run()
 run.text = "한화손해보험 신상품 안내"  # 한글
@@ -745,7 +766,7 @@ def _draw_pie_slice(slide, cx_px, cy_px, radius_px,
         gd.set("fmla", f"val {int(round(val * 60000))}")
     shape.fill.solid(); shape.fill.fore_color.rgb = color
     shape.line.color.rgb = HW_PAPER
-    shape.line.width = Emu(int(2 * 9525))
+    shape.line.width = Pt(1.5)
     shape.shadow.inherit = False
 
 

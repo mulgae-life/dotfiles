@@ -26,10 +26,10 @@ allowed-tools:
 |:---|:---|:---|
 | "[페이지] 디자인해줘", "이 스크린 수정해줘", "변형 3개 뽑아줘", 이미지·목업으로 생성 | [generate-design](skills/generate-design/SKILL.md) | `generate_screen_from_text`, `edit_screens`, `generate_variants` |
 | "디자인 시스템 만들어줘/적용해줘", DESIGN.md를 Stitch에 등록 | [manage-design-system](skills/manage-design-system/SKILL.md) | `upload_design_md`, `create_design_system_from_design_md`, `apply_design_system` |
-| "이 앱(React·Vue·Angular)을 Stitch에 올려줘/저장해줘" | [code-to-design](skills/code-to-design/SKILL.md) | 아래 두 스킬을 연쇄 호출 |
-| 소스 코드에서 DESIGN.md 추출 | [extract-design-md](skills/extract-design-md/SKILL.md) | Read + Write |
+| "이 앱(React·Vue·Angular)을 Stitch에 올려줘/저장해줘" | [code-to-design](skills/code-to-design/SKILL.md) | HTML 추출 → DESIGN.md 추출 → 디자인 시스템 등록 → HTML 업로드 순으로 하위 스킬을 연쇄 호출 |
+| 소스 코드나 라이브 URL에서 DESIGN.md 추출 | [extract-design-md](skills/extract-design-md/SKILL.md) | Read + Write, 라이브 URL은 `scripts/extract-live-url.mjs` |
 | 실행 중인 웹앱에서 자체 완결 HTML 스냅샷 추출 | [extract-static-html](skills/extract-static-html/SKILL.md) | Puppeteer 스크립트 또는 브라우저 서브에이전트 |
-| 이미지·HTML·DESIGN.md 파일을 Stitch 프로젝트에 업로드 | [upload-to-stitch](skills/upload-to-stitch/SKILL.md) | `scripts/upload_to_stitch.py` |
+| 이미지·HTML·DESIGN.md 파일을 Stitch 프로젝트에 업로드 | [upload-to-stitch](skills/upload-to-stitch/SKILL.md) | V2의 텍스트 파일은 `file_save` + `canvas_add`, 이미지·큰 파일·V1은 `scripts/upload_to_stitch.py` |
 
 ### 빌드 — Stitch 디자인을 코드로
 
@@ -58,11 +58,12 @@ allowed-tools:
 하위 스킬은 공식 원문(영문)이라 표기가 이 환경과 다릅니다. 아래 규약이 우선합니다.
 
 - **MCP 도구명**: 하위 스킬의 `[prefix]:get_screen`, `stitch*:*`, `run_command`, `read_url_content`, `web_fetch`는 이 환경에서 각각 `mcp__stitch__get_screen`, `mcp__stitch__*`, `Bash`, `WebFetch`(또는 `curl`)입니다.
-- **경로 계약**: 디자인 시스템 원천은 `.stitch/DESIGN.md`, 사이트 명세는 `.stitch/SITE.md`, 프로젝트 메타데이터는 `.stitch/metadata.json`, 내려받은 HTML·스크린샷은 `.stitch/designs/`. 하위 스킬이 루트 `DESIGN.md`를 말해도 `.stitch/` 아래를 씁니다.
-- **스크립트 경로**: 하위 스킬의 `scripts/…`는 그 하위 스킬 디렉토리 기준, `skills/…`는 이 스킬 디렉토리 기준입니다.
+- **MCP 버전**: 하위 스킬은 Stitch MCP V2(`project_list`·`canvas_list`·`conversation_send_message`)와 V1(`list_projects`·`generate_screen_from_text`·`edit_screens`)의 호출을 함께 적습니다. 연결된 서버가 내놓는 도구 이름으로 버전을 가리고 그쪽 호출만 따릅니다. 이 파일의 도구 이름은 V1 기준입니다.
+- **경로 계약**: 디자인 시스템 원천은 `.stitch/DESIGN.md`, 사이트 명세는 `.stitch/SITE.md`, 프로젝트 메타데이터는 `.stitch/metadata.json`, 내려받은 HTML·스크린샷은 `.stitch/designs/`. 하위 스킬이 루트 `DESIGN.md`를 말해도 `.stitch/` 아래를 씁니다. Stitch 프로젝트 안의 파일을 가리키는 `contextPaths: ["DESIGN.md"]` 같은 인자는 바꾸지 않습니다.
+- **스크립트 경로**: 하위 스킬의 `scripts/…`와 `<SKILL_DIR>`는 그 하위 스킬 디렉토리, `<UPLOAD_TO_STITCH_SKILL_DIR>`는 이 스킬의 `skills/upload-to-stitch`입니다.
 - **프로젝트 범위**: 현재 `projectId`를 유지하고, 모르면 `list_projects`로 찾습니다.
-- **디자인 시스템 먼저**: 스크린을 생성하기 전에 `list_design_systems`로 프로젝트 디자인 시스템을 확인합니다. 있으면 생성 프롬프트에 색상·폰트·테마 지시를 넣지 않고(프로젝트 수준에서 이미 적용되어 충돌함), 없으면 manage-design-system을 먼저 진행합니다. 편집 프롬프트의 정밀 색 지정(hex)은 허용됩니다.
-- **AI 인사이트 전달**: 도구 호출 후 `outputComponents`(텍스트 설명과 제안)를 항상 사용자에게 전달합니다.
+- **디자인 시스템 먼저**: 스크린을 생성하기 전에 `list_design_systems`로 프로젝트 디자인 시스템을 확인합니다. 있으면 생성 프롬프트에 색상·폰트·테마 지시를 넣지 않고(프로젝트 수준에서 이미 적용되어 충돌함), 없으면 manage-design-system을 먼저 진행합니다. 편집 프롬프트의 정밀 색 지정(hex)은 허용됩니다. stitch-loop도 같습니다. 등록된 디자인 시스템이 있으면 `.stitch/next-prompt.md`의 디자인 시스템 블록에는 등록된 디자인 시스템을 쓴다고만 적고 `DESIGN.md` Section 6은 옮기지 않으며, 생성 호출에서 그 디자인 시스템을 참조합니다(V1 `designSystem`, V2 `contextPaths`).
+- **AI 인사이트 전달**: 도구 호출 후 응답의 텍스트 설명과 제안(V1 `outputComponents`, V2 `responseText`)을 항상 사용자에게 전달합니다.
 - **점진적 다듬기**: 전체 재생성보다 `edit_screens`로 타겟 조정을 우선합니다.
 
 ---

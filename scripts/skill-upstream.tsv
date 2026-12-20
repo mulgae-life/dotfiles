@@ -1,0 +1,18 @@
+# 이식 스킬이 마지막으로 맞춘 상류 커밋. scripts/check-skill-upstream.sh가 읽는다
+# 저장소 HEAD가 아니라 그 경로를 마지막으로 바꾼 커밋을 적는다 (스크립트가 "최신"으로 보여 주는 값)
+# 스킬	저장소	경로	기준 커밋
+frontend-design	anthropics/skills	skills/frontend-design	41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f
+skill-creator	anthropics/skills	skills/skill-creator	b9e19e6f44773509fbdd7001d77ff41a49a486c1
+office-docs	anthropics/skills	skills/pdf	1780c5e5a552fd4d1c9d6a7b0cab26b0c2bef064
+office-docs	anthropics/skills	skills/docx	e4bb5d960d87126ff3b3a8af1a104b7db67560ba
+office-docs	anthropics/skills	skills/pptx	e4bb5d960d87126ff3b3a8af1a104b7db67560ba
+office-docs	anthropics/skills	skills/xlsx	e4bb5d960d87126ff3b3a8af1a104b7db67560ba
+react-best-practices	vercel-labs/agent-skills	skills/react-best-practices	18e8440f8e9eebe072fe1617bf19af957e942a97
+web-design-guidelines	vercel-labs/web-interface-guidelines	command.md	4ecfb9fb8d1d3b7009674869b3aaee2f904042e1
+web-design-guidelines	vercel-labs/agent-skills	skills/web-design-guidelines	53b6e3ddf96b3fa83af97b1783ed805b582ad3a7
+postgres-best-practices	supabase/agent-skills	skills/supabase-postgres-best-practices	1207767388a0ffb55f21fb4e6988fee96942431d
+stitch-design	google-labs-code/stitch-skills	plugins/stitch-design	8f8edeec6aa5718fb0bfea913f779df3caaeadaf
+stitch-design	google-labs-code/stitch-skills	plugins/stitch-build	8f8edeec6aa5718fb0bfea913f779df3caaeadaf
+stitch-design	google-labs-code/stitch-skills	plugins/stitch-utilities	8f8edeec6aa5718fb0bfea913f779df3caaeadaf
+code-simplifier	anthropics/claude-plugins-official	plugins/code-simplifier	aecd4c852f10b466245f18383fa6aad8c0b10d57
+code-review	anthropics/claude-plugins-official	plugins/code-review	9780cf407f5593727b668bae95a0c4ae2e0de1ae

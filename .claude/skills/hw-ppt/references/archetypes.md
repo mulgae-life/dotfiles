@@ -7,7 +7,7 @@
 > - 헤더 strip: **y = 0–80** (시그니처 이미지 64 px 수용)
 > - 타이틀 밴드 시작: **y = 130** (chapter cue y=130, title y=165)
 > - 헤더 시그니처: **`hanwha-signature-ink.png` 한 장** (심볼+wordmark 합본, 비율 2:1, height 64, 텍스트 ink 재페인트)
-> - 한글 타이틀 박스 height: **font_px × 1.6** (descender + 두 줄 wrap 안전)
+> - 한글 타이틀 박스 height: **font_px × 1.6** (descender 여유, 한 줄 기준)
 > - subtitle y 위치: **title 박스 끝(`y + font_px × 1.6`) + 24 px**
 > - 부제-본문 vertical gap: **≥ 30 px**
 
@@ -34,7 +34,7 @@
 - 헤더 strip 존재 (챕터 라벨 좌 + 시그니처 우)
 - 좌측 절반 (x = 80–880):
   - 오렌지 챕터 cue (Bold 16 px) — `--hw-orange`
-  - Display 타이틀 Bold 72 px — `--hw-ink` (※ 표지 전용 사이즈, **박스 height ≥ font_px × 1.6** — descender + 두 줄 wrap 안전)
+  - Display 타이틀 Bold 72 px — `--hw-ink` (※ 표지 전용 사이즈, **박스 height ≥ font_px × 1.6** — descender 여유, 한 줄 기준)
   - 본문 인트로 5–8줄, Regular 15 px, `--hw-graphite`, line_spacing 1.65 명시
 - **페이지 인디케이터**: 우측 하단 y=1040 (다른 슬라이드와 동일) — Cover 인라인 표기 금지
 - 우측 절반 (x = 960–1840):
@@ -118,22 +118,24 @@
 }
 .two-column-image-left .col-image img { width: 100%; height: 100%; object-fit: cover; }
 .two-column-image-left .col-text {
-  position: absolute; left: 880px; top: 130px; width: 960px;
+  position: absolute; left: 880px; top: 165px; width: 960px;
 }
-.two-column-image-left h2 { font-weight: 700; font-size: 56px; color: var(--hw-ink); margin: 0; }
-.two-column-image-left .subtitle { font-weight: 700; font-size: 32px; color: var(--hw-orange); margin: 8px 0 24px; }
-.two-column-image-left .body { font-weight: 400; font-size: 15px; color: var(--hw-graphite); line-height: 1.6; }
+/* 열 안에서는 위에서 아래로 흐른다 — 공통 템플릿의 절대 위치를 푼다 */
+.two-column-image-left .col-text > * { position: static; }
+.two-column-image-left h2 { font-weight: 700; font-size: 56px; color: var(--hw-ink); margin: 0; min-height: 90px; }  /* 56 × 1.6 */
+.two-column-image-left .subtitle { font-weight: 700; font-size: 32px; color: var(--hw-orange); margin: 24px 0 30px; }
+.two-column-image-left .body { font-weight: 400; font-size: 15px; color: var(--hw-graphite); line-height: 1.6; margin: 0; }
 ```
 
 ---
 
 ## 3. Two-column (text-left)
 
-아키타입 2의 **좌우 미러링 버전**. 텍스트 좌(x = 80–960), 이미지 우(x = 1040–1840).
+아키타입 2의 **좌우 미러링 버전**. 텍스트 좌(x = 80–960), 이미지 우(x = 1040–1840). 아키타입 2의 마크업과 CSS에 `two-column-text-left` 클래스를 더하고 두 열의 위치만 바꾼다.
 
 ```css
-.two-column-text-left .col-text { left: 80px; top: 130px; width: 880px; }
-.two-column-text-left .col-image { left: 1040px; top: 130px; width: 760px; height: 850px; }
+.two-column-text-left .col-text { left: 80px; width: 880px; }
+.two-column-text-left .col-image { left: 1040px; top: 130px; width: 800px; height: 850px; }
 ```
 
 ---
@@ -159,7 +161,7 @@
   - 우측 중앙 (x = 1480): **"2025"** Bold 32 px `--hw-orange`
   - 각 연도 아래 한 줄 캡션, `--hw-graphite` 15 px
 
-> ⚠️ As-Is/To-Be는 §6 Density Zone 룰의 **유일한 예외**. Stat strip 대신 연도/앵커 라벨을 사용한다.
+> ⚠️ As-Is/To-Be는 §6 Density Zone 패턴을 쓰지 않는다. Stat strip 대신 연도/앵커 라벨을 사용한다.
 
 ---
 
@@ -211,6 +213,8 @@
     <img src="assets/logo/hanwha-symbol.png" class="pie-center-symbol" alt="" />
   </div>
 
+  <!-- Density Zone: 한 줄 해석 + 출처 라인 -->
+  <p class="interpretation">30대 가입 비중은 40대의 3배다.</p>
   <p class="source">출처: 한화손해보험 내부 데이터, 2025.03</p>
 </section>
 ```

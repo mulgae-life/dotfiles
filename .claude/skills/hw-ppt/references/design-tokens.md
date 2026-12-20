@@ -8,7 +8,7 @@
 
 | Token | Value | RGB | 용도 |
 |---|---|---|---|
-| `--hw-orange` | `#ED6F1F` | `237, 111, 31` | **Primary accent**. 섹션 타이틀, 차트 메인 시리즈, 핵심 콜아웃 |
+| `--hw-orange` | `#ED6F1F` | `237, 111, 31` | **Primary accent**. 섹션 타이틀, 차트 메인 시리즈, 핵심 콜아웃, 헤더 하단선 |
 | `--hw-orange-deep` | `#D85A0E` | `216, 90, 14` | Hover, active 상태, 강조 |
 | `--hw-orange-mid` | `#F5A678` | `245, 166, 120` | 차트 중간 세그먼트, 보조 액센트 |
 | `--hw-orange-soft` | `#FBD5BD` | `251, 213, 189` | 차트 약한 세그먼트, 부드러운 강조 |
@@ -21,14 +21,14 @@
 | `--hw-ink` | `#1A1A1A` | `26, 26, 26` | 본문 텍스트, 타이틀 |
 | `--hw-graphite` | `#4A4A4A` | `74, 74, 74` | 본문, 챕터 라벨, 보조 카피 |
 | `--hw-mute` | `#9A9A9A` | `154, 154, 154` | 캡션, 축 라벨 |
-| `--hw-line` | `#E1E1E1` | `225, 225, 225` | 디바이더, 표 그리드, 헤더 하단선 |
-| `--hw-mist` | `#F5F5F5` | `245, 245, 245` | 표 alt 행 배경 (~~헤더 strip~~ — paper와 명도차 부족하여 orange-tint로 대체) |
+| `--hw-line` | `#E1E1E1` | `225, 225, 225` | 디바이더, 표 그리드 |
+| `--hw-mist` | `#F5F5F5` | `245, 245, 245` | 표 교차 행 배경 |
 | `--hw-paper` | `#FFFFFF` | `255, 255, 255` | 슬라이드 배경 |
 
 ### 사용 규칙
 
 - 오렌지는 **액센트** — 본문 텍스트 뒤 flood-fill 금지
-- `orange-soft`/`mid`/`tint`은 차트·As-Is/To-Be 바·테이블 헤더·약한 wash 전용
+- `orange-soft`/`mid`/`tint`는 헤더 strip·차트·As-Is/To-Be 바·테이블 헤더·약한 wash 전용
 - 한 차트의 시리즈 색상 순서: `orange` → `orange-mid` → `orange-soft` → `orange-tint` → `mute`
 - 본문은 `--hw-graphite` 또는 `--hw-ink` — 순검정 `#000000` 금지
 
@@ -44,7 +44,7 @@
 - `~/.claude/skills/hw-ppt/assets/fonts/Hanwha/HanwhaR.ttf` (400)
 - `~/.claude/skills/hw-ppt/assets/fonts/Hanwha/HanwhaL.ttf` (300)
 
-PPTX는 .ttf 직접 임베드. HTML deck은 base64 인라인 또는 외부 참조.
+PPTX는 .ttf를 subset 임베드. HTML deck은 base64 인라인 또는 외부 참조.
 
 ### Scale (1920×1080 기준)
 
@@ -72,11 +72,11 @@ PPTX는 .ttf 직접 임베드. HTML deck은 base64 인라인 또는 외부 참�
 
 | 항목 | 룰 |
 |------|------|
-| 한글 타이틀 박스 height | **font_px × 1.6 이상** (descender + 두 줄 wrap 안전. ×1.4 이하는 PowerPoint 실측에서 부족) |
+| 한글 타이틀 박스 height | **font_px × 1.6 이상** (descender 여유, 한 줄 기준. ×1.4 이하는 PowerPoint 실측에서 부족) |
 | 서브타이틀 y 위치 | **title 박스 끝 + 24 px** (font_px 기준 계산은 부정확 — title 실제 box height 추적) |
-| 부제-본문 vertical gap | **최소 30 px** (0~10 px gap은 답답) |
+| 부제-본문 vertical gap | **최소 30 px** (0~10 px gap은 답답). 부제가 있으면 본문은 부제 박스 끝 + 30 px에서 시작(y=300보다 아래) |
 | 멀티라인 본문 line_spacing | **1.55+** 명시 |
-| 박스 간 vertical gap | **최소 12 px** (0 px은 시각상 답답) |
+| 박스 간 vertical gap | **최소 12 px** (0 px은 시각상 답답). cue–타이틀, 수치–라벨 묶음은 고정 좌표 우선 |
 | 같은 라인 박스 anchor | **middle 통일** (번호+제목 등 폰트 크기 다를 때 baseline 어긋남 방지) |
 
 ## 3. Spacing Tokens

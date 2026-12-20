@@ -174,7 +174,7 @@ dotfiles/
 ├── .claude/          CLAUDE.md · rules/ · agents/ · skills/ · settings.json · statusline-command.sh
 ├── .codex/           AGENTS.md · config.toml · rules/ (Starlark 차단 규칙) · hooks/ · skills → ../.claude/skills
 ├── .antigravity/     GEMINI.md · cli/settings.json · cli/statusline-command.sh · README.md (실측·병합 계약)
-├── scripts/          verify-policies.sh (정책 회귀) · agy-live-check.sh (agy 실측) · windows-live-check.cmd (Windows 차단 실측) · publish-release.sh (공개 릴리즈) · policy-cases.tsv · setup-apparmor.sh
+├── scripts/          verify-policies.sh (정책 회귀) · agy-live-check.sh (agy 실측) · windows-live-check.cmd (Windows 차단 실측) · publish-release.sh (공개 릴리즈) · check-skill-upstream.sh (이식 스킬 상류 커밋 확인) · policy-cases.tsv · skill-upstream.tsv · setup-apparmor.sh
 ├── docs/             DECISIONS.md(설계 원칙·결정 기록) · SKILL-SOURCES.md(스킬 출처·상류 갱신 절차)
 ├── install.sh        Linux·macOS·WSL 설치기
 └── install.cmd       Windows 네이티브 설치기 (CMD·PowerShell·더블클릭 공용)

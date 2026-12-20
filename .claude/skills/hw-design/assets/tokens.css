@@ -109,7 +109,7 @@
   /* Radius */
   --radius-none: 0;
   --radius-sm:   4px;
-  --radius-md:   8px;    /* chip, badge */
+  --radius-md:   8px;    /* badge */
   --radius-lg:  12px;    /* button, input */
   --radius-xl:  16px;    /* card */
   --radius-2xl: 20px;    /* CTA large */
@@ -135,10 +135,12 @@
   --gradient-page:        linear-gradient(180deg, #F7F9FC 0%, #EEF2F6 100%);
   --gradient-page-light:  linear-gradient(155deg, #F8FAFC 0%, #EBF0F7 50%, #E3EBF5 100%);
 
-  /* Motion — 세 단계만 */
+  /* Motion — 전환·등장은 세 단계만 */
   --motion-fast: 250ms;
   --motion-base: 350ms;
   --motion-slow: 550ms;
+  --motion-loop: 1500ms;      /* 반복 (스피너, 스켈레톤, pulse-ring) */
+  --motion-progress: 1200ms;  /* 진행 표시 (프로그레스바) */
   --motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
   --motion-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
 

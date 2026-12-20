@@ -64,19 +64,19 @@ LLM에게 매번 "한화손보 톤으로 PPT 만들어줘"라고 말하면 매�
 
 | Token | Value | Use |
 |---|---|---|
-| `--hw-orange` | `#ED6F1F` | Primary accent. 섹션 타이틀, 차트 메인 시리즈, 핵심 콜아웃 |
+| `--hw-orange` | `#ED6F1F` | Primary accent. 섹션 타이틀, 차트 메인 시리즈, 핵심 콜아웃, 헤더 하단선 |
 | `--hw-orange-deep` | `#D85A0E` | Hover, active, 강조 |
 | `--hw-orange-mid` | `#F5A678` | 차트 중간 세그먼트, 보조 액센트 |
 | `--hw-orange-soft` | `#FBD5BD` | 차트 약한 세그먼트, 부드러운 강조 |
-| `--hw-orange-tint` | `#FCE6D6` | 본문 wash, As-Is/To-Be 패널, 테이블 호버 |
+| `--hw-orange-tint` | `#FCE6D6` | 헤더 strip 배경, 본문 wash, As-Is/To-Be 패널, 테이블 호버 |
 | `--hw-ink` | `#1A1A1A` | 본문 텍스트, 타이틀 |
 | `--hw-graphite` | `#4A4A4A` | 본문, 챕터 라벨, 보조 카피 |
 | `--hw-mute` | `#9A9A9A` | 캡션, 축 라벨 |
-| `--hw-line` | `#E1E1E1` | 디바이더, 표 그리드, 헤더 하단선 |
-| `--hw-mist` | `#F5F5F5` | 헤더 strip 배경, 표 alt 행 |
+| `--hw-line` | `#E1E1E1` | 디바이더, 표 그리드 |
+| `--hw-mist` | `#F5F5F5` | 표 교차 행 배경 |
 | `--hw-paper` | `#FFFFFF` | 슬라이드 배경 |
 
-**오렌지는 액센트** — 본문 텍스트 뒤 flood-fill 금지. `orange-soft/mid/tint` 패밀리는 차트·As-Is/To-Be 바·테이블 헤더·약한 wash 전용.
+**오렌지는 액센트** — 본문 텍스트 뒤 flood-fill 금지. `orange-soft/mid/tint` 패밀리는 헤더 strip·차트·As-Is/To-Be 바·테이블 헤더·약한 wash 전용.
 
 ## 3. Typography Scale (1920×1080 기준)
 
@@ -106,17 +106,17 @@ LLM에게 매번 "한화손보 톤으로 PPT 만들어줘"라고 말하면 매�
 │══════════════════════════════════════════════════════════════════│  y=0–80, fill --hw-orange-tint, 2px --hw-orange bottom line
 │   [optional orange chapter cue, 16px]                              │  y=130
 │   Slide Title — Bold 40 (or orange Bold 48 for hero)               │  y=165
-│   Subtitle — Bold 24                                               │  y=(title_box_end + 8)
-│   Two-line body intro — Regular 15                                 │  y=300
+│   Subtitle — Bold 24                                               │  y=(title_box_end + 24)
+│   Two-line body intro — Regular 15                                 │  y=300 (부제 없을 때)
 │   ─────────────────────────────────────────────────────────        │
 │   BODY ZONE — primary content (varies by archetype)                │  y=300–820
 │   DENSITY ZONE — supporting content (mandatory, see §6)            │  y=840–1010
-│   [optional page indicator   1 / 4]                                │  y=1040 right
+│   [page indicator   1 / 4]                                         │  y=1040 right
 └──────────────────────────────────────────────────────────────────┘
 ```
 
 **고정 좌표 (슬라이드 간 변동 금지):**
-- 헤더 strip: 전체 너비, **y = 0–80**, 배경 `--hw-orange-tint` (#FCE6D6), **2px `--hw-orange` (#ED6F1F) 하단선**. 기존 `--hw-mist`(#F5F5F5)는 본문 배경(#FFFFFF)과 명도 차 부족으로 PPTX에서 invisible — 브랜드 컬러 tint로 시각 분리 확보
+- 헤더 strip: 전체 너비, **y = 0–80**, 배경 `--hw-orange-tint` (#FCE6D6), **2px `--hw-orange` (#ED6F1F) 하단선**. 회색 `--hw-mist`(#F5F5F5)는 본문 배경(#FFFFFF)과 명도 차가 작아 PPTX에서 보이지 않으므로 쓰지 않는다
 - 헤더 챕터 라벨: 왼쪽 가장자리에서 **40 px 안쪽**, 80 px strip 세로 중앙
 - 헤더 시그니처: **`hanwha-signature-ink.png` 한 장** (심볼+한화손보 wordmark 합본, 비율 2:1, 텍스트 ink 재페인트), height **64 px**, 오른쪽 가장자리에서 **40 px 안쪽**, strip 세로 중앙(y=8). 텍스트 wordmark 분리 사용은 박스 폭 부족 시 줄바꿈이 일어나므로 **금지** — 반드시 합본 이미지 사용
 - 타이틀 밴드: **y = 130–270**, x = 80 (좌측 정렬 기본). chapter cue 있으면 y=130, 타이틀 y=165
@@ -130,11 +130,11 @@ LLM에게 매번 "한화손보 톤으로 PPT 만들어줘"라고 말하면 매�
 
 | 항목 | 룰 | 근거 |
 |------|-----|-----|
-| 한글 타이틀 박스 높이 | **font_px × 1.6 이상** | Descender + 두 줄 wrap 안전. ×1.4 이하는 PowerPoint 실측에서 부제와 겹침 발생 |
+| 한글 타이틀 박스 높이 | **font_px × 1.6 이상** | Descender 여유. 타이틀은 한 줄 — 넘치면 문구를 줄인다. ×1.4 이하는 PowerPoint 실측에서 부제와 겹침 발생 |
 | 서브타이틀 y 위치 | **title 박스 끝 + 24 px** | font_px 기준 계산은 부정확 — title 실제 box height(`font_px × 1.6`) 추적해 사용. gap +8 이하는 시각상 붙어보임 |
-| 부제-본문 vertical gap | **최소 30 px** | 0~10 px은 답답 |
+| 부제-본문 vertical gap | **최소 30 px** | 0~10 px은 답답. 부제가 있으면 본문은 부제 박스 끝 + 30 px에서 시작(y=300보다 아래) |
 | 멀티라인 본문 line_spacing | **1.55–1.7** 명시 | 미지정 시 single line으로 답답. 한국어 본문 가독성 |
-| 박스 간 vertical gap | **최소 12 px** | 인접 박스 0px 시각상 답답 |
+| 박스 간 vertical gap | **최소 12 px** | 인접 박스 0px 시각상 답답. cue–타이틀, 수치–라벨 묶음은 고정 좌표 우선 |
 | 번호+제목 박스 | anchor=**middle** 통일 | 폰트 크기 다른 박스의 baseline 어긋남 방지 |
 | 도넛 차트 중앙 사각형 | **직경의 ~25%** (예: r=220 → 100px) | 그 이상은 너무 큼 |
 
@@ -158,14 +158,14 @@ LLM에게 매번 "한화손보 톤으로 PPT 만들어줘"라고 말하면 매�
 
 ## 6. Density Zone — 핵심 룰
 
-슬라이드 하단(y=840–1010)은 **본문을 지지하되 중복하지 않는** 콘텐츠로 채운다. 슬라이드당 하나의 패턴만 선택:
+슬라이드 하단(y=840–1010)은 **본문을 지지하되 중복하지 않는** 콘텐츠로 채운다. 아키타입이 하단 구성을 정했으면 그대로 따르고, 아니면 패턴 하나만 선택:
 
 - **Stat strip** — 3–4개 보조 수치, 각 `Bold 40 / Light 13 라벨`, 균등 간격
 - **Key takeaway** — `--hw-orange-tint` 위 한 문장, 18 px Regular, 좌우 24 px 패딩
 - **Mini timeline** — 가로 바에 3–5개 마일스톤, `--hw-orange-soft` 트랙
 - **Comparison row** — 3컬럼 마이크로 테이블, 최대 3행, `--hw-orange-tint` 헤더
 - **Quote block** — Light 22 + Caption 12 어트리뷰션
-- **Source / methodology** — 데이터 중심 슬라이드에만 사용 가능, **단독으로는 금지**
+- **Source / methodology** — 데이터 중심 슬라이드 전용. 다른 패턴에 덧붙여 쓰고, **본문이 데이터 시각화 중심일 때만 단독 사용**
 
 **Hard rules:**
 - 장식 금지 — 모든 요소는 존재 이유가 있어야 한다
@@ -240,10 +240,10 @@ slide.shapes.add_picture(str(SIGNATURE_INK_PATH), px(sig_x), px(sig_y), height=p
 ```python
 # python-pptx 코드 예시는 references/pptx-implementation.md 참조
 from pptx import Presentation
-from pptx.util import Inches, Pt, Emu
+from pptx.util import Pt, Emu
 prs = Presentation()
-prs.slide_width = Inches(13.333)
-prs.slide_height = Inches(7.5)
+prs.slide_width = Emu(12192000)
+prs.slide_height = Emu(6858000)
 # ... (자세한 코드는 references/pptx-implementation.md)
 ```
 
@@ -252,14 +252,14 @@ prs.slide_height = Inches(7.5)
 - 1920 디자인 px → 12,192,000 EMU = 13.333" (슬라이드 폭과 정확히 일치)
 - x=80 → 508,000 EMU
 - y=80 → 508,000 EMU (헤더 strip 끝)
-- 1 inch = 914,400 EMU, 표준 슬라이드 폭 = 12,192,000 EMU (= 40/3 inch × 914,400). 슬라이드 크기는 `Emu(12192000) × Emu(6858000)` 직접 지정이 가장 정확 — `Inches(13.333)`은 12,191,695 EMU로 305 EMU 작음(시각 영향 무시 가능)
+- 1 inch = 914,400 EMU, 표준 슬라이드 폭 = 12,192,000 EMU (= 40/3 inch × 914,400). 슬라이드 크기는 `Emu(12192000) × Emu(6858000)`로 지정 — `Inches(13.333)`은 12,191,695 EMU로 305 EMU 작다
 
 **폰트 임베드**:
 - 한화체 .ttf 3종이 이 스킬에 번들: `~/.claude/skills/hw-ppt/assets/fonts/Hanwha/`
   - `HanwhaB.ttf` (Bold 700)
   - `HanwhaR.ttf` (Regular 400)
   - `HanwhaL.ttf` (Light 300)
-- **subset 임베딩 권장** (라이센스 fsType=4 호환 + 파일 크기 92% 절감):
+- **subset 임베드 권장** (라이선스 fsType=4 호환 + 파일 크기 약 88% 절감):
   - 전체 .ttf 임베드: 1.27MB × 2 = 2.5MB → 산출 PPTX 944KB
   - subset 임베드: 37KB × 2 = 74KB → 산출 PPTX 114KB
   - 구현 코드: `references/pptx-implementation.md § 4. 폰트 임베드 / subset 임베드` 참조
@@ -287,7 +287,7 @@ prs.slide_height = Inches(7.5)
    - 카탈로그/조항 → Item table (7)
    - 일반 설명 → Two-column (2/3)
    - 섹션 구분 → Section divider (9)
-3. **Density Zone 결정** — 각 슬라이드마다 6개 패턴 중 하나
+3. **Density Zone 결정** — 슬라이드마다 §6에 따라 선택
 4. **`references/archetypes.md` 참조하여 좌표·코드 생성**
 5. **셀프 체크 (§11)** 통과 후 산출
 
@@ -298,16 +298,16 @@ prs.slide_height = Inches(7.5)
 - [ ] **boundary 검증**: 모든 shape의 (left + width) ≤ 1920, (top + height) ≤ 1080
 - [ ] 헤더 strip (orange-tint, **80 px**, 챕터 라벨 좌·시그니처 우)가 모든 콘텐츠 슬라이드에 동일 좌표로 존재
 - [ ] **헤더 좌우 마진 대칭** — 40 px 좌 / 40 px 우 (시그니처 이미지 외곽까지). 눈으로 봐서 동일
-- [ ] 타이틀 밴드 y = **130**–270, 슬라이드 간 동일
+- [ ] 타이틀 밴드 y = **130**–270 (Cover 72 px는 281까지), 슬라이드 간 동일
 - [ ] Density Zone 비어 있지 않음 (또는 §6 As-Is/To-Be 예외 명시)
 - [ ] **페이지 인디케이터 Cover 포함 모든 슬라이드 동일 위치** (y=1040 우측 40px inset)
 
 ### 텍스트 박스 사이즈 (한국어 안전, PowerPoint 실측 반영)
-- [ ] 한글 타이틀 박스 height ≥ font_px **× 1.6** (descender + 두 줄 wrap 안전)
+- [ ] 한글 타이틀 박스 height ≥ font_px **× 1.6** (descender 여유, 한 줄 기준)
 - [ ] subtitle y 위치 = **title 박스 끝 + 24 px** (font_px 기준 X — title 실제 box height 추적)
 - [ ] 부제-본문 vertical gap **≥ 30 px**
 - [ ] 멀티라인 본문 line_spacing 1.55+ 명시
-- [ ] 박스 간 vertical gap 최소 12 px (PNG에서 답답해 보이지 않음)
+- [ ] 박스 간 vertical gap 최소 12 px (cue–타이틀, 수치–라벨 묶음 제외)
 - [ ] 같은 라인의 박스(번호+제목 등)는 anchor 일치 (top vs middle 혼용 금지)
 
 ### 시각 일관성
@@ -335,7 +335,7 @@ prs.slide_height = Inches(7.5)
 - **`references/design-tokens.md`** — 컬러·타이포·간격·라운딩 토큰 전체 목록
 - **`references/density-zone.md`** — Density Zone 6개 패턴 상세
 - **`references/pptx-implementation.md`** — python-pptx 코드 + HTML deck 템플릿
-- **`references/source-prompt.md`** — 원본 디자인 가이드 (클로드 웹 사용 버전, 참고용)
+- **`references/source-prompt.md`** — 원본 디자인 가이드 (클로드 웹 사용 버전, 참고용 — 값이 다르면 이 문서가 우선)
 
 ## 13. Assets
 
@@ -344,7 +344,7 @@ prs.slide_height = Inches(7.5)
 - **`assets/icons/`** — 한화손보 공식 아이콘 18종 (자동차·보험·일상 카테고리)
 - **`assets/fonts/Hanwha/`** — 한화체 .ttf 3종 (B/R/L), PPTX subset 임베드용
 
-## 적용된 결정 + 변경 옵션 (산출 후 MUST)
+## 적용된 결정 + 변경 옵션 (산출 후 필수)
 
 `/hw-ppt`로 슬라이드를 만든 직후, 응답 마지막에 다음 표를 덧붙인다. 사용자가 결과를 보고 자연어로 손쉽게 변경 요청할 수 있도록 안내하는 것이 목적이다.
 
@@ -359,7 +359,7 @@ prs.slide_height = Inches(7.5)
 | **Density Zone** | 슬라이드 2: Stat strip / 슬라이드 3: Key takeaway | "전부 Stat strip으로", "Quote block도 써줘" |
 | **헤더 챕터 라벨** | "신상품 소개" | "장별로 다르게" |
 | **타이틀 컬러** | `--hw-orange` Bold 48 (섹션 hero) | "전부 ink로 차분하게", "강조 슬라이드만 오렌지" |
-| **폰트 임베드** | 번들 한화체 .ttf 3종 subset 임베드 | "시스템 폰트로 (가벼움)", "한화고딕도 변환해서 본문에" |
+| **폰트 임베드** | 번들 한화체 .ttf subset 임베드 (R·B) | "임베드 없이 (가벼움)", "한화고딕도 변환해서 본문에" |
 
 > 자세한 사양은 SKILL.md 참조. 변경은 자연어로 그대로 말씀해주시면 됩니다.
 ---
@@ -367,7 +367,7 @@ prs.slide_height = Inches(7.5)
 
 **포함 규칙:**
 - 해당 작업에 실제로 결정된 항목만 표에 포함
-- 각 행은 "적용 / 변경 요청 예시" 두 컬럼
+- 각 행은 "항목 / 적용 / 변경 요청 예시" 세 컬럼
 - "안내 생략" 또는 "옵션 표 빼줘" 명시 요청 시에만 생략
 
 ---

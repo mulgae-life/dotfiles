@@ -1,8 +1,6 @@
 # Web Interface Guidelines 스냅샷
 
-> 출처: https://github.com/vercel-labs/web-interface-guidelines
-> 스냅샷 날짜: 2026-09-10
-> 최신 버전은 WebFetch로 확인. fetch 실패 시 이 파일을 fallback으로 사용.
+> 출처: https://github.com/vercel-labs/web-interface-guidelines/blob/434b7f91364665f2f733b310ec54809bf8f37937/command.md
 
 ---
 
@@ -107,6 +105,7 @@ Read files, check against rules below. Output concise but comprehensive—sacrif
 - `touch-action: manipulation` (prevents double-tap zoom delay)
 - `-webkit-tap-highlight-color` set intentionally
 - `overscroll-behavior: contain` in modals/drawers/sheets
+- Page rubber-band suppression: `overscroll-behavior: none` on `<html>` inside `@media (pointer: fine)`; keep coarse-pointer page defaults for pull-to-refresh. Test hybrid touch devices: `pointer` describes the primary input, and `none` also disables scroll chaining and native swipe navigation
 - During drag: disable text selection, `inert` on dragged elements
 - Drag/swipe/pinch/path gestures need tap/click and keyboard alternatives unless essential
 - `autoFocus` sparingly—desktop only, single primary input; avoid on mobile

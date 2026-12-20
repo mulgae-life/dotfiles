@@ -11,14 +11,15 @@
  *    node token-audit.mjs                    # 프로젝트 루트에서 실행
  *    node token-audit.mjs --format json      # JSON 리포트
  *    node token-audit.mjs --strict           # warning 도 exit 1
- *    node token-audit.mjs src/components     # 특정 디렉토리만
+ *    node token-audit.mjs src/components     # 특정 디렉토리 또는 파일만
  *
  *  Exit codes:
  *    0 — 오류 없음 (경고만 있을 수 있음)
  *    1 — 오류 발견 (또는 --strict 에서 경고 발견)
+ *    2 — 대상 경로를 열 수 없음
  * ═══════════════════════════════════════════════════════════════════ */
 
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { accessSync, constants, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, extname } from "node:path";
 
 // ────────────────────────────────────────────────────────────────────
@@ -98,6 +99,11 @@ const DURATION_TO_TOKEN = new Map([
   ["0.25s", "var(--motion-fast)"],
   ["0.35s", "var(--motion-base)"],
   ["0.55s", "var(--motion-slow)"],
+  // 반복·진행 표시는 값으로 쓰면 전환·등장과 구분할 수 없어 토큰 변수로만 받는다
+  ["1500ms", "var(--motion-loop)"],
+  ["1.5s", "var(--motion-loop)"],
+  ["1200ms", "var(--motion-progress)"],
+  ["1.2s", "var(--motion-progress)"],
 ]);
 
 const HW_DURATIONS = new Set(["250ms", "350ms", "550ms", "0.25s", "0.35s", "0.55s"]);
@@ -363,12 +369,24 @@ function printJson() {
 // ────────────────────────────────────────────────────────────────────
 
 const args = process.argv.slice(2);
-const format = args.includes("--format") ? args[args.indexOf("--format") + 1] : "text";
+const formatIdx = args.indexOf("--format");
+const format = formatIdx >= 0 ? args[formatIdx + 1] : "text";
 const strict = args.includes("--strict");
-const targetArg = args.find(a => !a.startsWith("--") && a !== format);
+// --format 바로 뒤 인자만 형식 값이다 — 이름이 같은 대상 경로(text, json)를 빼지 않는다
+const targetArg = args.find((a, i) => !a.startsWith("--") && !(formatIdx >= 0 && i === formatIdx + 1));
 const root = targetArg ? targetArg : process.cwd();
 
-const files = walk(root);
+// 대상이 없거나 읽을 수 없으면 "no issues found" 로 끝나지 않게 먼저 확인한다
+let rootStat;
+try {
+  accessSync(root, constants.R_OK);
+  rootStat = statSync(root);
+} catch (e) {
+  console.error(`✗ 대상 경로를 열 수 없음: ${root} (${e.code})`);
+  process.exit(2);
+}
+
+const files = rootStat.isDirectory() ? walk(root) : [root];
 files.forEach(scanFile);
 
 if (format === "json") {
