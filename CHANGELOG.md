@@ -2,6 +2,11 @@
 
 버전마다 무엇이 바뀌었는지 적는다. 결정의 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)에 있고, 공개 레포의 [릴리즈 노트](https://github.com/mulgae-life/dotfiles/releases)는 같은 버전 절의 내용이다.
 
+## v2.88 — Claude Opus 5.6·Sonnet 5.6을 더하고 Claude Code 자동 압축 기준을 500K로 올림
+- `writing-prompts`에 Opus 5.6·Sonnet 5.6 추가. 5.5에서 옮길 때 확인할 체크리스트(API 계약 변경, effort 재측정, 증상별 처방)와 공식 영문 스니펫을 더하고, 모델별로 읽을 절 표에 두 모델을 추가. Opus 4.8·Sonnet 4.6 기법을 빼 Claude 4.x 문서는 Haiku 4.5 전용으로 변경
+- `llm-api-guide`의 Claude 예제 모델을 `claude-opus-5-6`으로 변경. 5.5용 코드가 깨지는 변경(30일 데이터 보존, 대화 이력 편집 400, `schema_enforcement_failed`, 비표준 스키마 키워드, 컴퓨터 사용 도구, MCP 서버 이름, 사고 끄기 불가 등)을 두 모델별로 정리하고, 사고 블록 호환 범위와 요청 모델별 서버 폴백을 현행 공식 문서에 맞춤. `langchain-guide`의 접두사 검사 모델에 두 모델 추가
+- Claude Code의 자동 압축 기준(`autoCompactWindow`)을 400K에서 500K 토큰으로 변경. Codex 400K와 agy 512K는 유지. agy README의 Orchestrator 기본 실행 모델을 Helium으로 정정하고, 검증 버전을 Claude Code 2.1.357, Codex 0.180.0, agy 1.6.3으로 갱신
+
 ## v2.87 — 이식 스킬 6개를 상류 최신에 맞추고 스킬 문서와 코드의 불일치를 고침
 - 이식 스킬 6개를 상류 최신본에 맞춤. `office-docs`는 스크립트를 갱신하고 `slide_text.py`(슬라이드 내용 읽기)와 `apply_theme.js`(테마 색 적용)를 추가, 라이선스는 Apache 2.0. `stitch-design`은 하위 스킬 16종을 교체하고 Stitch MCP V1·V2를 도구 이름으로 가려 쓰는 규약을 진입 문서에 추가. `web-design-guidelines`는 규칙 사본을 갱신하고 리뷰 때 네트워크에서 규칙을 가져오지 않음. `react-best-practices`의 전체 가이드는 `REFERENCE.md`로 이름 변경. `code-review`는 컴파일·파싱이 깨지는 문제를 오탐 제외 목록에서 뺌. `skill-creator`는 라이선스 파일 갱신
 - `scripts/check-skill-upstream.sh` 추가. `scripts/skill-upstream.tsv`에 적은 스킬별 기준 커밋과 상류의 최신 커밋을 비교해 새 커밋이 생긴 스킬을 알림. `docs/SKILL-SOURCES.md`의 갱신 절차에 이 확인과 기준 커밋 기록 단계 추가

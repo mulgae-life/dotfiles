@@ -67,7 +67,7 @@ Frontier 모델에서 few-shot 예시는 **포맷 정렬**에만 유효합니다
 - GPT-6: Astra·6.1 Sol은 `low` / `medium` / `high` / `xhigh` / `max` (`none` 미지원), 6.1 Terra·6 Sol·Luna는 `none`~`max`. 기본은 모두 `medium`
 - GPT-6.2: Astra·Sol 모두 `none` 미지원, `low`~`max`. 공식 문서에 기본값이 없고 새 통합은 `medium`에서 시작하라고 권한다
 - GPT-6.3: Astra만 있고 `none` 미지원, `low`~`max`. 고정 수준 대신 마감 시각을 주는 지속 추론(Responses 베타)을 따로 둔다
-- Claude 5 세대: `output_config.effort` (`low`~`max`)가 주 제어축. Opus 5.5·Fable 5·5.1·5.2는 thinking을 끌 수 없고, Opus 5만 effort `high` 이하에서 끌 수 있음
+- Claude 5 세대: `output_config.effort` (`low`~`max`)가 주 제어축. Opus 5.6·5.5, Sonnet 5.6, Fable 5·5.1·5.2는 thinking을 끌 수 없고, Opus 5·Haiku 5.5는 effort `high` 이하에서 끌 수 있음
 - → [reasoning-params.md](reasoning-params.md) 참조
 
 ### 4. 긍정 프레이밍 (Positive Framing)
@@ -158,7 +158,7 @@ npx promptfoo@latest eval  # https://github.com/promptfoo/promptfoo
 
 | 제공자 | 접근 방식 | 캐시 읽기 요율 |
 |--------|----------|----------|
-| **Anthropic (Claude)** | 경계는 자동 또는 블록별 지정, 기간은 5분·1시간 중 선택 | 모델마다 다름. Fable 5.2·5.1은 입력의 2.5%, Opus 5.5는 5% |
+| **Anthropic (Claude)** | 경계는 자동 또는 블록별 지정, 기간은 5분·1시간 중 선택 | 모델마다 다름. Fable 5.2·5.1은 입력의 2.5%, Opus·Sonnet 5.6·5.5는 5% |
 | **OpenAI (GPT)** | 자동 캐싱. GPT-5.6부터 명시 경계도 지원 | GPT-6.3 Astra·6.2 Sol은 입력의 5% |
 | **Google (Gemini)** | 암시 캐싱. Gemini 4는 명시 캐싱이 없고, 3.x의 명시 캐시는 저장한 토큰 수와 시간만큼 과금 | Gemini 4는 입력의 5% |
 
@@ -186,20 +186,20 @@ npx promptfoo@latest eval  # https://github.com/promptfoo/promptfoo
 | 기법 | 상태 | 비고 |
 |------|------|------|
 | XML 태그 구조화 | **강력 권장** | `<instructions>`, `<context>`, `<example>` 등 |
-| Adaptive Thinking | **기본 켜짐** | Opus 5.5·Fable 5.1·5.2는 끌 수 없음. `output_config.effort`로 깊이 제어. thinking이 켜져 있으면 일반 지시 우선, 내부 추론 재현 지시는 제거. 끈 경우의 대안과 Opus 5 예외는 [reasoning-params.md](reasoning-params.md) |
+| Adaptive Thinking | **기본 켜짐** | Opus 5.6·5.5, Sonnet 5.6, Fable 5.1·5.2는 끌 수 없음. `output_config.effort`로 깊이 제어. thinking이 켜져 있으면 일반 지시 우선, 내부 추론 재현 지시는 제거. 끈 경우의 대안과 Opus 5 예외는 [reasoning-params.md](reasoning-params.md) |
 | 공격적 언어 | **비권장** | "CRITICAL!", ALL-CAPS 등은 출력 품질 저하 |
 | 차분하고 직접적 | **권장** | 침착하고 직접적인 요청이 최적 성능 |
 | 프롬프트 캐싱 | **적극 활용** | 캐시 읽기는 기본 입력의 0.1배 이하. 모델별 요율은 아래 표 |
 
-### Claude 5 세대 (Opus 5.5 · Fable 5.2 · Fable 5.1 · Opus 5)
+### Claude 5 세대 (Opus 5.6 · Opus 5.5 · Fable 5.2 · Fable 5.1 · Opus 5)
 
 | 기법 | 상태 | 비고 |
 |------|------|------|
 | 지시 열거 | **비권장** | 절차를 나열하면 품질이 떨어짐. 목표·제약·이유 서술로 대체 → [claude-5-specifics.md](claude-5-specifics.md) |
 | 내부 추론 재현 지시 | **비권장** | "사고 과정을 답변에 써라"는 `reasoning_extraction` refusal 유발. `thinking` 블록으로 받기. 일반적인 결과의 근거 설명은 유지 |
-| `output_config.effort` | **권장** | Fable 5.2·5.1·Opus 5는 `high`, Opus 5.5는 `medium` 시작 + 전 레벨 재측정 (레벨 이름이 모델 간 같은 사고량이 아님. Claude Code의 Fable 5.2 기본값은 `medium`) |
+| `output_config.effort` | **권장** | Fable 5.2·5.1·Opus 5는 `high`, Opus 5.6·5.5는 `medium` 시작 + 전 레벨 재측정 (레벨 이름이 모델 간 같은 사고량이 아님. Claude Code의 Fable 5.2 기본값은 `medium`) |
 | "생각하지 말고 바로 답하라" 지시 | **효과 없음** (Fable 5.2) | `medium` 이상에서 듣지 않음. 지우고 effort를 낮춤 |
-| 프롬프트 캐싱 | **적극 활용** | 캐시 읽기가 기본 입력 대비 Fable 5.2·5.1은 0.025배 (5.2 $0.20, 5.1 $0.25/MTok), Opus 5.5는 0.05배 ($0.20/MTok) |
+| 프롬프트 캐싱 | **적극 활용** | 캐시 읽기가 기본 입력 대비 Fable 5.2·5.1은 0.025배 (5.2 $0.20, 5.1 $0.25/MTok), Opus 5.6·5.5는 0.05배 ($0.20/MTok) |
 
 ### Gemini 3.x (Google)
 

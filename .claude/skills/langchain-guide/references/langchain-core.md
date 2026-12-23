@@ -48,7 +48,7 @@ from langchain.chat_models import init_chat_model
 # 도구 호출은 Responses API에서만 됨 → use_responses_api=True
 # 새 연동은 gpt-6.2-sol(effort medium)에서 시작하고, 어려운 엔지니어링·분석에는 gpt-6.3-astra를 씀
 model = init_chat_model("openai:gpt-6.2-sol", use_responses_api=True)
-model = init_chat_model("anthropic:claude-opus-5-5")  # Claude 5 세대는 temperature·top_p 미지원(400)
+model = init_chat_model("anthropic:claude-opus-5-6")  # Claude 5 세대는 temperature·top_p 미지원(400)
 
 # 명시적 provider 지정
 model = init_chat_model("gpt-6.2-sol", model_provider="openai", use_responses_api=True)
@@ -62,7 +62,8 @@ from langchain_openai import ChatOpenAI
 model = ChatOpenAI(model="gpt-6.2-sol", use_responses_api=True, reasoning={"effort": "medium"}, timeout=30)
 
 from langchain_anthropic import ChatAnthropic
-model = ChatAnthropic(model="claude-opus-5-5")  # max_tokens를 생략하면 모델 프로필의 최대 출력 한도가 적용됨
+# Opus 5.6은 langchain-anthropic 1.9.3부터 지원. 30일 데이터 보존이 필수라 무보존(ZDR) 조직은 설정부터 확인
+model = ChatAnthropic(model="claude-opus-5-6")  # max_tokens를 생략하면 모델 프로필의 최대 출력 한도가 적용됨
 ```
 
 ### Model Profiles (LangChain 1.1+)
@@ -493,10 +494,10 @@ Responses API를 직접 호출할 때의 제외 조건 전체와 이력을 덧�
 
 ### Claude에서 이력을 고치는 미들웨어
 
-`ChatAnthropic`은 이전 AI 메시지의 `thinking`·`redacted_thinking` 블록을 다음 요청에 다시 보냅니다. 접두사 검사(prefix check)를 하는 모델(Fable 5.2·5.1, Opus 5.5, Sonnet 5.5, Haiku 5.5 등)은 사고 블록 앞의 이력이 달라지면 그 블록을 무효로 봅니다. Opus 5는 검사하지 않습니다.
+`ChatAnthropic`은 이전 AI 메시지의 `thinking`·`redacted_thinking` 블록을 다음 요청에 다시 보냅니다. 접두사 검사(prefix check)를 하는 모델(Fable 5.2·5.1, Opus 5.6·5.5, Sonnet 5.6·5.5, Haiku 5.5 등)은 사고 블록 앞의 이력이 달라지면 그 블록을 무효로 봅니다. Opus 5는 검사하지 않습니다.
 
 - 요약 삽입과 부분 자르기뿐 아니라 앞선 메시지를 통째로 빼는 것(`trim_messages()` 기본 동작, `RemoveMessage`)도 검사에 걸립니다
-- Claude API의 일반 요청에서 무효가 된 블록을 `prefix_mismatch_behavior` 지정 없이 다시 보내면 Fable 5.2는 400입니다. Opus 5.5·Fable 5.1·Sonnet 5.5·Haiku 5.5는 400이 나거나, 오류 없이 낡은 사고 블록이 모델에 들어가 과금됩니다. 결과가 하나로 정해지지 않으므로 두 경우를 모두 처리합니다
+- Claude API의 일반 요청에서 무효가 된 블록을 `prefix_mismatch_behavior` 지정 없이 다시 보내면 Opus 5.6·Sonnet 5.6·Fable 5.2는 400입니다. Opus 5.5·Fable 5.1·Sonnet 5.5·Haiku 5.5는 400이 나거나, 오류 없이 낡은 사고 블록이 모델에 들어가 과금됩니다. 결과가 하나로 정해지지 않으므로 두 경우를 모두 처리합니다
 - 클라이언트에서 요약하거나 자를 때는 남긴 메시지의 사고 블록을 지웁니다. 새로 자를 때마다 남긴 메시지의 사고 블록이 다시 무효가 되므로 드물게, 크게 자릅니다
 - 토큰 임계값에서 서버가 압축하게 하면(`context_management`) 보낸 이력은 그대로라 검사에 걸리지 않습니다
 

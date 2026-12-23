@@ -158,7 +158,7 @@ from anthropic import (
 def call_anthropic(client: Anthropic, message: str) -> str:
     try:
         response = client.messages.create(
-            model="claude-opus-5-5",
+            model="claude-opus-5-6",
             messages=[{"role": "user", "content": message}],
             max_tokens=1024
         )
@@ -284,7 +284,7 @@ client = AsyncAnthropic()
 
 async def generate_stream(message: str):
     async with client.messages.stream(
-        model="claude-opus-5-5",
+        model="claude-opus-5-6",
         messages=[{"role": "user", "content": message}],
         max_tokens=1024
     ) as stream:
@@ -397,7 +397,7 @@ async_anthropic = AsyncAnthropic()
 
 async def call_anthropic_async(message: str) -> str:
     response = await async_anthropic.messages.create(
-        model="claude-opus-5-5",
+        model="claude-opus-5-6",
         messages=[{"role": "user", "content": message}],
         max_tokens=1024
     )
@@ -466,7 +466,7 @@ response = client.responses.create(
 
 # Anthropic — SDK 1.0부터 httpx2 기반이라 SDK가 내보내는 Timeout을 씁니다
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     messages=[...],
     max_tokens=1024,
     timeout=Timeout(30.0, connect=5.0)
@@ -526,7 +526,7 @@ client = OpenAI(
 
 ```python
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     system=[
         {
             "type": "text",
@@ -540,8 +540,8 @@ response = client.messages.create(
 ```
 
 - 캐시 히트 시 비용 90% 절감, 레이턴시 85% 절감
-- 캐시 읽기 토큰: 기본 입력의 **0.1배** 가격 (대부분 모델). **Fable 5.2·5.1은 0.025배(5.2 $0.20/MTok, 5.1 $0.25/MTok)**로 절감률이 97.5%, **Opus 5.5는 0.05배 = $0.20/MTok**, Sonnet 5.5도 0.05배($0.10/MTok)로 95%. 이 비율은 캐시 읽기 단가의 인하율이고, 작업 총비용 절감률은 캐시 쓰기·비캐시 입력·출력까지 합쳐 따로 계산합니다
-- 최소 캐시 길이는 모델마다 다르다: Fable 5.2·5.1·5, Opus 5.5·5, Sonnet 5.5, Haiku 5.5는 512 토큰, Opus 4.8·Sonnet 5·Sonnet 4.6은 1,024 토큰, Haiku 4.5는 4,096 토큰. 더 짧으면 오류 없이 캐시되지 않는다. 이 값은 Claude API, Claude Platform on AWS, Google Cloud(Google managed), Microsoft Foundry 기준이고 Amazon Bedrock은 Bedrock 문서의 모델별 최소 길이를 확인한다
+- 캐시 읽기 토큰: 기본 입력의 **0.1배** 가격 (대부분 모델). **Fable 5.2·5.1은 0.025배(5.2 $0.20/MTok, 5.1 $0.25/MTok)**로 절감률이 97.5%, **Opus 5.6·5.5는 0.05배 = $0.20/MTok**, Sonnet 5.6·5.5도 0.05배($0.10/MTok)로 95%. 이 비율은 캐시 읽기 단가의 인하율이고, 작업 총비용 절감률은 캐시 쓰기·비캐시 입력·출력까지 합쳐 따로 계산합니다
+- 최소 캐시 길이는 모델마다 다르다: Fable 5.2·5.1·5, Opus 5.6·5.5·5, Sonnet 5.6·5.5, Haiku 5.5는 512 토큰, Opus 4.8·Sonnet 5·Sonnet 4.6은 1,024 토큰, Haiku 4.5는 4,096 토큰. 더 짧으면 오류 없이 캐시되지 않는다. 이 값은 Claude API, Claude Platform on AWS, Google Cloud(Google managed), Microsoft Foundry 기준이고 Amazon Bedrock은 Bedrock 문서의 모델별 최소 길이를 확인한다
 - 캐시 미리 채우기(pre-warming): `max_tokens: 0`으로 보내면 출력 없이 캐시만 쓴다(`content` 빈 배열, `stop_reason: "max_tokens"`). 출력 토큰은 과금되지 않고 입력과 캐시 쓰기는 평소처럼 과금된다. 캐시 경계(`cache_control`)는 이후 요청과 공유하는 마지막 블록(시스템 프롬프트·도구 정의)에 두고, thinking 설정과 `output_config.effort`를 실제 요청과 같게 맞춘다
 
 ### OpenAI (자동 캐싱)
@@ -572,7 +572,7 @@ print(response.usage.input_tokens_details.cached_tokens)
 
 | 제공자 | 캐싱 방식 | 캐시 할인 | 레이턴시 절감 |
 |--------|----------|----------|-------------|
-| Anthropic | 수동 (`cache_control`) | 90% (Fable 5.2·5.1은 97.5%, Opus 5.5·Sonnet 5.5는 95%) | 85% |
+| Anthropic | 수동 (`cache_control`) | 90% (Fable 5.2·5.1은 97.5%, Opus·Sonnet 5.6·5.5는 95%) | 85% |
 | OpenAI | 자동 (5.6부터 명시 옵션 추가) | 90% (GPT-5.x·GPT-6 대부분, 캐시 read 0.1배; GPT-6.3 Astra·6.2 Astra·6.2 Sol·6.1 Sol·6.1 Terra는 95%; GPT-6·6.2·6.3은 입력 272K 초과 시 요청 전체에 입력·캐시 2배, 출력 1.5배 요율) | 상당 |
 | Google | 토큰 저장 기간 기반 | 상당 | 상당 |
 
@@ -628,7 +628,8 @@ tools = [
                 "unit": {"type": "string"},
                 "description": {"type": "string"}
             },
-            "required": ["location", "temperature", "unit", "description"]
+            "required": ["location", "temperature", "unit", "description"],
+            "additionalProperties": False  # strict 스키마의 객체마다 필수
         }
     }
 ]
@@ -643,13 +644,17 @@ response = client.messages.create(
     max_tokens=1024
 )
 
+# stop_reason이 "tool_use"일 때만 도구 입력을 쓴다
+if response.stop_reason != "tool_use":
+    raise RuntimeError(f"도구 호출 없음 또는 실패: {response.stop_reason}")
+
 # tool_use 블록에서 구조화된 데이터 추출
 for block in response.content:
     if block.type == "tool_use":
         weather = block.input  # dict
 ```
 
-> ⚠️ **강제 `tool_choice`(`{"type": "tool", ...}`·`{"type": "any"}`)는 Opus 5.5·Fable 5.1·5.2·Mythos 5.1·5.2에서 400 `invalid_request_error`입니다.** 위처럼 `auto` + 지시문 + `strict: true`로 대체하세요. `strict`는 호출된 도구의 입력이 스키마를 지키게 할 뿐 도구 호출 자체를 보장하지 않으므로, 응답에 `tool_use` 블록이 없는 경우도 처리합니다. 도구 호출이 아니라 스키마를 지키는 JSON 자체가 목적이면 JSON outputs(`output_config.format`)가 더 직접적입니다. 단 CMEK 조직에서 Fable·Mythos 5.1·5.2는 structured outputs를 지원하지 않으므로 지시문으로 유도하고 도구 입력을 코드에서 검증합니다. Opus 5.5는 CMEK 조직에서도 지원합니다.
+> ⚠️ **강제 `tool_choice`(`{"type": "tool", ...}`·`{"type": "any"}`)는 Opus 5.6·5.5, Sonnet 5.6·5.5, Fable·Mythos 5.1·5.2에서 400 `invalid_request_error`입니다.** 위처럼 `auto` + 지시문 + `strict: true`로 대체하세요. Opus 5.6·Sonnet 5.6은 스키마를 못 맞추면 `stop_reason: "schema_enforcement_failed"`를 돌려줄 수 있으므로, `stop_reason`이 `tool_use`일 때만 입력을 씁니다. `strict`는 호출된 도구의 입력이 스키마를 지키게 할 뿐 도구 호출 자체를 보장하지 않으므로, 응답에 `tool_use` 블록이 없는 경우도 처리합니다. 도구 호출이 아니라 스키마를 지키는 JSON 자체가 목적이면 JSON outputs(`output_config.format`)가 더 직접적입니다. 단 CMEK 조직에서 Fable·Mythos 5.1·5.2는 structured outputs를 지원하지 않으므로 지시문으로 유도하고 도구 입력을 코드에서 검증합니다. Opus 5.5는 CMEK 조직에서도 지원합니다. Opus 5.6·Sonnet 5.6은 CMEK 워크스페이스에서 JSON outputs의 스키마 컴파일 오류(429·529)가 더 잦으므로 간격을 두고 재시도합니다.
 
 ### 포맷별 특성
 

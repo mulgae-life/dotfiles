@@ -348,7 +348,7 @@
     ]
   },
   "autoDreamEnabled": true,
-  "autoCompactWindow": 400000,
+  "autoCompactWindow": 500000,
   "skipDangerousModePermissionPrompt": true,
   "syncClaudeAiSkills": false,
   "remoteControlAtStartup": false,

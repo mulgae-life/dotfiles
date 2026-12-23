@@ -31,7 +31,7 @@ Anthropic
 | **엔드포인트** | `/v1/responses` | `/v1/messages` |
 | **Instructions** | `input` 첫 `developer` 메시지(유지할 규칙) 또는 `instructions` 파라미터(GPT-6.2부터 한 턴짜리 지시용, 캐시 대상 아님) | `system` 파라미터 |
 | **입력** | `input` (문자열 또는 메시지 배열) | `messages` 배열 |
-| **Reasoning** | `reasoning: {effort}` (GPT-6 기본 `medium`. GPT-6.3 Astra·6.2 Astra·6.2 Sol·6 Astra·6.1 Sol은 `none`·`minimal` 미지원이고 도구 호출은 Responses 전용 → 5.6에서 none 쓰던 곳은 `low`부터, 6.1 Terra는 `none`~`max` 지원이지만 도구 호출은 Responses 전용, 6 Sol·Luna는 `none`~`max` 지원이고 Chat Completions 함수 호출은 `none`에서만; 5.6 신규 `reasoning.mode: "pro"`·`reasoning.context`는 6에서도 유효. 6.3 Astra는 `pro`와 Ultrafast를 받지 않고 지속 추론 베타를 따로 둠) | adaptive thinking + `output_config.effort` (4.6+ / Fable 5·5.1·5.2·Opus 5.5는 항상 켜짐, Opus 5.5·Haiku 5.5 기본 effort `medium`이고 Fable 5.2는 `high`, `budget_tokens`는 Haiku 4.5 등 구모델 전용) |
+| **Reasoning** | `reasoning: {effort}` (GPT-6 기본 `medium`. GPT-6.3 Astra·6.2 Astra·6.2 Sol·6 Astra·6.1 Sol은 `none`·`minimal` 미지원이고 도구 호출은 Responses 전용 → 5.6에서 none 쓰던 곳은 `low`부터, 6.1 Terra는 `none`~`max` 지원이지만 도구 호출은 Responses 전용, 6 Sol·Luna는 `none`~`max` 지원이고 Chat Completions 함수 호출은 `none`에서만; 5.6 신규 `reasoning.mode: "pro"`·`reasoning.context`는 6에서도 유효. 6.3 Astra는 `pro`와 Ultrafast를 받지 않고 지속 추론 베타를 따로 둠) | adaptive thinking + `output_config.effort` (4.6+ / Opus 5.6·5.5, Sonnet 5.6, Fable 5·5.1·5.2는 항상 켜짐. 기본 effort는 Opus 5.6·5.5, Sonnet 5.6, Haiku 5.5가 `medium`이고 나머지는 `high`. `budget_tokens`는 Haiku 4.5 등 구모델 전용) |
 | **스트리밍** | `stream: true` | `stream: True` |
 | **대화 유지** | `previous_response_id` (HTTP에서 응답을 저장하지 않는 `store: false`·ZDR 구성은 이전 `output` 항목을 순서대로 다시 보냄. GPT-6.2 이후 모델은 대화 중간에 앞선 입력을 고치거나 메시지를 지우거나 `safety_identifier`를 바꾸면 추론 항목이 입력에서 빠짐) | 직접 메시지 이력 관리 (선택: 메시지 스레드 beta `message-threads-2026-08-12`는 서버가 이력을 잠시 보관해 새 메시지만 보내게 하지만, 5분 동안 요청이 없으면 만료되므로 원본 이력은 클라이언트가 계속 유지) |
 
@@ -100,9 +100,12 @@ Anthropic
 - [Messages API Reference](https://platform.claude.com/docs/en/api/messages)
 - [API 버전 2026-10-21 이전 안내서](https://platform.claude.com/docs/en/api/migration-2026-10-21) — Messages API의 파괴적 변경 3건과 SDK 메이저별 변경
 - [API versions](https://platform.claude.com/docs/en/api/versioning) — 버전 선택과 플랫폼별 지원 범위
-- [Adaptive Thinking Guide](https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking) ⭐ 최신 (Claude 5 세대)
-- [What's new in Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/whats-new-opus-5-5) ⭐ 최신 — 기본 effort `medium`, 도구 사이 텍스트의 `thinking` 블록 이동
-- [Opus 5.5 Migration Guide](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide) — Opus 5에서 옮길 때 깨지는 변경 4건(thinking 끄기·강제 `tool_choice`·사고 블록 결합·`computer_20251124`)
+- [Adaptive Thinking Guide](https://platform.claude.com/docs/en/build-with-claude/thinking/adaptive) (Claude 5 세대)
+- [What's new in Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6) ⭐ 최신 Opus — 5.5에서 깨지는 변경 8건(30일 데이터 보존·이력 편집 400·`schema_enforcement_failed`·비표준 스키마 키워드 등)
+- [Opus 5.6 Migration Guide](https://platform.claude.com/docs/en/models/opus-5-6/migration-guide) — 출발 모델별 단계
+- [What's new in Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6) ⭐ 최신 Sonnet — 5.5에서 깨지는 변경 9건(사고 끄기 불가 등), 기본 effort `medium`
+- [Sonnet 5.6 Migration Guide](https://platform.claude.com/docs/en/models/sonnet-5-6/migration-guide) — 사고를 끄고 쓰던 코드의 용도별 조언
+- [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) — 도구 사이 텍스트의 `thinking` 블록 이동, 강제 `tool_choice` 400
 - [What's new in Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/whats-new-haiku-5-5) — 첫 Haiku effort, 프롬프트 길이별 두 요율
 - [Haiku 5.5 Migration Guide](https://platform.claude.com/docs/en/models/haiku-5-5/migration-guide) — Haiku 4.5에서 옮길 때 깨지는 변경 5건(`budget_tokens`·sampling·prefill·`computer_20250124`·이력 편집)
 - [What's new in Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2) ⭐ 최신 Fable — 5.1에서 깨지는 변경 4건(이력 편집 400 전 계정·사고 블록 단방향·`computer_20251124`·advisor)
@@ -113,5 +116,5 @@ Anthropic
 - [Fable 5.1 Migration Guide](https://platform.claude.com/docs/en/models/fable-5-1/migration-guide) — 강제 `tool_choice` 400 등 파괴적 변경 3건과 체크리스트
 - [Prompting Claude Fable 5.1](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1) — effort 재측정·행동 변화 대응 지시문
 - [Introducing Claude Fable 5](https://platform.claude.com/docs/en/about-claude/models/introducing-claude-fable-5) — refusal/fallback·30일 보존 등 통합 시 필독
-- [What's new in Claude Opus 5](https://platform.claude.com/docs/en/about-claude/models/whats-new-opus-5) — thinking 기본 켜짐·`fallbacks: "default"`·web fetch 미지원 등 통합 시 필독
+- [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview) — thinking 기본 켜짐·`fallbacks: "default"`·web fetch 미지원 등 통합 시 필독
 - [Tool Use Guide](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview)

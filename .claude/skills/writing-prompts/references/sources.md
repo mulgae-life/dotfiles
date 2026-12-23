@@ -16,8 +16,10 @@
 - [API deployment checklist](https://developers.openai.com/api/docs/guides/deployment-checklist) — effort 허용 값, `text.verbosity`, `phase` 보존
 
 ### Anthropic
-- 모델별 영문 스니펫 원문은 이 스킬의 [claude-5-snippets.md](claude-5-snippets.md)(Claude 5 세대)와 [claude-4-specifics.md](claude-4-specifics.md#opus-48-스니펫-원문)(Opus 4.8)에 있다
-- [Prompting Claude Opus 5.5 (공식)](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5) ⭐ 최신
+- 모델별 영문 스니펫 원문은 이 스킬의 [claude-5-snippets.md](claude-5-snippets.md)에 있다
+- [Prompting Claude Opus 5.6 (공식)](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6) ⭐ 최신 · [What's new in Claude Opus 5.6 (공식)](https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6)
+- [Prompting Claude Sonnet 5.6 (공식)](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6) · [What's new in Claude Sonnet 5.6 (공식)](https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6)
+- [Prompting Claude Opus 5.5 (공식)](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5)
 - [Prompting Claude Fable 5.2 (공식)](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2) · [What's new in Claude Fable 5.2 (공식)](https://platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2)
 - [Prompting Claude Fable 5.1 (공식)](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1)
 - [Prompting Claude Sonnet 5.5 (공식)](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5)
@@ -25,8 +27,7 @@
 - [Prompting Claude Fable 5 (공식)](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5)
 - [Prompting Claude Opus 5 (공식)](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5)
 - [Prompting Claude Sonnet 5 (공식)](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5)
-- [Prompting Claude Opus 4.8 (공식)](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8)
-- [Prompting best practices (공식)](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) — 현역 모델 공통 기법 (Sonnet 4.6·Haiku 4.5는 전용 문서 없이 이 문서 기준)
+- [Prompting best practices (공식)](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) — 현역 모델 공통 기법 (Haiku 4.5는 전용 문서 없이 이 문서 기준)
 - [Which Claude model should you build with? (claude.dev)](https://claude.dev/blog/which-claude-model-should-you-build-with/) — 품질이 모자랄 때의 순서(검증 수단 → effort → 한 단계 위 모델), 여러 모델을 오갈 때의 요청 기준
 - [When to fold subagents into your main agent loop (claude.com)](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop) — 서브에이전트를 두는 조건, 도구 수 상한
 - [Components of agent memory (Anthropic Engineering)](https://www.anthropic.com/engineering/components-of-agent-memory) — 메모리 용도만 알려 주고 기록 규칙은 고정하지 않기
